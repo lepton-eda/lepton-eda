@@ -336,7 +336,6 @@ x_compselect_callback_response (GtkDialog *dialog,
 {
   Compselect *compselect = (Compselect*)dialog;
   SchematicWindow *w_current = (SchematicWindow *)user_data;
-  LeptonToplevel *toplevel = schematic_window_get_toplevel (w_current);
   GtkWidget *compselect_widget;
 
   SchematicActionMode action_mode =
@@ -372,8 +371,8 @@ x_compselect_callback_response (GtkDialog *dialog,
           if (schematic_window_get_rubber_visible (w_current))
             o_place_invalidate_rubber (w_current, FALSE);
           schematic_window_set_rubber_visible (w_current, 0);
-          lepton_object_list_delete (toplevel->page_current->place_list);
-          toplevel->page_current->place_list = NULL;
+          lepton_object_list_delete (schematic_window_get_place_list (w_current));
+          schematic_window_set_place_list (w_current, NULL);
         } else {
           /* Cancel whatever other action is currently in progress */
           schematic_draw_clear (w_current);
@@ -394,7 +393,8 @@ x_compselect_callback_response (GtkDialog *dialog,
         /* Response when clicking on the "hide" button */
 
         /* If there is no component in the place list, set the current one */
-        if (toplevel->page_current->place_list == NULL) {
+        if (schematic_window_get_place_list (w_current) == NULL)
+        {
           gtk_dialog_response (GTK_DIALOG (compselect),
                                COMPSELECT_RESPONSE_PLACE);
         }
