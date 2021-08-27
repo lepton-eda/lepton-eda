@@ -1042,7 +1042,6 @@ schematic_draw_invalidate_rubber (SchematicWindow *w_current)
 int
 schematic_draw_clear (SchematicWindow *w_current)
 {
-  LeptonPage *active_page = schematic_window_get_active_page (w_current);
   /* returns FALSE if the function was'nt nessecary */
   if (schematic_window_get_inside_action (w_current) == 0)
   {
@@ -1097,8 +1096,8 @@ schematic_draw_clear (SchematicWindow *w_current)
       /* Free the place list and its contents. If we were in a move
        * action, the list (refering to objects on the page) would
        * already have been cleared in o_move_cancel(), so this is OK. */
-      lepton_object_list_delete (active_page->place_list);
-      active_page->place_list = NULL;
+      lepton_object_list_delete (schematic_window_get_place_list (w_current));
+      schematic_window_set_place_list (w_current, NULL);
 
       i_action_stop (w_current);
 
