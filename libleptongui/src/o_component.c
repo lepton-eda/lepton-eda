@@ -48,8 +48,7 @@ o_component_prepare_place (SchematicWindow *w_current,
   i_action_start (w_current);
 
   /* remove the old place list if it exists */
-  lepton_object_list_delete (active_page->place_list);
-  active_page->place_list = NULL;
+  schematic_window_delete_place_list (w_current);
 
   /* Insert the new object into the buffer at world coordinates (0,0).
    * It will be translated to the mouse coordinates during placement. */
