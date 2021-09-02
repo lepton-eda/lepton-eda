@@ -81,8 +81,9 @@ o_component_prepare_place (SchematicWindow *w_current,
     }
 
     /* Take the added objects */
-    active_page->place_list =
-      g_list_concat (active_page->place_list, temp_list);
+    schematic_window_set_place_list (w_current,
+                                     g_list_concat (schematic_window_get_place_list (w_current),
+                                                    temp_list));
 
   } else { /* if (w_current->include_component) {..} else { */
     LeptonObject *new_object;
@@ -107,14 +108,15 @@ o_component_prepare_place (SchematicWindow *w_current,
     }
     else {
 
-      active_page->place_list =
-          g_list_concat (active_page->place_list,
-                         lepton_component_promote_attribs (new_object));
-      active_page->place_list =
-          g_list_append (active_page->place_list, new_object);
+      schematic_window_set_place_list (w_current,
+                                       g_list_concat (schematic_window_get_place_list (w_current),
+                                                      lepton_component_promote_attribs (new_object)));
+      schematic_window_set_place_list (w_current,
+                                       g_list_append (schematic_window_get_place_list (w_current),
+                                                      new_object));
 
       /* Flag the symbol as embedded if necessary */
-      o_current = (LeptonObject*) (g_list_last (active_page->place_list))->data;
+      o_current = (LeptonObject*) (g_list_last (schematic_window_get_place_list (w_current)))->data;
       if (w_current->embed_component) {
         lepton_component_object_set_embedded (o_current, TRUE);
       }
