@@ -78,6 +78,10 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+(define (parse-user-rc *toplevel *rcname **err)
+  (g_rc_parse_user *toplevel *rcname **err))
+
+
 (define* (system-rc-file-names #:optional (file #f))
   "Return a list of possible system RC file names in each of the
 system config directories for a file named FILE.  If the argument
@@ -172,7 +176,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     ;; First gafrc files.
     (parse-system-rc *toplevel %null-pointer *error)
     (handler-dispatch *error)
-    (g_rc_parse_user *toplevel %null-pointer *error)
+    (parse-user-rc *toplevel %null-pointer *error)
     (handler-dispatch *error)
     (g_rc_parse_local *toplevel %null-pointer %null-pointer *error)
     (handler-dispatch *error)
@@ -180,7 +184,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     (unless (null-pointer? *rcname)
       (parse-system-rc *toplevel *system-rcname *error)
       (handler-dispatch *error)
-      (g_rc_parse_user *toplevel *rcname *error)
+      (parse-user-rc *toplevel *rcname *error)
       (handler-dispatch *error)
       (g_rc_parse_local *toplevel *rcname %null-pointer *error)
       (handler-dispatch *error))))
