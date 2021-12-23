@@ -80,7 +80,15 @@ system file name separator string."
 
 
 (define (user-rc-file-name *rcname)
-  (g_rc_parse_user *rcname))
+  "Return the full name of an RC file in the user config directory
+for a file named *RCNAME."
+  (define rc-name (if (null-pointer? *rcname)
+                      "gafrc"
+                      (pointer->string *rcname)))
+  (string->pointer
+   (build-filename
+    (pointer->string (eda_get_user_config_dir))
+    rc-name)))
 
 
 ;;; Attempts to load the user Scheme initialisation file with
@@ -89,14 +97,10 @@ system file name separator string."
 ;;; reported via **ERR.  Returns TRUE on success, FALSE on
 ;;; failure.
 (define (parse-user-rc *toplevel *rcname **err)
-  (define *rcfile (user-rc-file-name *rcname))
-  (define status (g_rc_parse_file *toplevel
-                                  *rcfile
-                                  (eda_config_get_user_context)
-                                  **err))
-  (g_free *rcfile)
-
-  status)
+  (g_rc_parse_file *toplevel
+                   (user-rc-file-name *rcname)
+                   (eda_config_get_user_context)
+                   **err))
 
 
 (define* (system-rc-file-names #:optional (file #f))
