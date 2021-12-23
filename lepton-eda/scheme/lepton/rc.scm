@@ -98,14 +98,15 @@ directory if it is a file, and the basename *RCNAME."
   (string->pointer (build-filename dir rc-name)))
 
 
-;;; Attempts to load the Scheme initialisation file with basename
-;;; *RCNAME corresponding to *PATH, reporting errors via **ERR.
-;;; If *PATH is a directory, looks for a file named *RCNAME in
-;;; that directory. Otherwise, looks for a file named *RCNAME in
-;;; the same directory as *PATH. If *PATH is NULL, looks in the
-;;; current directory. If *RCNAME is NULL, the default value of
-;;; "gafrc" is used.
 (define (parse-local-rc *toplevel *rcname *path **err)
+  "Attempts to load a local Scheme initialisation RC file with
+basename *RCNAME corresponding to *PATH in the toplevel
+environment *TOPLEVEL, reporting errors via **ERR.  If *PATH is a
+directory, looks for a file named *RCNAME in that directory.
+Otherwise, looks for a file named *RCNAME in the same directory as
+*PATH.  If *PATH is NULL, looks in the current directory.  If
+*RCNAME is NULL, the default value of \"gafrc\" is used.  Returns
+TRUE on success, FALSE on failure."
   (define *_toplevel
     (if (null-pointer? *toplevel)
         (error "NULL toplevel")
