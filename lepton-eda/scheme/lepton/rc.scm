@@ -1,6 +1,6 @@
 ;;; Lepton EDA library - Scheme API
 ;;; Copyright (C) 2007-2016 gEDA Contributors
-;;; Copyright (C) 2017-2026 Lepton EDA Contributors
+;;; Copyright (C) 2017-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -189,6 +189,24 @@ used instead."
            rcfile)))
 
 
+;;; Loads cache configuration data, reporting errors via **ERR.
+;;; Returns TRUE on success, FALSE on failure.
+(define (load-cache-config! **err)
+  (let ((*cfg (eda_config_get_cache_context)))
+    (if (null-pointer? *cfg)
+        ;; Default return status.
+        FALSE
+
+        (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
+          (if (true? (eda_config_load *cfg *error))
+              TRUE
+              (if (true? (config_error_file_not_found (dereference-pointer *error)))
+                  ;; It's OK if file is not found (e.g. on first
+                  ;; program run).
+                  (begin (g_clear_error *error) TRUE)
+                  FALSE))))))
+
+
 (define (load-rc-from-sys-config-dirs basename)
   "Load rc file BASENAME from the system configuration
 path (rather than the regular Scheme load path)."
@@ -240,7 +258,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     (bytevector->pointer (make-bytevector (sizeof '*) 0)))
 
   ;; Load cache configuration:
-  (g_rc_load_cache_config *error)
+  (load-cache-config! *error)
   (handler-dispatch *error)
 
   ;; Load RC files in order.

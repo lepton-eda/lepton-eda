@@ -45,9 +45,6 @@ gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
                  const gchar *rcfile,
                  GError **err);
-gboolean
-g_rc_load_cache_config (GError** err);
-
 void
 g_rc_parse__process_error (GError **err,
                            const gchar *pname);

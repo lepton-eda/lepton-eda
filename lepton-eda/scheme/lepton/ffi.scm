@@ -1,5 +1,5 @@
 ;;; Lepton EDA library - Scheme API
-;;; Copyright (C) 2020-2026 Lepton EDA Contributors
+;;; Copyright (C) 2020-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -315,7 +315,6 @@
             set_render_placeholders
             lepton_color_get_color_count
             lepton_color_default_id
-            g_rc_load_cache_config
             g_rc_parse__process_error
             g_rc_parse_file
             lepton_colormap_color_by_id
@@ -468,7 +467,6 @@
 
 ;;; g_rc.c
 (define-lff g_rc_parse__process_error void '(* *))
-(define-lff g_rc_load_cache_config int '(*))
 (define-lff g_rc_parse_file int '(* * *))
 
 ;;; s_attrib.c

@@ -156,31 +156,3 @@ g_rc_parse__process_error (GError **err,
            pbase);
   exit (1);
 }
-
-
-/*! \brief Load cache configuration data.
- *
- * \param err       Return location for errors, or NULL.
- * \return TRUE on success, FALSE on failure.
- */
-gboolean
-g_rc_load_cache_config (GError** err)
-{
-  EdaConfig* cfg = eda_config_get_cache_context();
-
-  gboolean status = FALSE;
-  if (cfg != NULL)
-  {
-    GError* tmp_err = NULL;
-    status = eda_config_load (cfg, &tmp_err);
-
-    /* It's OK if file is not found (e.g. on first program run): */
-    if (config_error_file_not_found (tmp_err))
-    {
-      g_clear_error (&tmp_err);
-      status = TRUE;
-    }
-  }
-
-  return status;
-}
