@@ -230,12 +230,13 @@ path (rather than the regular Scheme load path)."
 
       ;; RC files are allowed to be missing or skipped; check for
       ;; this.
-      (unless (or (true? (config_error_file_noent *err))
-                  (true? (config_error_rc_twice *err)))
-        (let ((msg (gerror-message *err)))
-          (log! 'message (G_ "ERROR: ~A") msg)
-          (format (current-error-port) (G_ "ERROR: ~A\n") msg))
-        (log-n-exit))))
+      (if (or (true? (config_error_file_noent *err))
+              (true? (config_error_rc_twice *err)))
+          (g_clear_error **err)
+          (let ((msg (gerror-message *err)))
+            (log! 'message (G_ "ERROR: ~A") msg)
+            (format (current-error-port) (G_ "ERROR: ~A\n") msg)
+            (log-n-exit)))))
 
 
 ;;; General RC file parsing function.
