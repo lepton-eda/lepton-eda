@@ -72,8 +72,6 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
                               filename,
                               (GCompareFunc) strcmp);
   if (found != NULL) {
-    g_set_error (err, EDA_ERROR, EDA_ERROR_RC_TWICE,
-                 _("RC file already loaded"));
     return FALSE;
   }
 

@@ -2207,23 +2207,6 @@ config_error_file_noent (GError *error)
 }
 
 
-/*! \brief Test if \c GError code matches \c EDA_ERROR_RC_TWICE.
- *
- * \par Function Description
- * Tests if the error code of \p error matches \c
- * EDA_ERROR_RC_TWICE.
- *
- * \param error The \c GError value.
- * \return TRUE if \c GError matches \c EDA_ERROR_RC_TWICE,
- * \return FALSE otherwise.
- */
-gboolean
-config_error_rc_twice (GError *error)
-{
-  return g_error_matches (error, EDA_ERROR, EDA_ERROR_RC_TWICE);
-}
-
-
 /*! \brief Add a configuration change event handler.
  * \par Function Description
  * Add \a proc as a function to be called when configuration is

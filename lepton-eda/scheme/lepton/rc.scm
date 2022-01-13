@@ -272,8 +272,7 @@ RC-NAME should be a basename of RC file, such as, for example,
       (unless (or (null-pointer? *err)
                   ;; RC files are allowed to be missing or skipped;
                   ;; check for this.
-                  (true? (config_error_file_noent *err))
-                  (true? (config_error_rc_twice *err)))
+                  (true? (config_error_file_noent *err)))
         (handler (format #f
                          (G_ "Failed to load RC file ~S: ~A")
                          rc-name

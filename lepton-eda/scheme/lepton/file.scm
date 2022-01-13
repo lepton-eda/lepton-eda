@@ -137,8 +137,7 @@ success."
           ;; RC files are allowed to be missing or skipped; check
           ;; for this.
           (unless (null-pointer? *err)
-            (when (and (false? (config_error_file_noent *err))
-                       (false? (config_error_rc_twice *err)))
+            (when (false? (config_error_file_noent *err))
               (log! 'message
                     "Failed to load RC file ~S: ~A"
                     rc-name
