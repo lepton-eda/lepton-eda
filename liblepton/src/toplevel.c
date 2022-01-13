@@ -485,5 +485,5 @@ lepton_toplevel_rc_list_add (LeptonToplevel *toplevel,
   g_return_if_fail (toplevel != NULL);
   g_return_if_fail (filename != NULL);
 
-  toplevel->RC_list = g_list_append (toplevel->RC_list, filename);
+  toplevel->RC_list = g_list_append (toplevel->RC_list, g_strdup (filename));
 }

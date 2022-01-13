@@ -76,7 +76,7 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
     return FALSE;
   }
 
-  toplevel->RC_list = g_list_append (toplevel->RC_list, filename);
+  toplevel->RC_list = g_list_append (toplevel->RC_list, g_strdup (filename));
   /* N.b. don't free name_norm here; it's stored in the LeptonToplevel. */
   return TRUE;
 }
@@ -140,8 +140,9 @@ g_rc_parse_file (LeptonToplevel *toplevel,
     g_propagate_prefixed_error (err, tmp_err,
                                 _("Failed to load RC file [%1$s]: "),
                                 name_norm);
-    g_free (name_norm);
   }
+  g_free (name_norm);
+
   return status;
 }
 
