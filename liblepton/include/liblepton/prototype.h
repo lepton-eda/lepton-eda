@@ -37,11 +37,6 @@ g_read_file (LeptonToplevel *toplevel,
              const gchar *filename,
              GError **err);
 
-/* g_rc.c */
-gboolean
-g_rc_try_mark_read (LeptonToplevel *toplevel,
-                    gchar *filename);
-
 /* m_hatch.c */
 void
 m_hatch_box (LeptonBox *box,

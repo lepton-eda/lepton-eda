@@ -464,9 +464,6 @@
 (define-lff lepton_toplevel_search_page_by_basename '* '(* *))
 (define-lff lepton_toplevel_search_page_by_id '* (list '* int))
 
-;;; g_rc.c
-(define-lff g_rc_try_mark_read int '(* *))
-
 ;;; s_attrib.c
 (define-lff s_attrib_free void '())
 (define-lff s_attrib_init void '())

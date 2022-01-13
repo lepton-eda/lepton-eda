@@ -83,13 +83,25 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+;;; Mark Scheme initialization RC file *FILENAME as loaded,
+;;; storing it in *TOPLEVEL.  Return #t if it has not already been
+;;; loaded, otherwise return #f.
 (define (mark-rc-file-as-loaded *toplevel *filename)
   (when (null-pointer? *toplevel)
     (error "NULL toplevel"))
   (when (null-pointer? *filename)
     (error "NULL filename"))
 
-  (g_rc_try_mark_read *toplevel *filename))
+  (let* ((filename (pointer->string *filename))
+         (filename-ls
+          (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                       pointer->string))
+         (loaded? (member filename filename-ls)))
+
+    ;; Test if the file has been already loaded.
+    (and (not loaded?)
+         (lepton_toplevel_rc_list_add *toplevel *filename)
+         #t)))
 
 
 ;;; Load and run the Scheme initialisation file RCFILE and its
@@ -125,9 +137,9 @@ system file name separator string."
       (and (not (null-pointer? *normalized-rcname))
            ;; Attempt to load the RC file, if it hasn't been loaded
            ;; already.
-           (let ((result (and (true? (mark-rc-file-as-loaded
-                                      *toplevel
-                                      *normalized-rcname))
+           (let ((result (and (mark-rc-file-as-loaded
+                               *toplevel
+                               *normalized-rcname)
                               (true? (g_read_file *toplevel
                                                   *normalized-rcname
                                                   **err)))))

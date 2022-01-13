@@ -2,8 +2,7 @@
 lib_LTLIBRARIES = liblepton.la
 
 scheme_api_sources = \
-	scheme_toplevel.c \
-	g_rc.c
+	scheme_toplevel.c
 
 liblepton_la_SOURCES = \
 	$(scheme_api_sources) \
