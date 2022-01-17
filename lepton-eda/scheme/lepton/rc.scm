@@ -124,9 +124,7 @@ TRUE on success, FALSE on failure."
 for a file named FILE.  If the argument FILE is #f, the default
 file name, \"gafrc\", is used instead."
   (string->pointer
-   (build-filename
-    (pointer->string (eda_get_user_config_dir))
-    (or file "gafrc"))))
+   (build-filename (user-config-dir) (or file "gafrc"))))
 
 
 ;;; Attempts to load the user Scheme initialisation file with
