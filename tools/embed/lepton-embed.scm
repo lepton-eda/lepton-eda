@@ -248,7 +248,7 @@ Lepton EDA homepage: <~a>
   )
 
 
-  (parse-rc "lepton-embed" "gafrc")
+  (parse-rc "gafrc")
 
   ( for-each
   ( lambda( file )

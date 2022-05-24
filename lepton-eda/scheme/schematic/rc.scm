@@ -82,8 +82,7 @@ LeptonToplevel structure *TOPLEVEL and returns it.  Instead of
 exiting on error as CLI tools do, displays error dialogs with
 explanatory messages."
   (unless toplevel-initialized?
-    (parse-rc "lepton-schematic"
-              "gschemrc"
+    (parse-rc "gschemrc"
               #:handler parse-error
               #:*toplevel *toplevel)
     (set! toplevel-initialized? #t))

@@ -368,9 +368,6 @@ Lepton EDA homepage: ~S
           filename))
 
 
-(define (process-gafrc* name)
-  (process-gafrc "lepton-attrib" name))
-
 ;;; Verifies the entire design by looping through all objects in
 ;;; the design looking for missing components, that is, those
 ;;; components for which no corresponding symbol files was found.
@@ -3079,7 +3076,7 @@ Please check your design.")))
                 (exit 0)
                 (with-toplevel %toplevel
                  (lambda ()
-                   (for-each process-gafrc* files)
+                   (for-each process-gafrc files)
                    ;; Open all files.
                    (for-each file->page files)
                    ;; Run attribute editor.

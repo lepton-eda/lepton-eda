@@ -139,7 +139,7 @@ Lepton EDA homepage: ~S
    (make-toplevel)
    (lambda ()
      (unless (getenv "LEPTON_INHIBIT_RC_FILES")
-       (parse-rc "lepton-shell" "gafrc"))
+       (parse-rc "gafrc"))
      (let ((seed-ls (reverse (cli-shell))))
        (for-each
         (lambda (seed)

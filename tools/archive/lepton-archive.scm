@@ -850,7 +850,7 @@ the file manually.\n"))
 (with-toplevel (make-toplevel)
   (lambda ()
     ;; Process all gafrc files.
-    (parse-rc "lepton-archive" "gafrc" )
+    (parse-rc "gafrc" )
     ;; Init log domain and create log file right away even if
     ;; logging is enabled.
     (init-log "archive")

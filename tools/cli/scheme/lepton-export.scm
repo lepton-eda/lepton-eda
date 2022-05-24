@@ -262,7 +262,7 @@ Lepton EDA homepage: ~A
 
   ;; Now load rc files, if necessary
   (unless (getenv "LEPTON_INHIBIT_RC_FILES")
-    (parse-rc "lepton-cli export" "gafrc"))
+    (parse-rc "gafrc"))
 
   ;; Parse configuration files.
   (export_config)
