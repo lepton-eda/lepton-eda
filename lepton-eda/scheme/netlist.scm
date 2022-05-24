@@ -1,7 +1,7 @@
 ;;; Lepton EDA netlister
 ;;; Copyright (C) 1998-2010 Ales Hvezda
 ;;; Copyright (C) 1998-2017 gEDA Contributors
-;;; Copyright (C) 2017-2023 Lepton EDA Contributors
+;;; Copyright (C) 2017-2024 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -831,12 +831,9 @@ Lepton EDA homepage: <https://github.com/lepton-eda/lepton-eda>
 ;;; and current netlist mode specified somewhere else.  Currently,
 ;;; the netlist mode can be either "'geda", or "'spice".
 (define (set-ln-toplevel-schematic! files)
-  (define (process-gafrc* name)
-    (process-gafrc "lepton-netlist" name))
-
   (and (eq? (netlist-mode) 'spice)
        (set! get-uref get-spice-refdes))
-  (for-each process-gafrc* files)
+  (for-each process-gafrc files)
   (catch 'system-error
     (lambda () (set-toplevel-schematic! (make-toplevel-schematic files)))
     (lambda (key subr message args rest)
@@ -894,7 +891,7 @@ Lepton EDA homepage: <https://github.com/lepton-eda/lepton-eda>
 
   ; Parse configuration:
   ;
-  (parse-rc "lepton-netlist" "gnetlistrc")
+  (parse-rc "gnetlistrc")
 
   ; Set default netlist mode:
   ;

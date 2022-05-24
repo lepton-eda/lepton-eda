@@ -208,24 +208,23 @@ path (rather than the regular Scheme load path)."
 ;;; Warning: Since this function may not return, it should only be
 ;;; used on application startup or when there is no chance of data
 ;;; loss from an unexpected exit().
-(define* (parse-rc program-name
-                   rc-name
+(define* (parse-rc rc-name
                    #:key
                    (handler g_rc_parse__process_error)
                    (*toplevel (toplevel->pointer (current-toplevel))))
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
+  (define *program-name (string->pointer (basename (car (command-line)))))
   (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
   (define *system-rcname
     (string->pointer (string-append "system-" rc-name)))
-  (define *user-data (string->pointer program-name))
   (define (handler-dispatch *error)
     (unless (or (null-pointer? *error)
                 (null-pointer? (dereference-pointer *error)))
-      (handler *error *user-data)
+      (handler *error *program-name)
       (g_clear_error *error)))
 
   (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
@@ -257,7 +256,7 @@ RC-NAME should be a basename of RC file, such as, for example,
 
 
 ;;; Backward compatibility stuff.
-(define (process-gafrc program schematic)
+(define (process-gafrc schematic)
   "Process \"gafrc\" file for PROGRAM in the directory SCHEMATIC
 resides in."
   (let ((cwd (getcwd)))
@@ -266,7 +265,7 @@ resides in."
         (if (directory? dir)
             (begin
               (chdir dir)
-              (parse-rc program "gafrc")
+              (parse-rc "gafrc")
               (hash-set! %rc-dirs cwd cwd)
               (chdir cwd))
             (log! 'message
