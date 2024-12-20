@@ -26,6 +26,7 @@
   #:use-module (lepton gerror)
   #:use-module (lepton gettext)
   #:use-module (lepton log)
+  #:use-module (lepton rc)
 
   #:export (load-schematic
             backup-message
@@ -127,10 +128,10 @@ success."
     ;; Now open RC and process file.
     (when (logtest flags F_OPEN_RC)
       (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (g_rc_parse_local *toplevel
-                          (string->pointer "gafrc")
-                          *file-directory
-                          **err)
+        (parse-local-rc *toplevel
+                        (string->pointer "gafrc")
+                        *file-directory
+                        **err)
         (f_process_error (dereference-pointer **err))
         (g_clear_error **err)))
 
