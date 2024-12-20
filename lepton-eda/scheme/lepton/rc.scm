@@ -41,6 +41,7 @@
             path-sep
             load-scheme-dir
             load-rc-from-sys-config-dirs
+            parse-local-rc
             parse-rc
             process-gafrc
             system-rc-file-names
@@ -77,6 +78,10 @@ system file name separator string."
 
 (define (build-filename dir name)
   (string-append dir file-name-separator-string name))
+
+
+(define (parse-local-rc *toplevel *rcname *path **err)
+  (g_rc_parse_local *toplevel *rcname *path **err))
 
 
 (define (user-rc-file-name *rcname)
@@ -199,7 +204,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     (handler-dispatch *error)
     (parse-user-rc *toplevel %null-pointer *error)
     (handler-dispatch *error)
-    (g_rc_parse_local *toplevel %null-pointer %null-pointer *error)
+    (parse-local-rc *toplevel %null-pointer %null-pointer *error)
     (handler-dispatch *error)
     ;; Next application-specific rcname.
     (unless (null-pointer? *rcname)
@@ -207,7 +212,7 @@ RC-NAME should be a basename of RC file, such as, for example,
       (handler-dispatch *error)
       (parse-user-rc *toplevel *rcname *error)
       (handler-dispatch *error)
-      (g_rc_parse_local *toplevel *rcname %null-pointer *error)
+      (parse-local-rc *toplevel *rcname %null-pointer *error)
       (handler-dispatch *error))))
 
 
