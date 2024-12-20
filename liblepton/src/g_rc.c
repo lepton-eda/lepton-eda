@@ -140,8 +140,8 @@ g_rc_parse__process_error (GError **err,
   } else {
     /* RC files are allowed to be missing or skipped; check for
      * this. */
-    if (g_error_matches (*err, G_FILE_ERROR, G_FILE_ERROR_NOENT) ||
-        g_error_matches (*err, EDA_ERROR, EDA_ERROR_RC_TWICE)) {
+    if (config_error_file_noent (*err) || config_error_rc_twice (*err))
+    {
       return;
     }
 
