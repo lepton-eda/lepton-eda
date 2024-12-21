@@ -88,7 +88,12 @@ system file name separator string."
   (when (null-pointer? *rcfile)
     (error "NULL RC file"))
 
-  (g_rc_parse_file *toplevel *rcfile *conf **err))
+  ;; If no configuration context was specified, get the context for
+  ;; the RC file path.
+  (let ((*cfg (if (null-pointer? *conf)
+                  (eda_config_get_context_for_path *rcfile)
+                  *conf)))
+    (g_rc_parse_file *toplevel *rcfile *cfg **err)))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))
