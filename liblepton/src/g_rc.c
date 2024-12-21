@@ -110,7 +110,7 @@ g_rc_parse_file (LeptonToplevel *toplevel,
   if (!eda_config_is_loaded (cfg)) {
     eda_config_load (cfg, &tmp_err);
     if (tmp_err != NULL &&
-        !g_error_matches (tmp_err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
+        !config_error_file_not_found (tmp_err))
       g_warning (_("Failed to load config from '%1$s': %2$s\n"),
                  eda_config_get_filename (cfg), tmp_err->message);
     g_clear_error (&tmp_err);
