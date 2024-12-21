@@ -104,11 +104,6 @@ g_rc_parse_file (LeptonToplevel *toplevel,
 
   EdaConfig *cfg = (EdaConfig *) conf;
 
-  /* If no configuration file was specified, get the default
-   * configuration file for the rc file. */
-  if (cfg == NULL) {
-    cfg = eda_config_get_context_for_path (rcfile);
-  }
   /* If the configuration wasn't loaded yet, attempt to load
    * it. Config loading is on a best-effort basis; if we fail, just
    * print a warning. */
