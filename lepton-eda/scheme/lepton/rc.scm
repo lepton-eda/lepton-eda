@@ -81,6 +81,10 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+(define (parse-rc-file *toplevel *rcfile *conf **err)
+  (g_rc_parse_file *toplevel *rcfile *conf **err))
+
+
 (define (local-rc-file-name *rcname *path)
   "Return the local RC file name for provided file basename *RCNAME
 and *PATH.  *PATH can be a file or a directory.  The resulting file
@@ -110,10 +114,10 @@ TRUE on success, FALSE on failure."
   (when (null-pointer? *toplevel)
     (error "NULL toplevel"))
 
-  (g_rc_parse_file *toplevel
-                   (local-rc-file-name *rcname *path)
-                   %null-pointer
-                   **err))
+  (parse-rc-file *toplevel
+                 (local-rc-file-name *rcname *path)
+                 %null-pointer
+                 **err))
 
 
 (define (user-rc-file-name *rcname)
@@ -134,10 +138,10 @@ for a file named *RCNAME."
 ;;; reported via **ERR.  Returns TRUE on success, FALSE on
 ;;; failure.
 (define (parse-user-rc *toplevel *rcname **err)
-  (g_rc_parse_file *toplevel
-                   (user-rc-file-name *rcname)
-                   (eda_config_get_user_context)
-                   **err))
+  (parse-rc-file *toplevel
+                 (user-rc-file-name *rcname)
+                 (eda_config_get_user_context)
+                 **err))
 
 
 (define* (system-rc-file-names #:optional (file #f))
@@ -168,10 +172,10 @@ used instead."
 
   (and=> (find regular-existing-file? (system-rc-file-names rcname))
          (lambda (rcfile)
-           (g_rc_parse_file *toplevel
-                            (string->pointer rcfile)
-                            (eda_config_get_system_context)
-                            **err)
+           (parse-rc-file *toplevel
+                          (string->pointer rcfile)
+                          (eda_config_get_system_context)
+                          **err)
            rcfile)))
 
 
