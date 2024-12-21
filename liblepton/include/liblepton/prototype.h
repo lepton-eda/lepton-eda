@@ -44,7 +44,6 @@ g_read_file (LeptonToplevel *toplevel,
 gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
                  const gchar *rcfile,
-                 gpointer conf,
                  GError **err);
 gboolean
 g_rc_load_cache_config (GError** err);

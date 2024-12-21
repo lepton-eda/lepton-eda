@@ -29,6 +29,7 @@
   #:use-module (lepton ffi glib)
   #:use-module (lepton ffi)
   #:use-module (lepton file-system)
+  #:use-module (lepton gerror)
   #:use-module (lepton gettext)
   #:use-module (lepton log)
   #:use-module (lepton os)
@@ -93,7 +94,21 @@ system file name separator string."
   (let ((*cfg (if (null-pointer? *conf)
                   (eda_config_get_context_for_path *rcfile)
                   *conf)))
-    (g_rc_parse_file *toplevel *rcfile *cfg **err)))
+    ;; If the configuration wasn't loaded yet, attempt to load
+    ;; it. Config loading is on a best-effort basis; if we fail,
+    ;; just print a warning.
+    (when (false? (eda_config_is_loaded *cfg))
+      (let ((**tmp-err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
+        (eda_config_load *cfg **tmp-err)
+        (let ((*tmp-err (dereference-pointer **tmp-err)))
+          (when (and (not (null-pointer? *tmp-err))
+                     (false? (config_error_file_not_found *tmp-err)))
+            (log! 'warning
+                  (G_ "Failed to load config from ~S: ~S")
+                  (eda_config_get_filename *cfg)
+                  (gerror-message *tmp-err)))
+          (g_clear_error **tmp-err))))
+    (g_rc_parse_file *toplevel *rcfile **err)))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))
