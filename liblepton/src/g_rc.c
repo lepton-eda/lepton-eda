@@ -101,7 +101,6 @@ g_rc_parse_file (LeptonToplevel *toplevel,
   gchar *name_norm = NULL;
   GError *tmp_err = NULL;
   gboolean status = FALSE;
-  g_return_val_if_fail ((toplevel != NULL), FALSE);
   g_return_val_if_fail ((rcfile != NULL), FALSE);
 
   EdaConfig *cfg = (EdaConfig *) conf;
