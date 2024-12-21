@@ -138,8 +138,9 @@
 
 (test-begin "parse-rc-file wrong toplevel")
 
-(test-eq 0
-  (parse-rc-file %null-pointer %null-pointer %null-pointer %null-pointer))
+(test-assert-thrown
+ 'misc-error
+ (parse-rc-file %null-pointer %null-pointer %null-pointer %null-pointer))
 
 (test-assert-thrown
  'wrong-type-arg
