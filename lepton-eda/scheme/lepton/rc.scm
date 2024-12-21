@@ -198,13 +198,11 @@ used instead."
         FALSE
 
         (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-          (if (true? (eda_config_load *cfg *error))
-              TRUE
-              (if (true? (config_error_file_not_found (dereference-pointer *error)))
-                  ;; It's OK if file is not found (e.g. on first
-                  ;; program run).
-                  (begin (g_clear_error *error) TRUE)
-                  FALSE))))))
+          (when (and (false? (eda_config_load *cfg *error))
+                     (true? (config_error_file_not_found (dereference-pointer *error))))
+            ;; It's OK if file is not found (e.g. on first
+            ;; program run).
+            (g_clear_error *error))))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
