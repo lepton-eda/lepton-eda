@@ -85,6 +85,8 @@ system file name separator string."
 (define (parse-rc-file *toplevel *rcfile *conf **err)
   (when (null-pointer? *toplevel)
     (error "NULL toplevel"))
+  (when (null-pointer? *rcfile)
+    (error "NULL RC file"))
 
   (g_rc_parse_file *toplevel *rcfile *conf **err))
 

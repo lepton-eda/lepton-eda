@@ -156,19 +156,19 @@
 
 (test-begin "parse-rc-file without file name")
 
-;;; Use only toplevel without any other arguments.  A critical
-;;; warning on failed assertion is thrown.
-(test-eq 0 (parse-rc-file (make-*toplevel)
-                          %null-pointer
-                          %null-pointer
-                          %null-pointer))
+;;; Use only toplevel without any other arguments.  An assertion
+;;; is thrown since the second argument must be non-NULL.
+(test-assert-thrown 'misc-error (parse-rc-file (make-*toplevel)
+                                               %null-pointer
+                                               %null-pointer
+                                               %null-pointer))
 
 ;;; Nothing will change if an error pointer argument is not NULL.
 (let ((**err (make-**err)))
-  (test-eq 0 (parse-rc-file (make-*toplevel)
-                            %null-pointer
-                            %null-pointer
-                            **err))
+  (test-assert-thrown 'misc-error (parse-rc-file (make-*toplevel)
+                                                 %null-pointer
+                                                 %null-pointer
+                                                 **err))
   (test-eq %null-pointer (dereference-pointer **err)))
 
 (test-end "parse-rc-file without file name")
