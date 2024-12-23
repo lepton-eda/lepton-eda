@@ -93,7 +93,7 @@
 
       (let* ((**gerror
               (bytevector->pointer (make-bytevector (sizeof '*) 0)))
-             (*updated-page (load-schematic *toplevel
+             (*updated-page (load-schematic (current-toplevel)
                                             *page
                                             *full-filename
                                             flags
