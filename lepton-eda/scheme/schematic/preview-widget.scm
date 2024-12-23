@@ -35,6 +35,7 @@
   #:use-module (lepton m4)
   #:use-module (lepton object foreign)
   #:use-module (lepton object)
+  #:use-module (lepton toplevel foreign)
 
   #:use-module (schematic canvas foreign)
   #:use-module (schematic canvas)
@@ -82,7 +83,7 @@ buffer should be displayed, the widget displays the error message."
         (unless (null-pointer? *page)
           ;; Delete old preview.
           (lepton_page_delete_objects *page)
-          (let ((*toplevel (lepton_page_get_toplevel *page))
+          (let ((toplevel (pointer->toplevel (lepton_page_get_toplevel *page)))
                 (preview_active (schematic_preview_get_active *preview))
                 (*preview_filename (schematic_preview_get_filename *preview))
                 (*preview_buffer (schematic_preview_get_buffer *preview)))
@@ -97,7 +98,7 @@ buffer should be displayed, the widget displays the error message."
                        (success?
                         (catch #t
                           (lambda ()
-                            (load-schematic *toplevel
+                            (load-schematic toplevel
                                             *page
                                             *preview_filename
                                             (logior F_OPEN_RC F_OPEN_RESTORE_CWD)
