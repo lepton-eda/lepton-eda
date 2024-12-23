@@ -26,6 +26,7 @@
   #:use-module (lepton gerror)
   #:use-module (lepton gettext)
   #:use-module (lepton log)
+  #:use-module (lepton page foreign)
   #:use-module (lepton rc)
   #:use-module (lepton toplevel foreign)
 
@@ -89,8 +90,8 @@
           (G_ "\nRun lepton-schematic and correct the situation.\n"))))
 
 
-(define (load-schematic toplevel *page *filename flags **gerror)
-  "Loads the schematic file *FILENAME to *PAGE in the toplevel
+(define (load-schematic toplevel page *filename flags **gerror)
+  "Loads the schematic file *FILENAME to PAGE in the toplevel
 environment TOPLEVEL.  The file is loaded with fine-grained
 control over behaviour.  The function carries out a number of
 actions depending on the FLAGS set.  If F_OPEN_RC is set, executes
@@ -116,6 +117,7 @@ success."
                               %null-pointer))
 
   (define *toplevel (check-toplevel toplevel 1))
+  (define *page (check-page page 2))
 
   (define (open-file)
     ;; Set page filename to the absolute path to the file.
