@@ -35,6 +35,7 @@
   #:use-module (lepton m4)
   #:use-module (lepton object foreign)
   #:use-module (lepton object)
+  #:use-module (lepton page foreign)
   #:use-module (lepton toplevel foreign)
 
   #:use-module (schematic canvas foreign)
@@ -99,7 +100,7 @@ buffer should be displayed, the widget displays the error message."
                         (catch #t
                           (lambda ()
                             (load-schematic toplevel
-                                            *page
+                                            (pointer->page *page)
                                             *preview_filename
                                             (logior F_OPEN_RC F_OPEN_RESTORE_CWD)
                                             *error))
