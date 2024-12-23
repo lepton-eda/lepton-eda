@@ -192,14 +192,14 @@ used instead."
 ;;; Loads cache configuration data, reporting errors via **ERR.
 ;;; Returns TRUE on success, FALSE on failure.
 (define (load-cache-config! **err)
-  (let ((*cfg (eda_config_get_cache_context)))
-    (unless (null-pointer? *cfg)
-      (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (when (and (false? (eda_config_load *cfg *error))
-                   (true? (config_error_file_not_found (dereference-pointer *error))))
-          ;; It's OK if file is not found (e.g. on first
-          ;; program run).
-          (g_clear_error *error))))))
+  (let ((*cfg (eda_config_get_cache_context))
+        (*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
+    (when (and (not (null-pointer? *cfg))
+               (false? (eda_config_load *cfg *error))
+               (true? (config_error_file_not_found (dereference-pointer *error))))
+      ;; It's OK if file is not found (e.g. on first
+      ;; program run).
+      (g_clear_error *error))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
