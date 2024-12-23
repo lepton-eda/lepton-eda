@@ -206,7 +206,7 @@ used instead."
 path (rather than the regular Scheme load path)."
   (let ((rc-file (search-path (sys-config-dirs) basename '("" ".scm"))))
     ;; Use primitive-load to suppress autocompilation
-    (if rc-file (primitive-load rc-file))))
+    (and=> rc-file primitive-load)))
 
 
 (define (process-parse-error **err)
