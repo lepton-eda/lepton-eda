@@ -227,28 +227,29 @@ RC-NAME should be a basename of RC file, such as, for example,
       (handler *error *program-name)
       (g_clear_error *error)))
 
-  (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
+  (define *error
+    (bytevector->pointer (make-bytevector (sizeof '*) 0)))
 
-    ;; Load cache configuration:
-    (g_rc_load_cache_config *error)
-    (handler-dispatch *error)
+  ;; Load cache configuration:
+  (g_rc_load_cache_config *error)
+  (handler-dispatch *error)
 
-    ;; Load RC files in order.
-    ;; First gafrc files.
-    (parse-system-rc toplevel %null-pointer *error)
+  ;; Load RC files in order.
+  ;; First gafrc files.
+  (parse-system-rc toplevel %null-pointer *error)
+  (handler-dispatch *error)
+  (parse-user-rc toplevel %null-pointer *error)
+  (handler-dispatch *error)
+  (parse-local-rc toplevel %null-pointer %null-pointer *error)
+  (handler-dispatch *error)
+  ;; Next application-specific rcname.
+  (unless (null-pointer? *rcname)
+    (parse-system-rc toplevel *system-rcname *error)
     (handler-dispatch *error)
-    (parse-user-rc toplevel %null-pointer *error)
+    (parse-user-rc toplevel *rcname *error)
     (handler-dispatch *error)
-    (parse-local-rc toplevel %null-pointer %null-pointer *error)
-    (handler-dispatch *error)
-    ;; Next application-specific rcname.
-    (unless (null-pointer? *rcname)
-      (parse-system-rc toplevel *system-rcname *error)
-      (handler-dispatch *error)
-      (parse-user-rc toplevel *rcname *error)
-      (handler-dispatch *error)
-      (parse-local-rc toplevel *rcname %null-pointer *error)
-      (handler-dispatch *error))))
+    (parse-local-rc toplevel *rcname %null-pointer *error)
+    (handler-dispatch *error)))
 
 
 ;;; List of processed rc directories.
