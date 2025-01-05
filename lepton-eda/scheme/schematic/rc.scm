@@ -81,10 +81,9 @@
 configuration \".conf\" files.  Saves the values in the TOPLEVEL
 argument and returns it.  Instead of exiting on error as CLI tools
 do, displays error dialogs with explanatory messages."
-  (define *toplevel (check-toplevel toplevel 1))
   (unless toplevel-initialized?
     (parse-rc "gschemrc"
               #:handler parse-error
-              #:*toplevel *toplevel)
+              #:toplevel toplevel)
     (set! toplevel-initialized? #t))
   toplevel)
