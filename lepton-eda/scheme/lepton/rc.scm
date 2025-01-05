@@ -83,9 +83,9 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
-(define (parse-rc-file *toplevel *rcfile *conf **err)
-  (when (null-pointer? *toplevel)
-    (error "NULL toplevel"))
+(define (parse-rc-file toplevel *rcfile *conf **err)
+  (define *toplevel (check-toplevel toplevel 1))
+
   (when (null-pointer? *rcfile)
     (error "NULL RC file"))
 
@@ -134,9 +134,7 @@ Otherwise, looks for a file named RC-NAME in the same directory as
 RC-PATH.  If RC-PATH is #f, looks in the current directory.  If
 RC-NAME is #f, the default value of \"gafrc\" is used.  Returns
 TRUE on success, FALSE on failure."
-  (define *toplevel (check-toplevel toplevel 1))
-
-  (parse-rc-file *toplevel
+  (parse-rc-file toplevel
                  (string->pointer
                   (local-rc-file-name rc-name rc-path))
                  %null-pointer
@@ -155,8 +153,7 @@ default file name, \"gafrc\", is used instead."
 ;;; value of "gafrc" is used.  Errors, if any, are reported via
 ;;; **ERR.  Returns TRUE on success, FALSE on failure.
 (define (parse-user-rc toplevel rc-name **err)
-  (define *toplevel (check-toplevel toplevel 1))
-  (parse-rc-file *toplevel
+  (parse-rc-file toplevel
                  (string->pointer (user-rc-file-name rc-name))
                  (eda_config_get_user_context)
                  **err))
@@ -182,14 +179,13 @@ used instead."
 ;;; processed file name as a Scheme string on success, #f on
 ;;; failure.
 (define (parse-system-rc toplevel rc-name **err)
-  (define *toplevel (check-toplevel toplevel 1))
   (define (regular-existing-file? name)
     (and (file-exists? name)
          (regular-file? name)))
 
   (and=> (find regular-existing-file? (system-rc-file-names rc-name))
          (lambda (rcfile)
-           (parse-rc-file *toplevel
+           (parse-rc-file toplevel
                           (string->pointer rcfile)
                           (eda_config_get_system_context)
                           **err)
