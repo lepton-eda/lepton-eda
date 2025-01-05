@@ -2111,10 +2111,10 @@ GtkApplication structure of the program (when compiled with
       ;; Return the window.
       *window))
 
-  (define *toplevel (check-toplevel toplevel 2))
-
   (define *window
-    (setup-window (make-window (parse-gschemrc *toplevel))))
+    (setup-window
+     (make-window
+      (toplevel->pointer (parse-gschemrc toplevel)))))
 
   (let ((*main-window (schematic_window_create_app_window *app)))
     (g_signal_connect *main-window
