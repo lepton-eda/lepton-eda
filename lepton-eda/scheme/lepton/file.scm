@@ -135,7 +135,7 @@ success."
     (when (logtest flags F_OPEN_RC)
       (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
         (parse-local-rc toplevel
-                        (string->pointer "gafrc")
+                        "gafrc"
                         *file-directory
                         **err)
         (f_process_error (dereference-pointer **err))
