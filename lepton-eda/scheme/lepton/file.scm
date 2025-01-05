@@ -112,9 +112,6 @@ success."
   (define *full-filename (string->pointer full-filename))
 
   (define file-directory (and=> full-filename dirname))
-  (define *file-directory (if file-directory
-                              (string->pointer file-directory)
-                              %null-pointer))
 
   (define *toplevel (check-toplevel toplevel 1))
   (define *page (check-page page 2))
@@ -136,7 +133,7 @@ success."
       (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
         (parse-local-rc toplevel
                         "gafrc"
-                        *file-directory
+                        file-directory
                         **err)
         (f_process_error (dereference-pointer **err))
         (g_clear_error **err)))
