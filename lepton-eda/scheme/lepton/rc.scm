@@ -119,26 +119,24 @@ TRUE on success, FALSE on failure."
                  **err))
 
 
-(define (user-rc-file-name *rcname)
+(define (user-rc-file-name file)
   "Return the full name of an RC file in the user config directory
-for a file named *RCNAME."
-  (define rc-name (if (null-pointer? *rcname)
-                      "gafrc"
-                      (pointer->string *rcname)))
+for a file named FILE.  If the argument FILE is #f, the default
+file name, \"gafrc\", is used instead."
   (string->pointer
    (build-filename
     (pointer->string (eda_get_user_config_dir))
-    rc-name)))
+    (or file "gafrc"))))
 
 
 ;;; Attempts to load the user Scheme initialisation file with
-;;; basename *RCNAME in TOPLEVEL.  If *RCNAME is NULL, the default
+;;; basename RC-NAME in TOPLEVEL.  If RC-NAME is #f, the default
 ;;; value of "gafrc" is used.  Errors, if any, are reported via
 ;;; **ERR.  Returns TRUE on success, FALSE on failure.
-(define (parse-user-rc toplevel *rcname **err)
+(define (parse-user-rc toplevel rc-name **err)
   (define *toplevel (check-toplevel toplevel 1))
   (parse-rc-file *toplevel
-                 (user-rc-file-name *rcname)
+                 (user-rc-file-name rc-name)
                  (eda_config_get_user_context)
                  **err))
 
@@ -235,7 +233,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   ;; First gafrc files.
   (parse-system-rc toplevel #f *error)
   (handler-dispatch *error)
-  (parse-user-rc toplevel %null-pointer *error)
+  (parse-user-rc toplevel #f *error)
   (handler-dispatch *error)
   (parse-local-rc toplevel %null-pointer %null-pointer *error)
   (handler-dispatch *error)
@@ -243,7 +241,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (unless (string= rc-name "gafrc")
     (parse-system-rc toplevel system-rc-name *error)
     (handler-dispatch *error)
-    (parse-user-rc toplevel *rcname *error)
+    (parse-user-rc toplevel rc-name *error)
     (handler-dispatch *error)
     (parse-local-rc toplevel *rcname %null-pointer *error)
     (handler-dispatch *error)))

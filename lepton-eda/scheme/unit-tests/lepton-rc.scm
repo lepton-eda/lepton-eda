@@ -24,11 +24,11 @@
 
 (test-begin "user-rc-file-name")
 
-(test-assert (not (null-pointer? (user-rc-file-name %null-pointer))))
-(test-assert (not (null-pointer? (user-rc-file-name (string->pointer "x")))))
+(test-assert (not (null-pointer? (user-rc-file-name #f))))
+(test-assert (not (null-pointer? (user-rc-file-name "x"))))
 (test-assert-thrown 'wrong-type-arg (user-rc-file-name 'x))
-(test-equal "gafrc" (basename (pointer->string (user-rc-file-name %null-pointer))))
-(test-equal "foo" (basename (pointer->string (user-rc-file-name (string->pointer "foo")))))
+(test-equal "gafrc" (basename (pointer->string (user-rc-file-name #f))))
+(test-equal "foo" (basename (pointer->string (user-rc-file-name "foo"))))
 
 (test-end)
 
