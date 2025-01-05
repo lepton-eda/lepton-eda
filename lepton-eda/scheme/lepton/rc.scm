@@ -102,17 +102,16 @@ directory if it is a file, and the basename *RCNAME."
   (string->pointer (build-filename dir rc-name)))
 
 
-(define (parse-local-rc *toplevel *rcname *path **err)
+(define (parse-local-rc toplevel *rcname *path **err)
   "Attempts to load a local Scheme initialisation RC file with
 basename *RCNAME corresponding to *PATH in the toplevel
-environment *TOPLEVEL, reporting errors via **ERR.  If *PATH is a
+environment TOPLEVEL, reporting errors via **ERR.  If *PATH is a
 directory, looks for a file named *RCNAME in that directory.
 Otherwise, looks for a file named *RCNAME in the same directory as
 *PATH.  If *PATH is NULL, looks in the current directory.  If
 *RCNAME is NULL, the default value of \"gafrc\" is used.  Returns
 TRUE on success, FALSE on failure."
-  (when (null-pointer? *toplevel)
-    (error "NULL toplevel"))
+  (define *toplevel (check-toplevel toplevel 1))
 
   (parse-rc-file *toplevel
                  (local-rc-file-name *rcname *path)
@@ -133,11 +132,11 @@ for a file named *RCNAME."
 
 
 ;;; Attempts to load the user Scheme initialisation file with
-;;; basename *RCNAME in *TOPLEVEL.  If *RCNAME is NULL, the
-;;; default value of "gafrc" is used.  Errors, if any, are
-;;; reported via **ERR.  Returns TRUE on success, FALSE on
-;;; failure.
-(define (parse-user-rc *toplevel *rcname **err)
+;;; basename *RCNAME in TOPLEVEL.  If *RCNAME is NULL, the default
+;;; value of "gafrc" is used.  Errors, if any, are reported via
+;;; **ERR.  Returns TRUE on success, FALSE on failure.
+(define (parse-user-rc toplevel *rcname **err)
+  (define *toplevel (check-toplevel toplevel 1))
   (parse-rc-file *toplevel
                  (user-rc-file-name *rcname)
                  (eda_config_get_user_context)
@@ -158,12 +157,13 @@ used instead."
 
 
 ;;; Attempts to load and run the system Scheme initialisation file
-;;; with basename *RCNAME in *TOPLEVEL, reporting errors via
+;;; with basename *RCNAME in TOPLEVEL, reporting errors via
 ;;; **ERR.  The string "system-" is prefixed to *RCNAME.  If
 ;;; *RCNAME is NULL, the default value of "gafrc" is used.
 ;;; Returns the processed file name as a Scheme string on success,
 ;;; #f on failure.
-(define (parse-system-rc *toplevel *rcname **err)
+(define (parse-system-rc toplevel *rcname **err)
+  (define *toplevel (check-toplevel toplevel 1))
   (define rcname (and (not (null-pointer? *rcname))
                       (pointer->string *rcname)))
   (define (regular-existing-file? name)
@@ -215,7 +215,6 @@ path (rather than the regular Scheme load path)."
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
-  (define *toplevel (check-toplevel toplevel 3))
   (define *program-name (string->pointer (basename (car (command-line)))))
   (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
@@ -236,19 +235,19 @@ RC-NAME should be a basename of RC file, such as, for example,
 
     ;; Load RC files in order.
     ;; First gafrc files.
-    (parse-system-rc *toplevel %null-pointer *error)
+    (parse-system-rc toplevel %null-pointer *error)
     (handler-dispatch *error)
-    (parse-user-rc *toplevel %null-pointer *error)
+    (parse-user-rc toplevel %null-pointer *error)
     (handler-dispatch *error)
-    (parse-local-rc *toplevel %null-pointer %null-pointer *error)
+    (parse-local-rc toplevel %null-pointer %null-pointer *error)
     (handler-dispatch *error)
     ;; Next application-specific rcname.
     (unless (null-pointer? *rcname)
-      (parse-system-rc *toplevel *system-rcname *error)
+      (parse-system-rc toplevel *system-rcname *error)
       (handler-dispatch *error)
-      (parse-user-rc *toplevel *rcname *error)
+      (parse-user-rc toplevel *rcname *error)
       (handler-dispatch *error)
-      (parse-local-rc *toplevel *rcname %null-pointer *error)
+      (parse-local-rc toplevel *rcname %null-pointer *error)
       (handler-dispatch *error))))
 
 
