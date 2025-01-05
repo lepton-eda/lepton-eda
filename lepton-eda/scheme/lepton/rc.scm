@@ -211,10 +211,11 @@ path (rather than the regular Scheme load path)."
 (define* (parse-rc rc-name
                    #:key
                    (handler g_rc_parse__process_error)
-                   (*toplevel (toplevel->pointer (current-toplevel))))
+                   (toplevel (current-toplevel)))
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
+  (define *toplevel (check-toplevel toplevel 3))
   (define *program-name (string->pointer (basename (car (command-line)))))
   (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
