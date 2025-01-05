@@ -157,20 +157,18 @@ used instead."
 
 
 ;;; Attempts to load and run the system Scheme initialisation file
-;;; with basename *RCNAME in TOPLEVEL, reporting errors via
-;;; **ERR.  The string "system-" is prefixed to *RCNAME.  If
-;;; *RCNAME is NULL, the default value of "gafrc" is used.
-;;; Returns the processed file name as a Scheme string on success,
-;;; #f on failure.
-(define (parse-system-rc toplevel *rcname **err)
+;;; with basename RC-NAME in TOPLEVEL, reporting errors via **ERR.
+;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is
+;;; #f, the default value of "gafrc" is used.  Returns the
+;;; processed file name as a Scheme string on success, #f on
+;;; failure.
+(define (parse-system-rc toplevel rc-name **err)
   (define *toplevel (check-toplevel toplevel 1))
-  (define rcname (and (not (null-pointer? *rcname))
-                      (pointer->string *rcname)))
   (define (regular-existing-file? name)
     (and (file-exists? name)
          (regular-file? name)))
 
-  (and=> (find regular-existing-file? (system-rc-file-names rcname))
+  (and=> (find regular-existing-file? (system-rc-file-names rc-name))
          (lambda (rcfile)
            (parse-rc-file *toplevel
                           (string->pointer rcfile)
@@ -219,8 +217,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
-  (define *system-rcname
-    (string->pointer (string-append "system-" rc-name)))
+  (define system-rc-name (string-append "system-" rc-name))
   (define (handler-dispatch *error)
     (unless (or (null-pointer? *error)
                 (null-pointer? (dereference-pointer *error)))
@@ -236,7 +233,7 @@ RC-NAME should be a basename of RC file, such as, for example,
 
   ;; Load RC files in order.
   ;; First gafrc files.
-  (parse-system-rc toplevel %null-pointer *error)
+  (parse-system-rc toplevel #f *error)
   (handler-dispatch *error)
   (parse-user-rc toplevel %null-pointer *error)
   (handler-dispatch *error)
@@ -244,7 +241,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (handler-dispatch *error)
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
-    (parse-system-rc toplevel *system-rcname *error)
+    (parse-system-rc toplevel system-rc-name *error)
     (handler-dispatch *error)
     (parse-user-rc toplevel *rcname *error)
     (handler-dispatch *error)
