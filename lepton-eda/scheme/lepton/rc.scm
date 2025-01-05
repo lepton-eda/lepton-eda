@@ -85,36 +85,34 @@ system file name separator string."
   (g_rc_parse_file *toplevel *rcfile *conf **err))
 
 
-(define (local-rc-file-name *rcname *path)
-  "Return the local RC file name for provided file basename *RCNAME
-and *PATH.  *PATH can be a file or a directory.  The resulting file
-name is combined from *PATH if it is a directory, or its parent
-directory if it is a file, and the basename *RCNAME."
-  ;; Default to gafrc.
-  (define rc-name
-    (if (null-pointer? *rcname) "gafrc" (pointer->string *rcname)))
+(define (local-rc-file-name rc-name *path)
+  "Return the local RC file name for provided file basename RC-NAME
+and *PATH.  *PATH can be a file or a directory.  The resulting
+file name is combined from *PATH if it is a directory, or its
+parent directory if it is a file, and the basename RC-NAME.  If
+RC-NAME is #f, the default value of \"gafrc\" is used."
   ;; Default to cwd.
   (define path
     (if (null-pointer? *path) "." (pointer->string *path)))
   ;; If path isn't a directory, get the dirname.
   (define dir (if (directory? path) path (dirname path)))
 
-  (string->pointer (build-filename dir rc-name)))
+  (string->pointer (build-filename dir (or rc-name "gafrc"))))
 
 
-(define (parse-local-rc toplevel *rcname *path **err)
+(define (parse-local-rc toplevel rc-name *path **err)
   "Attempts to load a local Scheme initialisation RC file with
-basename *RCNAME corresponding to *PATH in the toplevel
+basename RC-NAME corresponding to *PATH in the toplevel
 environment TOPLEVEL, reporting errors via **ERR.  If *PATH is a
-directory, looks for a file named *RCNAME in that directory.
-Otherwise, looks for a file named *RCNAME in the same directory as
+directory, looks for a file named RC-NAME in that directory.
+Otherwise, looks for a file named RC-NAME in the same directory as
 *PATH.  If *PATH is NULL, looks in the current directory.  If
-*RCNAME is NULL, the default value of \"gafrc\" is used.  Returns
+RC-NAME is #f, the default value of \"gafrc\" is used.  Returns
 TRUE on success, FALSE on failure."
   (define *toplevel (check-toplevel toplevel 1))
 
   (parse-rc-file *toplevel
-                 (local-rc-file-name *rcname *path)
+                 (local-rc-file-name rc-name *path)
                  %null-pointer
                  **err))
 
@@ -232,7 +230,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (handler-dispatch *error)
   (parse-user-rc toplevel #f *error)
   (handler-dispatch *error)
-  (parse-local-rc toplevel %null-pointer %null-pointer *error)
+  (parse-local-rc toplevel #f %null-pointer *error)
   (handler-dispatch *error)
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
@@ -240,7 +238,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     (handler-dispatch *error)
     (parse-user-rc toplevel rc-name *error)
     (handler-dispatch *error)
-    (parse-local-rc toplevel *rcname %null-pointer *error)
+    (parse-local-rc toplevel rc-name %null-pointer *error)
     (handler-dispatch *error)))
 
 
