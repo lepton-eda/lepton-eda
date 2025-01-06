@@ -213,7 +213,7 @@ path (rather than the regular Scheme load path)."
   (define (log-n-exit)
     (format (current-error-port)
             (G_ "ERROR: The ~A log may contain more information.\n")
-            (basename program-name))
+            program-name)
     (exit 1))
 
   (define *err (dereference-pointer **err))
