@@ -268,7 +268,6 @@ path (rather than the regular Scheme load path)."
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
-  (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
   (define system-rc-name (string-append "system-" rc-name))
