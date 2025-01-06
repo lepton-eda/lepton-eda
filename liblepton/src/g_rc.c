@@ -68,7 +68,8 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
   g_return_val_if_fail ((filename != NULL), FALSE);
 
   /* Test if marked read already */
-  found = g_list_find_custom (toplevel->RC_list, filename,
+  found = g_list_find_custom (lepton_toplevel_get_rc_list (toplevel),
+                              filename,
                               (GCompareFunc) strcmp);
   if (found != NULL) {
     g_set_error (err, EDA_ERROR, EDA_ERROR_RC_TWICE,
