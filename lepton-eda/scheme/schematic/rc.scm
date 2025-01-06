@@ -1,6 +1,6 @@
 ;;; Lepton EDA Schematic Capture
 ;;; Scheme API
-;;; Copyright (C) 2021-2026 Lepton EDA Contributors
+;;; Copyright (C) 2021-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@
 
 
 ;;; Parse error handler for "gschemrc" files.
-(define (parse-error **err *program-name)
+(define (parse-error **err program-name)
   (define *err (if (null-pointer? **err)
                    (error "NULL GError.")
                    (dereference-pointer **err)))
