@@ -77,7 +77,7 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
     return FALSE;
   }
 
-  toplevel->RC_list = g_list_append (toplevel->RC_list, g_strdup (filename));
+  lepton_toplevel_rc_list_add (toplevel, filename);
   /* N.b. don't free name_norm here; it's stored in the LeptonToplevel. */
   return TRUE;
 }
