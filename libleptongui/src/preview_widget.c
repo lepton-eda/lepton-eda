@@ -164,14 +164,14 @@ schematic_preview_init (SchematicPreview *preview)
   preview_w_current->toolbars    = FALSE;
 
   schematic_window_set_drawing_area (preview_w_current, GTK_WIDGET (preview));
-  preview->window = preview_w_current;
+  schematic_preview_set_window (preview, preview_w_current);
 
   preview->active   = FALSE;
   preview->filename = NULL;
   preview->buffer   = NULL;
 
   LeptonToplevel *toplevel =
-    schematic_window_get_toplevel (preview->window);
+    schematic_window_get_toplevel (preview_w_current);
 
   schematic_canvas_set_page (SCHEMATIC_CANVAS (preview),
                              lepton_page_new (toplevel, "preview"));
