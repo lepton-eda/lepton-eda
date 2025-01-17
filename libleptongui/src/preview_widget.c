@@ -193,7 +193,8 @@ schematic_preview_set_property (GObject *object,
                                 GParamSpec *pspec)
 {
   SchematicPreview *preview = SCHEMATIC_PREVIEW (object);
-  SchematicWindow *preview_w_current = preview->window;
+  SchematicWindow *preview_w_current =
+    schematic_preview_get_window (preview);
 
   g_assert (preview_w_current != NULL);
 
