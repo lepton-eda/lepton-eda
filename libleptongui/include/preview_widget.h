@@ -50,7 +50,7 @@ gchar*
 schematic_preview_get_buffer (SchematicPreview *preview);
 
 gchar*
-schematic_preview_get_filename (GtkWidget *preview);
+schematic_preview_get_filename (SchematicPreview *preview);
 
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview);

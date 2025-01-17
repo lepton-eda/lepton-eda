@@ -349,11 +349,11 @@ schematic_preview_get_buffer (SchematicPreview *preview)
  *  \return The \c filename field value.
  */
 gchar*
-schematic_preview_get_filename (GtkWidget *preview)
+schematic_preview_get_filename (SchematicPreview *preview)
 {
   g_return_val_if_fail (preview != NULL, NULL);
 
-  return SCHEMATIC_PREVIEW (preview)->filename;
+  return preview->filename;
 }
 
 
