@@ -425,6 +425,36 @@ schematic_preview_init_filename (SchematicPreview *preview)
 }
 
 
+/*! \brief Set the field \c filename of a #SchematicPreview
+ *  instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c filename of a #SchematicPreview instance to
+ *  the given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] filename The new value of the \c filename field.
+ */
+void
+schematic_preview_set_filename (SchematicPreview *preview,
+                                gchar *filename)
+{
+  g_return_if_fail (preview != NULL);
+
+  g_free (preview->filename);
+
+  if (filename == NULL)
+  {
+    preview->filename = NULL;
+  }
+  else
+  {
+    preview->filename = g_strdup (filename);
+  }
+}
+
+
 /*! \brief Get the field \c window of a #SchematicPreview instance.
  *
  *  \par Function Description
