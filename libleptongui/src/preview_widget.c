@@ -166,7 +166,7 @@ schematic_preview_init (SchematicPreview *preview)
   schematic_window_set_drawing_area (preview_w_current, GTK_WIDGET (preview));
   schematic_preview_set_window (preview, preview_w_current);
 
-  preview->active   = FALSE;
+  schematic_preview_set_active (preview, FALSE);
   preview->filename = NULL;
   preview->buffer   = NULL;
 
