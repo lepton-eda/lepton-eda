@@ -52,4 +52,7 @@ schematic_preview_get_filename (GtkWidget *preview);
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview);
 
+void
+schematic_preview_set_window (SchematicPreview *preview,
+                              SchematicWindow* window);
 G_END_DECLS

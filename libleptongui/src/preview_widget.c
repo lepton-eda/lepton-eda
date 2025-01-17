@@ -333,3 +333,18 @@ schematic_preview_get_window (SchematicPreview *preview)
 
   return preview->window;
 }
+
+
+/*! \brief Set the field \a preview_w_current of this preview
+ *
+ *  \param [in] preview The preview.
+ *  \param [in] window The new value.
+ */
+void
+schematic_preview_set_window (SchematicPreview *preview,
+                              SchematicWindow* window)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->window = window;
+}
