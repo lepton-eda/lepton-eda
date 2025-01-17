@@ -220,7 +220,8 @@ schematic_preview_set_property (GObject *object,
         break;
 
       case PROP_ACTIVE:
-        preview->active = g_value_get_boolean (value);
+        schematic_preview_set_active (preview,
+                                      g_value_get_boolean (value));
         g_signal_emit_by_name (preview, "update-preview");
         break;
       default:
