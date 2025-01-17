@@ -278,7 +278,7 @@ schematic_preview_finalize (GObject *self)
   SchematicPreview *preview = SCHEMATIC_PREVIEW (self);
 
   g_free (preview->filename);
-  g_free (preview->buffer);
+  schematic_preview_set_buffer (preview, NULL);
 
   G_OBJECT_CLASS (schematic_preview_parent_class)->finalize (self);
 }
