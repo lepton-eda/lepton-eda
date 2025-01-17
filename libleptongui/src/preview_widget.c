@@ -255,14 +255,15 @@ static void
 schematic_preview_dispose (GObject *self)
 {
   SchematicPreview *preview = SCHEMATIC_PREVIEW (self);
-  SchematicWindow *preview_w_current = preview->window;
+  SchematicWindow *preview_w_current =
+    schematic_preview_get_window (preview);
 
   if (preview_w_current != NULL) {
     schematic_window_set_drawing_area (preview_w_current, NULL);
 
     schematic_window_free (preview_w_current);
 
-    preview->window = NULL;
+    schematic_preview_set_window (preview, NULL);
   }
 
   G_OBJECT_CLASS (schematic_preview_parent_class)->dispose (self);
