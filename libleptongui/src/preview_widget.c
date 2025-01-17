@@ -202,9 +202,9 @@ schematic_preview_set_property (GObject *object,
 
   switch(property_id) {
       case PROP_FILENAME:
-        if (preview->buffer != NULL) {
-          g_free (preview->buffer);
-          preview->buffer = NULL;
+        if (schematic_preview_get_buffer (preview) != NULL)
+        {
+          schematic_preview_set_buffer (preview, NULL);
           g_object_notify (object, "buffer");
         }
         g_free (preview->filename);
@@ -217,8 +217,8 @@ schematic_preview_set_property (GObject *object,
           preview->filename = NULL;
           g_object_notify (object, "filename");
         }
-        g_free (preview->buffer);
-        preview->buffer = g_strdup (g_value_get_string (value));
+        schematic_preview_set_buffer (preview,
+                                      (gchar *) g_value_get_string (value));
         break;
 
       case PROP_ACTIVE:
