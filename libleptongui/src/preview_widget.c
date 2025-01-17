@@ -330,11 +330,11 @@ schematic_preview_set_active (SchematicPreview *preview,
  *  \return The \c buffer field value.
  */
 gchar*
-schematic_preview_get_buffer (GtkWidget *preview)
+schematic_preview_get_buffer (SchematicPreview *preview)
 {
   g_return_val_if_fail (preview != NULL, NULL);
 
-  return SCHEMATIC_PREVIEW (preview)->buffer;
+  return preview->buffer;
 }
 
 
