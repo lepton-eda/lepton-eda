@@ -358,6 +358,35 @@ schematic_preview_init_buffer (SchematicPreview *preview)
 }
 
 
+/*! \brief Set the field \c buffer of a #SchematicPreview instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c buffer of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] buffer The new value of the \c buffer field.
+ */
+void
+schematic_preview_set_buffer (SchematicPreview *preview,
+                              gchar *buffer)
+{
+  g_return_if_fail (preview != NULL);
+
+  g_free (preview->buffer);
+
+  if (buffer == NULL)
+  {
+    preview->buffer = NULL;
+  }
+  else
+  {
+    preview->buffer = g_strdup (buffer);
+  }
+}
+
+
 /*! \brief Get the field \c filename of a #SchematicPreview
  *  instance.
  *
