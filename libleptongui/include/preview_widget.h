@@ -43,6 +43,9 @@ schematic_preview_new ();
 gboolean
 schematic_preview_get_active (SchematicPreview *preview);
 
+void
+schematic_preview_set_active (SchematicPreview *preview,
+                              gboolean val);
 gchar*
 schematic_preview_get_buffer (GtkWidget *preview);
 

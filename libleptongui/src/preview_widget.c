@@ -299,6 +299,26 @@ schematic_preview_get_active (SchematicPreview *preview)
 }
 
 
+/*! \brief Set the field \c active of a #SchematicPreview instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c active of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] val The new value of the field.
+ */
+void
+schematic_preview_set_active (SchematicPreview *preview,
+                              gboolean val)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->active = val;
+}
+
+
 /*! \brief Get the field \c buffer of a #SchematicPreview instance.
  *
  *  \par Function Description
