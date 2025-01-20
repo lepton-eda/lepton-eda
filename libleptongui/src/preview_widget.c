@@ -244,7 +244,7 @@ schematic_preview_get_property (GObject *object,
         break;
 
       case PROP_ACTIVE:
-        g_value_set_boolean (value, preview->active);
+        g_value_set_boolean (value, schematic_preview_get_active (preview));
         break;
 
       default:
