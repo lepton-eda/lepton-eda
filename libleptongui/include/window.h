@@ -792,4 +792,10 @@ schematic_window_get_embed_component (SchematicWindow *w_current);
 void
 schematic_window_set_embed_component (SchematicWindow *w_current,
                                       int val);
+int
+schematic_window_get_include_component (SchematicWindow *w_current);
+
+void
+schematic_window_set_include_component (SchematicWindow *w_current,
+                                        int val);
 G_END_DECLS
