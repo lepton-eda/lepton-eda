@@ -150,7 +150,12 @@
 
 
 (define (compselect-response *widget response-id *window)
-  (x_compselect_callback_response *widget response-id *window))
+  (define action-mode
+    (schematic_window_get_action_mode *window))
+  (x_compselect_callback_response *widget
+                                  response-id
+                                  *window
+                                  action-mode))
 
 (define *compselect-response
   (procedure->pointer void compselect-response (list '* int '*)))
