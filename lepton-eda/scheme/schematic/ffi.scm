@@ -315,7 +315,7 @@
             slot_edit_dialog_get_text
             slot_edit_dialog_quit
 
-            *x_compselect_callback_response
+            x_compselect_callback_response
             x_compselect_deselect
             x_compselect_open
             schematic_compselect_new
@@ -836,7 +836,7 @@
 (define-lff x_colorcb_update_colors void '())
 
 ;;; component_chooser.c
-(define-lfc *x_compselect_callback_response)
+(define-lff x_compselect_callback_response void (list '* int '*))
 (define-lff x_compselect_deselect void '(*))
 (define-lff x_compselect_open void '(*))
 (define-lff schematic_compselect_new '* '(*))
