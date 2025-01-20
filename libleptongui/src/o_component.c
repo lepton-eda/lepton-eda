@@ -117,7 +117,8 @@ o_component_prepare_place (SchematicWindow *w_current,
 
       /* Flag the symbol as embedded if necessary */
       o_current = (LeptonObject*) (g_list_last (schematic_window_get_place_list (w_current)))->data;
-      if (w_current->embed_component) {
+      if (schematic_window_get_embed_component (w_current))
+      {
         lepton_component_object_set_embedded (o_current, TRUE);
       }
     }
