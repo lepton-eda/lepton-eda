@@ -99,7 +99,8 @@ x_compselect_deselect (SchematicWindow *w_current);
 void
 x_compselect_callback_response (GtkDialog *dialog,
                                 gint arg1,
-                                gpointer user_data);
+                                gpointer user_data,
+                                SchematicActionMode action_mode);
 GtkWidget*
 schematic_compselect_new (SchematicWindow *w_current);
 

@@ -836,7 +836,7 @@
 (define-lff x_colorcb_update_colors void '())
 
 ;;; component_chooser.c
-(define-lff x_compselect_callback_response void (list '* int '*))
+(define-lff x_compselect_callback_response void (list '* int '* int))
 (define-lff x_compselect_deselect void '(*))
 (define-lff x_compselect_open void '(*))
 (define-lff schematic_compselect_new '* '(*))

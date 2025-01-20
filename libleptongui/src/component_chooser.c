@@ -328,18 +328,17 @@ compselect_get_view (Compselect *compselect)
  *  \param [in] dialog    The component selection dialog.
  *  \param [in] arg1      The response ID.
  *  \param [in] user_data A pointer on the SchematicWindow environment.
+ *  \param [in] action_mode The current action mode.
  */
 void
 x_compselect_callback_response (GtkDialog *dialog,
                                 gint arg1,
-                                gpointer user_data)
+                                gpointer user_data,
+                                SchematicActionMode action_mode)
 {
   Compselect *compselect = (Compselect*)dialog;
   SchematicWindow *w_current = (SchematicWindow *)user_data;
   GtkWidget *compselect_widget;
-
-  SchematicActionMode action_mode =
-    schematic_window_get_action_mode (w_current);
 
   switch (arg1) {
       case COMPSELECT_RESPONSE_PLACE: {
