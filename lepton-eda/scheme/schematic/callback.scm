@@ -149,6 +149,13 @@
     (callback-edit-select *window)))
 
 
+(define (compselect-response *widget response-id *window)
+  (x_compselect_callback_response *widget response-id *window))
+
+(define *compselect-response
+  (procedure->pointer void compselect-response (list '* int '*)))
+
+
 (define (callback-add-component *widget *window)
   (define window (pointer->window *window))
 
@@ -159,7 +166,7 @@
     (let ((*compselect-widget (make-component-chooser-dialog window)))
       (g_signal_connect *compselect-widget
                         (string->pointer "response")
-                        *x_compselect_callback_response
+                        *compselect-response
                         *window)
       (init-preview-widget-signals
        (schematic_component_chooser_get_preview *compselect-widget))
