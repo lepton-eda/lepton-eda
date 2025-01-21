@@ -387,6 +387,31 @@ schematic_component_chooser_hide (Compselect *compselect,
 }
 
 
+void
+schematic_component_chooser_close (GtkDialog *dialog,
+                                   SchematicWindow *w_current,
+                                   SchematicActionMode action_mode)
+{
+  GtkWidget *compselect_widget;
+
+  compselect_widget =
+    schematic_window_get_compselect_widget (w_current);
+  g_assert (GTK_WIDGET (dialog) == compselect_widget);
+  gtk_widget_destroy (GTK_WIDGET (dialog));
+  schematic_window_set_compselect_widget (w_current, NULL);
+
+  if (action_mode == COMPMODE)
+  {
+    /* Cancel the place operation currently in progress */
+    schematic_draw_clear (w_current);
+
+    /* return to the default state */
+    i_set_state (w_current, SELECT);
+    i_action_stop (w_current);
+  }
+}
+
+
 /*! \brief Process the response returned by the component selection dialog.
  *  \par Function Description
  *  This function handles the response <B>arg1</B> of the component
@@ -408,7 +433,6 @@ x_compselect_callback_response (GtkDialog *dialog,
 {
   Compselect *compselect = (Compselect*)dialog;
   SchematicWindow *w_current = (SchematicWindow *)user_data;
-  GtkWidget *compselect_widget;
 
   switch (arg1) {
       case COMPSELECT_RESPONSE_PLACE:
@@ -423,21 +447,7 @@ x_compselect_callback_response (GtkDialog *dialog,
 
       case GTK_RESPONSE_CLOSE:
       case GTK_RESPONSE_DELETE_EVENT:
-        compselect_widget =
-          schematic_window_get_compselect_widget (w_current);
-        g_assert (GTK_WIDGET (dialog) == compselect_widget);
-        gtk_widget_destroy (GTK_WIDGET (dialog));
-        schematic_window_set_compselect_widget (w_current, NULL);
-
-        if (action_mode == COMPMODE)
-        {
-          /* Cancel the place operation currently in progress */
-          schematic_draw_clear (w_current);
-
-          /* return to the default state */
-          i_set_state (w_current, SELECT);
-          i_action_stop (w_current);
-        }
+        schematic_component_chooser_close (dialog, w_current, action_mode);
         break;
 
       default:
