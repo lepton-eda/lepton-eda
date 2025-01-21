@@ -159,6 +159,9 @@ GtkWidget *
 schematic_component_chooser_create_lib_treeview (Compselect *compselect);
 
 void
+schematic_component_chooser_hide (Compselect *compselect,
+                                  SchematicWindow *w_current);
+void
 schematic_component_chooser_place_component (Compselect *compselect,
                                              SchematicWindow *w_current,
                                              SchematicActionMode action_mode);
