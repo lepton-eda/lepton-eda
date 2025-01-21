@@ -317,6 +317,58 @@ compselect_get_view (Compselect *compselect)
 }
 
 
+void
+schematic_component_chooser_place_component (Compselect *compselect,
+                                             SchematicWindow *w_current,
+                                             SchematicActionMode action_mode)
+{
+  CLibSymbol *symbol = NULL;
+  CompselectBehavior behavior;
+
+  g_object_get (compselect,
+                "symbol", &symbol,
+                "behavior", &behavior,
+                NULL);
+
+  schematic_window_set_embed_component (w_current, 0);
+  schematic_window_set_include_component (w_current, 0);
+  switch (behavior) {
+  case COMPSELECT_BEHAVIOR_REFERENCE:
+    break;
+  case COMPSELECT_BEHAVIOR_EMBED:
+    schematic_window_set_embed_component (w_current, 1);
+    break;
+  case COMPSELECT_BEHAVIOR_INCLUDE:
+    schematic_window_set_include_component (w_current, 1);
+    break;
+  default:
+    g_assert_not_reached ();
+  }
+
+  if (action_mode == COMPMODE)
+  {
+    /* Delete the component which was being placed */
+    if (schematic_window_get_rubber_visible (w_current))
+      o_place_invalidate_rubber (w_current, FALSE);
+    schematic_window_set_rubber_visible (w_current, 0);
+    lepton_object_list_delete (schematic_window_get_place_list (w_current));
+    schematic_window_set_place_list (w_current, NULL);
+  } else {
+    /* Cancel whatever other action is currently in progress */
+    schematic_draw_clear (w_current);
+  }
+
+  if (symbol == NULL) {
+    /* If there is no symbol selected, switch to SELECT mode */
+    i_set_state (w_current, SELECT);
+    i_action_stop (w_current);
+  } else {
+    /* Otherwise set the new symbol to place */
+    o_component_prepare_place (w_current, symbol);
+  }
+}
+
+
 /*! \brief Process the response returned by the component selection dialog.
  *  \par Function Description
  *  This function handles the response <B>arg1</B> of the component
@@ -341,53 +393,11 @@ x_compselect_callback_response (GtkDialog *dialog,
   GtkWidget *compselect_widget;
 
   switch (arg1) {
-      case COMPSELECT_RESPONSE_PLACE: {
-        CLibSymbol *symbol = NULL;
-        CompselectBehavior behavior;
-
-        g_object_get (compselect,
-                      "symbol", &symbol,
-                      "behavior", &behavior,
-                      NULL);
-
-        schematic_window_set_embed_component (w_current, 0);
-        schematic_window_set_include_component (w_current, 0);
-        switch (behavior) {
-            case COMPSELECT_BEHAVIOR_REFERENCE:
-              break;
-            case COMPSELECT_BEHAVIOR_EMBED:
-              schematic_window_set_embed_component (w_current, 1);
-              break;
-            case COMPSELECT_BEHAVIOR_INCLUDE:
-              schematic_window_set_include_component (w_current, 1);
-              break;
-            default:
-              g_assert_not_reached ();
-        }
-
-        if (action_mode == COMPMODE)
-        {
-          /* Delete the component which was being placed */
-          if (schematic_window_get_rubber_visible (w_current))
-            o_place_invalidate_rubber (w_current, FALSE);
-          schematic_window_set_rubber_visible (w_current, 0);
-          lepton_object_list_delete (schematic_window_get_place_list (w_current));
-          schematic_window_set_place_list (w_current, NULL);
-        } else {
-          /* Cancel whatever other action is currently in progress */
-          schematic_draw_clear (w_current);
-        }
-
-        if (symbol == NULL) {
-          /* If there is no symbol selected, switch to SELECT mode */
-          i_set_state (w_current, SELECT);
-          i_action_stop (w_current);
-        } else {
-          /* Otherwise set the new symbol to place */
-          o_component_prepare_place (w_current, symbol);
-        }
+      case COMPSELECT_RESPONSE_PLACE:
+        schematic_component_chooser_place_component (compselect,
+                                                     w_current,
+                                                     action_mode);
         break;
-      }
 
       case COMPSELECT_RESPONSE_HIDE:
         /* Response when clicking on the "hide" button */

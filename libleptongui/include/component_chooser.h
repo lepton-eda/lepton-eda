@@ -158,6 +158,10 @@ schematic_component_chooser_create_inuse_treeview (Compselect *compselect);
 GtkWidget *
 schematic_component_chooser_create_lib_treeview (Compselect *compselect);
 
+void
+schematic_component_chooser_place_component (Compselect *compselect,
+                                             SchematicWindow *w_current,
+                                             SchematicActionMode action_mode);
 G_END_DECLS
 
 #endif /* __COMPONENT_CHOOSER_H__ */
