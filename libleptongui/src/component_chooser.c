@@ -351,7 +351,7 @@ x_compselect_callback_response (GtkDialog *dialog,
                       NULL);
 
         schematic_window_set_embed_component (w_current, 0);
-        w_current->include_component = 0;
+        schematic_window_set_include_component (w_current, 0);
         switch (behavior) {
             case COMPSELECT_BEHAVIOR_REFERENCE:
               break;
@@ -359,7 +359,7 @@ x_compselect_callback_response (GtkDialog *dialog,
               schematic_window_set_embed_component (w_current, 1);
               break;
             case COMPSELECT_BEHAVIOR_INCLUDE:
-              w_current->include_component = 1;
+              schematic_window_set_include_component (w_current, 1);
               break;
             default:
               g_assert_not_reached ();
