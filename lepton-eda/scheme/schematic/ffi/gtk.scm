@@ -78,6 +78,7 @@
 
             gtk_dialog_add_button
             gtk_dialog_get_content_area
+            gtk_dialog_response
             gtk_dialog_set_default_response
             gtk_dialog_new
             gtk_dialog_run
@@ -363,6 +364,7 @@
 
 (define-lff gtk_dialog_add_button '* (list '* '* int))
 (define-lff gtk_dialog_get_content_area '* '(*))
+(define-lff gtk_dialog_response void (list '* int))
 (define-lff gtk_dialog_set_default_response void (list '* int))
 (define-lff gtk_dialog_new '* '())
 (define-lff gtk_dialog_run int '(*))
