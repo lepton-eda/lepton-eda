@@ -169,6 +169,10 @@
     (i_action_stop *window)))
 
 
+(define (hide-component-selection-dialog *dialog *window)
+  (schematic_component_chooser_hide *dialog *window))
+
+
 ;;; Process the response RESPONSE-ID returned by the component
 ;;; selection dialog *DIALOG in *WINDOW.
 (define (compselect-response *dialog response-id *window)
@@ -179,7 +183,7 @@
     ((compselect-place)
      (schematic_component_chooser_place_component *dialog *window action-mode))
     ((compselect-hide)
-     (schematic_component_chooser_hide *dialog *window))
+     (hide-component-selection-dialog *dialog *window))
     ((close delete-event)
      (close-component-selection-dialog! *dialog *window action-mode))
     ;; Do nothing, in case there's another handler function which
