@@ -36,6 +36,7 @@
   #:use-module (schematic dialog component-chooser)
   #:use-module (schematic dialog file-select)
   #:use-module (schematic dialog new-text)
+  #:use-module (schematic ffi gtk)
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
   #:use-module (schematic preview-widget)
@@ -151,7 +152,21 @@
 
 
 (define (close-component-selection-dialog! *dialog *window action-mode)
-  (schematic_component_chooser_close *dialog *window action-mode))
+  (define *chooser (schematic_window_get_compselect_widget *window))
+
+  (unless (= (pointer-address *dialog) (pointer-address *chooser))
+    (error "Wrong dialog pointer"))
+
+  (gtk_widget_destroy *dialog)
+  (schematic_window_set_compselect_widget *window %null-pointer)
+
+  (when (eq? (action-mode->symbol action-mode) 'component-mode)
+    ;; Cancel the place operation currently in progress.
+    (schematic_draw_clear *window)
+
+    ;; Return to the default state.
+    (i_set_state *window (symbol->action-mode 'select-mode))
+    (i_action_stop *window)))
 
 
 ;;; Process the response RESPONSE-ID returned by the component

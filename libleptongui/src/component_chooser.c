@@ -387,31 +387,6 @@ schematic_component_chooser_hide (Compselect *compselect,
 }
 
 
-void
-schematic_component_chooser_close (GtkDialog *dialog,
-                                   SchematicWindow *w_current,
-                                   SchematicActionMode action_mode)
-{
-  GtkWidget *compselect_widget;
-
-  compselect_widget =
-    schematic_window_get_compselect_widget (w_current);
-  g_assert (GTK_WIDGET (dialog) == compselect_widget);
-  gtk_widget_destroy (GTK_WIDGET (dialog));
-  schematic_window_set_compselect_widget (w_current, NULL);
-
-  if (action_mode == COMPMODE)
-  {
-    /* Cancel the place operation currently in progress */
-    schematic_draw_clear (w_current);
-
-    /* return to the default state */
-    i_set_state (w_current, SELECT);
-    i_action_stop (w_current);
-  }
-}
-
-
 GtkWidget*
 schematic_compselect_new (SchematicWindow *w_current)
 {

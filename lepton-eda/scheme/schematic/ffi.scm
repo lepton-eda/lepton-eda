@@ -325,7 +325,6 @@
             schematic_component_chooser_get_preview
             schematic_component_chooser_set_preview
             schematic_component_chooser_set_vpaned
-            schematic_component_chooser_close
             schematic_component_chooser_create_attributes_treeview
             schematic_component_chooser_create_behaviors_combo_box
             schematic_component_chooser_create_inuse_treeview
@@ -848,7 +847,6 @@
 (define-lff schematic_component_chooser_get_preview '* '(*))
 (define-lff schematic_component_chooser_set_preview void '(* *))
 (define-lff schematic_component_chooser_set_vpaned void '(* *))
-(define-lff schematic_component_chooser_close void (list '* '* int))
 (define-lff schematic_component_chooser_create_attributes_treeview '* '(*))
 (define-lff schematic_component_chooser_create_behaviors_combo_box '* '())
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
