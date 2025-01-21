@@ -202,7 +202,17 @@
     ((include)
      (schematic_window_set_include_component *window 1))
     (else (error "Should not be reached")))
-  (schematic_component_chooser_place_component *dialog *window action-mode))
+  (if (eq? (action-mode->symbol action-mode) 'component-mode)
+      (begin
+        ;; Delete the component which was being placed.
+        (when (schematic_window_get_rubber_visible *window)
+          (o_place_invalidate_rubber *window FALSE))
+        (schematic_window_set_rubber_visible *window 0)
+        (lepton_object_list_delete (schematic_window_get_place_list *window))
+        (schematic_window_set_place_list *window %null-pointer))
+      ;; Cancel whatever other action is currently in progress.
+      (schematic_draw_clear *window))
+  (schematic_component_chooser_place_component *dialog *window))
 
 
 ;;; Process the response RESPONSE-ID returned by the component
