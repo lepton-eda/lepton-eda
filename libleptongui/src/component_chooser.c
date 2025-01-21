@@ -317,17 +317,27 @@ compselect_get_view (Compselect *compselect)
 }
 
 
+CompselectBehavior
+schematic_component_chooser_get_behavior (Compselect *compselect)
+{
+  CompselectBehavior behavior;
+  g_object_get (compselect,
+                "behavior", &behavior,
+                NULL);
+  return behavior;
+}
+
+
 void
 schematic_component_chooser_place_component (Compselect *compselect,
                                              SchematicWindow *w_current,
-                                             SchematicActionMode action_mode)
+                                             SchematicActionMode action_mode,
+                                             CompselectBehavior behavior)
 {
   CLibSymbol *symbol = NULL;
-  CompselectBehavior behavior;
 
   g_object_get (compselect,
                 "symbol", &symbol,
-                "behavior", &behavior,
                 NULL);
 
   schematic_window_set_embed_component (w_current, 0);
