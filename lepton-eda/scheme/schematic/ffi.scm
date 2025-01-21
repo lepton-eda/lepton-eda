@@ -855,7 +855,7 @@
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
 (define-lff schematic_component_chooser_create_lib_treeview '* '(*))
 (define-lfc *schematic_component_chooser_callback_behavior_changed)
-(define-lff schematic_component_chooser_place_component void (list '* '* int))
+(define-lff schematic_component_chooser_place_component void '(* *))
 (define-lff schematic_component_chooser_behavior_get_value '* (list int))
 (define-lff schematic_component_chooser_get_behavior int '(*))
 

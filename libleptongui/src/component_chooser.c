@@ -330,27 +330,13 @@ schematic_component_chooser_get_behavior (Compselect *compselect)
 
 void
 schematic_component_chooser_place_component (Compselect *compselect,
-                                             SchematicWindow *w_current,
-                                             SchematicActionMode action_mode)
+                                             SchematicWindow *w_current)
 {
   CLibSymbol *symbol = NULL;
 
   g_object_get (compselect,
                 "symbol", &symbol,
                 NULL);
-
-  if (action_mode == COMPMODE)
-  {
-    /* Delete the component which was being placed */
-    if (schematic_window_get_rubber_visible (w_current))
-      o_place_invalidate_rubber (w_current, FALSE);
-    schematic_window_set_rubber_visible (w_current, 0);
-    lepton_object_list_delete (schematic_window_get_place_list (w_current));
-    schematic_window_set_place_list (w_current, NULL);
-  } else {
-    /* Cancel whatever other action is currently in progress */
-    schematic_draw_clear (w_current);
-  }
 
   if (symbol == NULL) {
     /* If there is no symbol selected, switch to SELECT mode */
