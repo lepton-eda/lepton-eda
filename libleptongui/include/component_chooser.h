@@ -167,6 +167,9 @@ schematic_component_chooser_place_component (Compselect *compselect,
 CompselectBehavior
 schematic_component_chooser_get_behavior (Compselect *compselect);
 
+CLibSymbol*
+schematic_component_chooser_get_symbol (Compselect *compselect);
+
 G_END_DECLS
 
 #endif /* __COMPONENT_CHOOSER_H__ */

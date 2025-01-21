@@ -132,6 +132,7 @@
             o_circle_start
 
             o_component_place_changed_run_hook
+            o_component_prepare_place
             o_component_translate_all
 
             schematic_delete
@@ -330,9 +331,9 @@
             schematic_component_chooser_create_inuse_treeview
             schematic_component_chooser_create_lib_treeview
             *schematic_component_chooser_callback_behavior_changed
-            schematic_component_chooser_place_component
             schematic_component_chooser_behavior_get_value
             schematic_component_chooser_get_behavior
+            schematic_component_chooser_get_symbol
 
             recent_manager_add
             x_window_untitled_page
@@ -855,9 +856,9 @@
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
 (define-lff schematic_component_chooser_create_lib_treeview '* '(*))
 (define-lfc *schematic_component_chooser_callback_behavior_changed)
-(define-lff schematic_component_chooser_place_component void '(* *))
 (define-lff schematic_component_chooser_behavior_get_value '* (list int))
 (define-lff schematic_component_chooser_get_behavior int '(*))
+(define-lff schematic_component_chooser_get_symbol '* '(*))
 
 ;;; action_mode.c
 (define-lff schematic_action_mode_from_string int '(*))
@@ -1304,6 +1305,7 @@
 
 ;;; o_component.c
 (define-lff o_component_place_changed_run_hook void '(*))
+(define-lff o_component_prepare_place void '(* *))
 (define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c

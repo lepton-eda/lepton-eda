@@ -328,24 +328,15 @@ schematic_component_chooser_get_behavior (Compselect *compselect)
 }
 
 
-void
-schematic_component_chooser_place_component (Compselect *compselect,
-                                             SchematicWindow *w_current)
+CLibSymbol*
+schematic_component_chooser_get_symbol (Compselect *compselect)
 {
   CLibSymbol *symbol = NULL;
 
   g_object_get (compselect,
                 "symbol", &symbol,
                 NULL);
-
-  if (symbol == NULL) {
-    /* If there is no symbol selected, switch to SELECT mode */
-    i_set_state (w_current, SELECT);
-    i_action_stop (w_current);
-  } else {
-    /* Otherwise set the new symbol to place */
-    o_component_prepare_place (w_current, symbol);
-  }
+  return symbol;
 }
 
 
