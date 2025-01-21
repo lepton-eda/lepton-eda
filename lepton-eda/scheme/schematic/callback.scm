@@ -150,6 +150,10 @@
     (callback-edit-select *window)))
 
 
+(define (close-component-selection-dialog! *dialog *window action-mode)
+  (schematic_component_chooser_close *dialog *window action-mode))
+
+
 ;;; Process the response RESPONSE-ID returned by the component
 ;;; selection dialog *DIALOG in *WINDOW.
 (define (compselect-response *dialog response-id *window)
@@ -162,7 +166,7 @@
     ((compselect-hide)
      (schematic_component_chooser_hide *dialog *window))
     ((close delete-event)
-     (schematic_component_chooser_close *dialog *window action-mode))
+     (close-component-selection-dialog! *dialog *window action-mode))
     ;; Do nothing, in case there's another handler function which
     ;; can handle the response ID received.
     (else #f)))
