@@ -141,10 +141,6 @@ schematic_component_chooser_set_vpaned (Compselect *chooser,
 void
 schematic_component_chooser_callback_behavior_changed (GtkComboBox *widget,
                                                        gpointer user_data);
-void
-schematic_component_chooser_close (GtkDialog *dialog,
-                                   SchematicWindow *w_current,
-                                   SchematicActionMode action_mode);
 GtkWidget*
 schematic_component_chooser_create_attributes_treeview (Compselect *compselect);
 
