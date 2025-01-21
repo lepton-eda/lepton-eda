@@ -182,6 +182,10 @@
   (gtk_widget_set_visible *dialog FALSE))
 
 
+(define (place-component *dialog *window action-mode)
+  (schematic_component_chooser_place_component *dialog *window action-mode))
+
+
 ;;; Process the response RESPONSE-ID returned by the component
 ;;; selection dialog *DIALOG in *WINDOW.
 (define (compselect-response *dialog response-id *window)
@@ -190,7 +194,7 @@
 
   (case (component-chooser-response->symbol response-id)
     ((compselect-place)
-     (schematic_component_chooser_place_component *dialog *window action-mode))
+     (place-component *dialog *window action-mode))
     ((compselect-hide)
      (hide-component-selection-dialog *dialog *window))
     ((close delete-event)
