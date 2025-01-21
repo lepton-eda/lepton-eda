@@ -350,12 +350,13 @@ x_compselect_callback_response (GtkDialog *dialog,
                       "behavior", &behavior,
                       NULL);
 
-        w_current->include_component = w_current->embed_component = 0;
+        schematic_window_set_embed_component (w_current, 0);
+        w_current->include_component = 0;
         switch (behavior) {
             case COMPSELECT_BEHAVIOR_REFERENCE:
               break;
             case COMPSELECT_BEHAVIOR_EMBED:
-              w_current->embed_component = 1;
+              schematic_window_set_embed_component (w_current, 1);
               break;
             case COMPSELECT_BEHAVIOR_INCLUDE:
               w_current->include_component = 1;
