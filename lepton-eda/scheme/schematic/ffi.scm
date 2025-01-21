@@ -315,7 +315,6 @@
             slot_edit_dialog_get_text
             slot_edit_dialog_quit
 
-            x_compselect_callback_response
             x_compselect_deselect
             x_compselect_open
             schematic_compselect_new
@@ -326,11 +325,14 @@
             schematic_component_chooser_get_preview
             schematic_component_chooser_set_preview
             schematic_component_chooser_set_vpaned
+            schematic_component_chooser_close
             schematic_component_chooser_create_attributes_treeview
             schematic_component_chooser_create_behaviors_combo_box
             schematic_component_chooser_create_inuse_treeview
             schematic_component_chooser_create_lib_treeview
             *schematic_component_chooser_callback_behavior_changed
+            schematic_component_chooser_hide
+            schematic_component_chooser_place_component
 
             recent_manager_add
             x_window_untitled_page
@@ -836,7 +838,6 @@
 (define-lff x_colorcb_update_colors void '())
 
 ;;; component_chooser.c
-(define-lff x_compselect_callback_response void (list '* int '* int))
 (define-lff x_compselect_deselect void '(*))
 (define-lff x_compselect_open void '(*))
 (define-lff schematic_compselect_new '* '(*))
@@ -847,11 +848,14 @@
 (define-lff schematic_component_chooser_get_preview '* '(*))
 (define-lff schematic_component_chooser_set_preview void '(* *))
 (define-lff schematic_component_chooser_set_vpaned void '(* *))
+(define-lff schematic_component_chooser_close void (list '* '* int))
 (define-lff schematic_component_chooser_create_attributes_treeview '* '(*))
 (define-lff schematic_component_chooser_create_behaviors_combo_box '* '())
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
 (define-lff schematic_component_chooser_create_lib_treeview '* '(*))
 (define-lfc *schematic_component_chooser_callback_behavior_changed)
+(define-lff schematic_component_chooser_hide void '(* *))
+(define-lff schematic_component_chooser_place_component void (list '* '* int))
 
 ;;; action_mode.c
 (define-lff schematic_action_mode_from_string int '(*))

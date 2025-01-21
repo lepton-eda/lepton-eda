@@ -37,6 +37,7 @@
   #:use-module (schematic dialog file-select)
   #:use-module (schematic dialog new-text)
   #:use-module (schematic ffi)
+  #:use-module (schematic gtk helper)
   #:use-module (schematic preview-widget)
   #:use-module (schematic window foreign)
   #:use-module (schematic window global)
@@ -149,13 +150,22 @@
     (callback-edit-select *window)))
 
 
-(define (compselect-response *widget response-id *window)
+;;; Process the response RESPONSE-ID returned by the component
+;;; selection dialog *DIALOG in *WINDOW.
+(define (compselect-response *dialog response-id *window)
   (define action-mode
     (schematic_window_get_action_mode *window))
-  (x_compselect_callback_response *widget
-                                  response-id
-                                  *window
-                                  action-mode))
+
+  (case (component-chooser-response->symbol response-id)
+    ((compselect-place)
+     (schematic_component_chooser_place_component *dialog *window action-mode))
+    ((compselect-hide)
+     (schematic_component_chooser_hide *dialog *window))
+    ((close delete-event)
+     (schematic_component_chooser_close *dialog *window action-mode))
+    ;; Do nothing, in case there's another handler function which
+    ;; can handle the response ID received.
+    (else #f)))
 
 (define *compselect-response
   (procedure->pointer void compselect-response (list '* int '*)))

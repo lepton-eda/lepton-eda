@@ -412,53 +412,6 @@ schematic_component_chooser_close (GtkDialog *dialog,
 }
 
 
-/*! \brief Process the response returned by the component selection dialog.
- *  \par Function Description
- *  This function handles the response <B>arg1</B> of the component
- *  selection dialog <B>dialog</B>.
- *
- *  Parameter <B>user_data</B> is a pointer on the relevant toplevel
- *  structure.
- *
- *  \param [in] dialog    The component selection dialog.
- *  \param [in] arg1      The response ID.
- *  \param [in] user_data A pointer on the SchematicWindow environment.
- *  \param [in] action_mode The current action mode.
- */
-void
-x_compselect_callback_response (GtkDialog *dialog,
-                                gint arg1,
-                                gpointer user_data,
-                                SchematicActionMode action_mode)
-{
-  Compselect *compselect = (Compselect*)dialog;
-  SchematicWindow *w_current = (SchematicWindow *)user_data;
-
-  switch (arg1) {
-      case COMPSELECT_RESPONSE_PLACE:
-        schematic_component_chooser_place_component (compselect,
-                                                     w_current,
-                                                     action_mode);
-        break;
-
-      case COMPSELECT_RESPONSE_HIDE:
-        schematic_component_chooser_hide (compselect, w_current);
-        break;
-
-      case GTK_RESPONSE_CLOSE:
-      case GTK_RESPONSE_DELETE_EVENT:
-        schematic_component_chooser_close (dialog, w_current, action_mode);
-        break;
-
-      default:
-        /* Do nothing, in case there's another handler function which
-           can handle the response ID received. */
-        break;
-  }
-
-}
-
-
 GtkWidget*
 schematic_compselect_new (SchematicWindow *w_current)
 {
