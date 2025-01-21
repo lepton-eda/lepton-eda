@@ -183,6 +183,7 @@
 
 
 (define (place-component *dialog *window action-mode)
+  (define *symbol (schematic_component_chooser_get_symbol *dialog))
   (define behavior (schematic_component_chooser_get_behavior *dialog))
   (define *enum-value
     (schematic_component_chooser_behavior_get_value behavior))
@@ -212,7 +213,13 @@
         (schematic_window_set_place_list *window %null-pointer))
       ;; Cancel whatever other action is currently in progress.
       (schematic_draw_clear *window))
-  (schematic_component_chooser_place_component *dialog *window))
+  (if (null-pointer? *symbol)
+      ;; If there is no symbol selected, switch to SELECT mode.
+      (begin
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+      ;; Otherwise set the new symbol to place.
+      (o_component_prepare_place *window *symbol)))
 
 
 ;;; Process the response RESPONSE-ID returned by the component
