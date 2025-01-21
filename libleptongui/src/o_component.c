@@ -56,8 +56,8 @@ o_component_prepare_place (SchematicWindow *w_current,
   w_current->first_wx = 0;
   w_current->first_wy = 0;
 
-  if (w_current->include_component) {
-
+  if (schematic_window_get_include_component (w_current))
+  {
     temp_list = NULL;
 
     buffer = s_clib_symbol_get_data (sym);
@@ -85,7 +85,7 @@ o_component_prepare_place (SchematicWindow *w_current,
                                      g_list_concat (schematic_window_get_place_list (w_current),
                                                     temp_list));
 
-  } else { /* if (w_current->include_component) {..} else { */
+  } else { /* if (schematic_window_get_include_component (w_current)) {..} else { */
     LeptonObject *new_object;
 
     new_object = lepton_component_object_new (active_page,
