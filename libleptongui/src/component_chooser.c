@@ -369,24 +369,6 @@ schematic_component_chooser_place_component (Compselect *compselect,
 }
 
 
-void
-schematic_component_chooser_hide (Compselect *compselect,
-                                  SchematicWindow *w_current)
-{
-  /* Response when clicking on the "hide" button */
-
-  /* If there is no component in the place list, set the current one */
-  if (schematic_window_get_place_list (w_current) == NULL)
-  {
-    gtk_dialog_response (GTK_DIALOG (compselect),
-                         COMPSELECT_RESPONSE_PLACE);
-  }
-
-  /* Hide the component selector */
-  gtk_widget_set_visible (GTK_WIDGET (compselect), FALSE);
-}
-
-
 GtkWidget*
 schematic_compselect_new (SchematicWindow *w_current)
 {

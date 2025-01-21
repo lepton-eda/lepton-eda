@@ -170,7 +170,16 @@
 
 
 (define (hide-component-selection-dialog *dialog *window)
-  (schematic_component_chooser_hide *dialog *window))
+  (define COMPSELECT_RESPONSE_PLACE 1)
+  ;; Response when clicking on the "OK" button.
+
+  ;; If there is no component in the place list set the current
+  ;; one.
+  (when (null-pointer? (schematic_window_get_place_list *window))
+    (gtk_dialog_response *dialog COMPSELECT_RESPONSE_PLACE))
+
+  ;; Hide the component selector.
+  (gtk_widget_set_visible *dialog FALSE))
 
 
 ;;; Process the response RESPONSE-ID returned by the component
