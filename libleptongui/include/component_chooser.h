@@ -80,7 +80,10 @@ struct _Compselect {
 
 GType compselect_get_type (void);
 
-/* Response IDs for special dialog buttons */
+/* Response IDs for special dialog buttons.  The GTK response IDs
+   all have negative values as the description of the GTK
+   ResponseType enum reads, so we can safely use positive values
+   here for our custom IDs.  */
 typedef enum {
   COMPSELECT_RESPONSE_PLACE = 1,
   COMPSELECT_RESPONSE_HIDE = 2,
