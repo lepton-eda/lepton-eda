@@ -369,6 +369,24 @@ schematic_component_chooser_place_component (Compselect *compselect,
 }
 
 
+void
+schematic_component_chooser_hide (Compselect *compselect,
+                                  SchematicWindow *w_current)
+{
+  /* Response when clicking on the "hide" button */
+
+  /* If there is no component in the place list, set the current one */
+  if (schematic_window_get_place_list (w_current) == NULL)
+  {
+    gtk_dialog_response (GTK_DIALOG (compselect),
+                         COMPSELECT_RESPONSE_PLACE);
+  }
+
+  /* Hide the component selector */
+  gtk_widget_set_visible (GTK_WIDGET (compselect), FALSE);
+}
+
+
 /*! \brief Process the response returned by the component selection dialog.
  *  \par Function Description
  *  This function handles the response <B>arg1</B> of the component
@@ -400,17 +418,7 @@ x_compselect_callback_response (GtkDialog *dialog,
         break;
 
       case COMPSELECT_RESPONSE_HIDE:
-        /* Response when clicking on the "hide" button */
-
-        /* If there is no component in the place list, set the current one */
-        if (schematic_window_get_place_list (w_current) == NULL)
-        {
-          gtk_dialog_response (GTK_DIALOG (compselect),
-                               COMPSELECT_RESPONSE_PLACE);
-        }
-
-        /* Hide the component selector */
-        gtk_widget_set_visible (GTK_WIDGET (compselect), FALSE);
+        schematic_component_chooser_hide (compselect, w_current);
         break;
 
       case GTK_RESPONSE_CLOSE:
