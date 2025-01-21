@@ -183,7 +183,8 @@
 
 
 (define (place-component *dialog *window action-mode)
-  (schematic_component_chooser_place_component *dialog *window action-mode))
+  (define behavior (schematic_component_chooser_get_behavior *dialog))
+  (schematic_component_chooser_place_component *dialog *window action-mode behavior))
 
 
 ;;; Process the response RESPONSE-ID returned by the component

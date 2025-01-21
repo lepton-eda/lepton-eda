@@ -331,6 +331,7 @@
             schematic_component_chooser_create_lib_treeview
             *schematic_component_chooser_callback_behavior_changed
             schematic_component_chooser_place_component
+            schematic_component_chooser_get_behavior
 
             recent_manager_add
             x_window_untitled_page
@@ -851,7 +852,8 @@
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
 (define-lff schematic_component_chooser_create_lib_treeview '* '(*))
 (define-lfc *schematic_component_chooser_callback_behavior_changed)
-(define-lff schematic_component_chooser_place_component void (list '* '* int))
+(define-lff schematic_component_chooser_place_component void (list '* '* int int))
+(define-lff schematic_component_chooser_get_behavior int '(*))
 
 ;;; action_mode.c
 (define-lff schematic_action_mode_from_string int '(*))
