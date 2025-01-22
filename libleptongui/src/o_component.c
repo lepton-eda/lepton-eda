@@ -57,8 +57,9 @@ o_component_prepare_objects_place (SchematicWindow *w_current,
     g_error_free(err);
     i_set_state (w_current, SELECT);
     i_action_stop (w_current);
-    return;
   }
+  else
+  {
 
   /* Take the added objects */
   schematic_window_set_place_list (w_current,
@@ -68,6 +69,7 @@ o_component_prepare_objects_place (SchematicWindow *w_current,
   /* Run the component place list changed hook without redrawing */
   /* since the place list is going to be redrawn afterwards */
   o_component_place_changed_run_hook (w_current);
+  }
 }
 
 
