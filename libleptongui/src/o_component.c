@@ -27,6 +27,100 @@
 
 #include "schematic.h"
 
+
+void
+o_component_prepare_objects_place (SchematicWindow *w_current,
+                                   const CLibSymbol *sym,
+                                   const gchar *sym_name,
+                                   LeptonPage *active_page)
+{
+  GList *temp_list;
+  char *buffer;
+  GError *err = NULL;
+
+  temp_list = NULL;
+
+  buffer = s_clib_symbol_get_data (sym);
+  temp_list = o_read_buffer (active_page,
+                             temp_list,
+                             buffer, -1,
+                             sym_name,
+                             &err);
+  g_free (buffer);
+
+  if (err) {
+    /* If an error occurs here, we can assume that the preview also has failed to load,
+       and the error message is displayed there. We therefore ignore this error, but
+       end the component insertion.
+    */
+
+    g_error_free(err);
+    i_set_state (w_current, SELECT);
+    i_action_stop (w_current);
+    return;
+  }
+
+  /* Take the added objects */
+  schematic_window_set_place_list (w_current,
+                                   g_list_concat (schematic_window_get_place_list (w_current),
+                                                  temp_list));
+
+  /* Run the component place list changed hook without redrawing */
+  /* since the place list is going to be redrawn afterwards */
+  o_component_place_changed_run_hook (w_current);
+}
+
+
+void
+o_component_prepare_component_place (SchematicWindow *w_current,
+                                     const CLibSymbol *sym,
+                                     const gchar *sym_name,
+                                     LeptonPage *active_page)
+{
+  LeptonObject *o_current;
+  LeptonObject *new_object;
+
+  new_object = lepton_component_object_new (active_page,
+                                            lepton_color_default_id(),
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            sym,
+                                            sym_name,
+                                            1);
+
+  if (lepton_component_object_get_missing (new_object)) {
+    /* If created object is missing, the loading failed and we
+       end the insert action. */
+    lepton_object_delete (new_object);
+    i_set_state (w_current, SELECT);
+    i_action_stop (w_current);
+    return;
+  }
+  else {
+
+    schematic_window_set_place_list (w_current,
+                                     g_list_concat (schematic_window_get_place_list (w_current),
+                                                    lepton_component_promote_attribs (new_object)));
+    schematic_window_set_place_list (w_current,
+                                     g_list_append (schematic_window_get_place_list (w_current),
+                                                    new_object));
+
+    /* Flag the symbol as embedded if necessary */
+    o_current = (LeptonObject*) (g_list_last (schematic_window_get_place_list (w_current)))->data;
+    if (schematic_window_get_embed_component (w_current))
+    {
+      lepton_component_object_set_embedded (o_current, TRUE);
+    }
+
+    /* Run the component place list changed hook without redrawing */
+    /* since the place list is going to be redrawn afterwards */
+    o_component_place_changed_run_hook (w_current);
+  }
+}
+
+
 /*! \todo Finish function documentation!!!
  *  \brief
  *  \par Function Description
@@ -38,85 +132,19 @@ o_component_prepare_place (SchematicWindow *w_current,
                            const gchar *sym_name,
                            LeptonPage *active_page)
 {
-  GList *temp_list;
-  LeptonObject *o_current;
-  char *buffer;
-  GError *err = NULL;
-
   if (schematic_window_get_include_component (w_current))
   {
-    temp_list = NULL;
-
-    buffer = s_clib_symbol_get_data (sym);
-    temp_list = o_read_buffer (active_page,
-                               temp_list,
-                               buffer, -1,
-                               sym_name,
-                               &err);
-    g_free (buffer);
-
-    if (err) {
-      /* If an error occurs here, we can assume that the preview also has failed to load,
-         and the error message is displayed there. We therefore ignore this error, but
-         end the component insertion.
-         */
-
-      g_error_free(err);
-      i_set_state (w_current, SELECT);
-      i_action_stop (w_current);
-      return;
-    }
-
-    /* Take the added objects */
-    schematic_window_set_place_list (w_current,
-                                     g_list_concat (schematic_window_get_place_list (w_current),
-                                                    temp_list));
-
-    /* Run the component place list changed hook without redrawing */
-    /* since the place list is going to be redrawn afterwards */
-    o_component_place_changed_run_hook (w_current);
-
-  } else { /* if (schematic_window_get_include_component (w_current)) {..} else { */
-    LeptonObject *new_object;
-
-    new_object = lepton_component_object_new (active_page,
-                                              lepton_color_default_id (),
-                                              0,
-                                              0,
-                                              0,
-                                              0,
-                                              sym,
-                                              sym_name,
-                                              1);
-
-    if (lepton_component_object_get_missing (new_object)) {
-      /* If created object is missing, the loading failed and we
-         end the insert action. */
-      lepton_object_delete (new_object);
-      i_set_state (w_current, SELECT);
-      i_action_stop (w_current);
-      return;
-    }
-    else {
-
-      schematic_window_set_place_list (w_current,
-                                       g_list_concat (schematic_window_get_place_list (w_current),
-                                                      lepton_component_promote_attribs (new_object)));
-      schematic_window_set_place_list (w_current,
-                                       g_list_append (schematic_window_get_place_list (w_current),
-                                                      new_object));
-
-      /* Flag the symbol as embedded if necessary */
-      o_current = (LeptonObject*) (g_list_last (schematic_window_get_place_list (w_current)))->data;
-      if (schematic_window_get_embed_component (w_current))
-      {
-        lepton_component_object_set_embedded (o_current, TRUE);
-      }
-
-      /* Run the component place list changed hook without redrawing */
-      /* since the place list is going to be redrawn afterwards */
-      o_component_place_changed_run_hook (w_current);
-    }
+    o_component_prepare_objects_place (w_current,
+                                       sym,
+                                       sym_name,
+                                       active_page);
+  }
+  else
+  {
+    o_component_prepare_component_place (w_current,
+                                         sym,
+                                         sym_name,
+                                         active_page);
   }
 }
 

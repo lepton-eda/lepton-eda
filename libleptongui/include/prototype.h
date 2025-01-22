@@ -243,6 +243,16 @@ o_circle_motion (SchematicWindow *w_current,
 
 /* o_component.c */
 void
+o_component_prepare_objects_place (SchematicWindow *w_current,
+                                   const CLibSymbol *sym,
+                                   const gchar *sym_name,
+                                   LeptonPage *active_page);
+void
+o_component_prepare_component_place (SchematicWindow *w_current,
+                                     const CLibSymbol *sym,
+                                     const gchar *sym_name,
+                                     LeptonPage *active_page);
+void
 o_component_prepare_place (SchematicWindow *w_current,
                            const CLibSymbol *sym,
                            const gchar *sym_name,
