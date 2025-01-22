@@ -44,18 +44,6 @@ o_component_prepare_place (SchematicWindow *w_current,
 
   LeptonPage *active_page = schematic_window_get_active_page (w_current);
 
-  i_set_state (w_current, COMPMODE);
-  i_action_start (w_current);
-
-  /* remove the old place list if it exists */
-  schematic_window_delete_place_list (w_current);
-
-  /* Insert the new object into the buffer at world coordinates (0,0).
-   * It will be translated to the mouse coordinates during placement. */
-
-  schematic_window_set_first_wx (w_current, 0);
-  schematic_window_set_first_wy (w_current, 0);
-
   if (schematic_window_get_include_component (w_current))
   {
     temp_list = NULL;

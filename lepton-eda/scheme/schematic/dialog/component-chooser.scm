@@ -85,6 +85,18 @@
 
 
 (define (prepare-component-place *window *symbol)
+  (i_set_state *window (symbol->action-mode 'component-mode))
+  (i_action_start *window)
+
+  ;; Remove the old place list if it exists.
+  (schematic_window_delete_place_list *window)
+
+  ;; Insert the new object into the buffer at world coordinates
+  ;; (0,0).  It will be translated to the mouse coordinates during
+  ;; placement.
+  (schematic_window_set_first_wx *window 0)
+  (schematic_window_set_first_wy *window 0)
+
   (o_component_prepare_place *window *symbol))
 
 
