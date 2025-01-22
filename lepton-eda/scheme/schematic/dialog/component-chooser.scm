@@ -100,7 +100,16 @@
   (schematic_window_set_first_wx *window 0)
   (schematic_window_set_first_wy *window 0)
 
-  (o_component_prepare_place *window *symbol *symbol-name *active-page))
+  (if (true? (schematic_window_get_include_component *window))
+      (o_component_prepare_objects_place *window
+                                         *symbol
+                                         *symbol-name
+                                         *active-page)
+
+      (o_component_prepare_component_place *window
+                                           *symbol
+                                           *symbol-name
+                                           *active-page)))
 
 
 (define (place-component *dialog *window action-mode)

@@ -121,34 +121,6 @@ o_component_prepare_component_place (SchematicWindow *w_current,
 }
 
 
-/*! \todo Finish function documentation!!!
- *  \brief
- *  \par Function Description
- *
- */
-void
-o_component_prepare_place (SchematicWindow *w_current,
-                           const CLibSymbol *sym,
-                           const gchar *sym_name,
-                           LeptonPage *active_page)
-{
-  if (schematic_window_get_include_component (w_current))
-  {
-    o_component_prepare_objects_place (w_current,
-                                       sym,
-                                       sym_name,
-                                       active_page);
-  }
-  else
-  {
-    o_component_prepare_component_place (w_current,
-                                         sym,
-                                         sym_name,
-                                         active_page);
-  }
-}
-
-
 /*! \brief Run the component place list changed hook.
  *  \par Function Description
  *  The component place list is usually used when placing new components
