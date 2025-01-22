@@ -98,7 +98,6 @@ o_component_prepare_component_place (SchematicWindow *w_current,
     lepton_object_delete (new_object);
     i_set_state (w_current, SELECT);
     i_action_stop (w_current);
-    return;
   }
   else {
 
