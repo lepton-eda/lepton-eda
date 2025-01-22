@@ -35,14 +35,13 @@
 void
 o_component_prepare_place (SchematicWindow *w_current,
                            const CLibSymbol *sym,
-                           const gchar *sym_name)
+                           const gchar *sym_name,
+                           LeptonPage *active_page)
 {
   GList *temp_list;
   LeptonObject *o_current;
   char *buffer;
   GError *err = NULL;
-
-  LeptonPage *active_page = schematic_window_get_active_page (w_current);
 
   if (schematic_window_get_include_component (w_current))
   {
