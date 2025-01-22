@@ -19,9 +19,11 @@
 
 (define-module (schematic dialog component-chooser)
   #:use-module (ice-9 match)
+  #:use-module (rnrs bytevectors)
   #:use-module (system foreign)
 
   #:use-module (lepton ffi boolean)
+  #:use-module (lepton ffi glib)
   #:use-module (lepton ffi gobject)
   #:use-module (lepton ffi)
   #:use-module (lepton gettext)
@@ -84,6 +86,38 @@
   (gtk_widget_set_visible *dialog FALSE))
 
 
+(define (prepare-objects *window *symbol *symbol-name *active-page)
+  (define **err (bytevector->pointer (make-bytevector (sizeof '*) 0)))
+  (define *buffer (s_clib_symbol_get_data *symbol))
+  (define *temp-list (o_read_buffer *active-page
+                                    %null-pointer
+                                    *buffer
+                                    -1
+                                    *symbol-name
+                                    **err))
+  (g_free *buffer)
+
+  (if (not (null-pointer? (dereference-pointer **err)))
+      (begin
+        ;; If an error occurs here, we can assume that the preview
+        ;; also has failed to load, and the error message is displayed
+        ;; there. We therefore ignore this error, but end the
+        ;; component insertion.
+        (g_clear_error **err)
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+
+      (begin
+        ;; Take the added objects.
+        (schematic_window_set_place_list *window
+                                         (g_list_concat (schematic_window_get_place_list *window)
+                                                        *temp-list))
+
+        ;; Run the component place list changed hook without redrawing.
+        ;; since the place list is going to be redrawn afterwards.
+        (o_component_place_changed_run_hook *window))))
+
+
 (define (prepare-component-place *window *symbol)
   (define *symbol-name (s_clib_symbol_get_name *symbol))
   (define *active-page (schematic_window_get_active_page *window))
@@ -101,11 +135,7 @@
   (schematic_window_set_first_wy *window 0)
 
   (if (true? (schematic_window_get_include_component *window))
-      (o_component_prepare_objects_place *window
-                                         *symbol
-                                         *symbol-name
-                                         *active-page)
-
+      (prepare-objects *window *symbol *symbol-name *active-page)
       (o_component_prepare_component_place *window
                                            *symbol
                                            *symbol-name

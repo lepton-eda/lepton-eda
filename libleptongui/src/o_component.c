@@ -29,51 +29,6 @@
 
 
 void
-o_component_prepare_objects_place (SchematicWindow *w_current,
-                                   const CLibSymbol *sym,
-                                   const gchar *sym_name,
-                                   LeptonPage *active_page)
-{
-  GList *temp_list;
-  char *buffer;
-  GError *err = NULL;
-
-  temp_list = NULL;
-
-  buffer = s_clib_symbol_get_data (sym);
-  temp_list = o_read_buffer (active_page,
-                             temp_list,
-                             buffer, -1,
-                             sym_name,
-                             &err);
-  g_free (buffer);
-
-  if (err) {
-    /* If an error occurs here, we can assume that the preview also has failed to load,
-       and the error message is displayed there. We therefore ignore this error, but
-       end the component insertion.
-    */
-
-    g_error_free(err);
-    i_set_state (w_current, SELECT);
-    i_action_stop (w_current);
-  }
-  else
-  {
-
-  /* Take the added objects */
-  schematic_window_set_place_list (w_current,
-                                   g_list_concat (schematic_window_get_place_list (w_current),
-                                                  temp_list));
-
-  /* Run the component place list changed hook without redrawing */
-  /* since the place list is going to be redrawn afterwards */
-  o_component_place_changed_run_hook (w_current);
-  }
-}
-
-
-void
 o_component_prepare_component_place (SchematicWindow *w_current,
                                      const CLibSymbol *sym,
                                      const gchar *sym_name,

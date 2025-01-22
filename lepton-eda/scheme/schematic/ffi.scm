@@ -133,7 +133,6 @@
 
             o_component_place_changed_run_hook
             o_component_prepare_component_place
-            o_component_prepare_objects_place
             o_component_translate_all
 
             schematic_delete
@@ -1309,7 +1308,6 @@
 ;;; o_component.c
 (define-lff o_component_place_changed_run_hook void '(*))
 (define-lff o_component_prepare_component_place void '(* * * *))
-(define-lff o_component_prepare_objects_place void '(* * * *))
 (define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c
