@@ -132,7 +132,6 @@
             o_circle_start
 
             o_component_place_changed_run_hook
-            o_component_prepare_component_place
             o_component_translate_all
 
             schematic_delete
@@ -597,6 +596,7 @@
             schematic_window_get_net_selection_mode
             schematic_window_get_net_selection_state
             schematic_window_set_net_selection_state
+            schematic_window_get_embed_component
             schematic_window_set_embed_component
             schematic_window_get_include_component
             schematic_window_set_include_component
@@ -1102,6 +1102,7 @@
 (define-lff schematic_window_get_net_selection_mode int '(*))
 (define-lff schematic_window_get_net_selection_state int '(*))
 (define-lff schematic_window_set_net_selection_state void (list '* int))
+(define-lff schematic_window_get_embed_component int '(*))
 (define-lff schematic_window_set_embed_component void (list '* int))
 (define-lff schematic_window_get_include_component int '(*))
 (define-lff schematic_window_set_include_component void (list '* int))
@@ -1307,7 +1308,6 @@
 
 ;;; o_component.c
 (define-lff o_component_place_changed_run_hook void '(*))
-(define-lff o_component_prepare_component_place void '(* * * *))
 (define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c

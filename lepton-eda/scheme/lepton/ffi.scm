@@ -208,12 +208,14 @@
 
             lepton_component_object_new
             lepton_component_object_new_embedded
+            lepton_component_promote_attribs
             lepton_component_object_get_angle
             lepton_component_object_set_angle
             lepton_component_object_get_basename
             lepton_component_object_get_contents
             lepton_component_object_set_contents
             lepton_component_object_get_embedded
+            lepton_component_object_set_embedded
             lepton_component_object_embed
             lepton_component_object_unembed
             lepton_component_object_get_mirror
@@ -641,10 +643,12 @@
 (define-lff lepton_component_object_new_embedded '* (list int int int int int '* int))
 (define-lff lepton_component_object_get_angle int '(*))
 (define-lff lepton_component_object_set_angle void (list '* int))
+(define-lff lepton_component_promote_attribs '* '(*))
 (define-lff lepton_component_object_get_basename '* '(*))
 (define-lff lepton_component_object_get_contents '* '(*))
 (define-lff lepton_component_object_set_contents void '(* *))
 (define-lff lepton_component_object_get_embedded int '(*))
+(define-lff lepton_component_object_set_embedded void (list '* int))
 (define-lff lepton_component_object_embed void '(*))
 (define-lff lepton_component_object_unembed void '(*))
 (define-lff lepton_component_object_get_mirror int '(*))

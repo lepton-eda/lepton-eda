@@ -28,53 +28,6 @@
 #include "schematic.h"
 
 
-void
-o_component_prepare_component_place (SchematicWindow *w_current,
-                                     const CLibSymbol *sym,
-                                     const gchar *sym_name,
-                                     LeptonPage *active_page)
-{
-  LeptonObject *new_object;
-
-  new_object = lepton_component_object_new (active_page,
-                                            lepton_color_default_id(),
-                                            0,
-                                            0,
-                                            0,
-                                            0,
-                                            sym,
-                                            sym_name,
-                                            1);
-
-  if (lepton_component_object_get_missing (new_object)) {
-    /* If created object is missing, the loading failed and we
-       end the insert action. */
-    lepton_object_delete (new_object);
-    i_set_state (w_current, SELECT);
-    i_action_stop (w_current);
-  }
-  else {
-
-    schematic_window_set_place_list (w_current,
-                                     g_list_concat (schematic_window_get_place_list (w_current),
-                                                    lepton_component_promote_attribs (new_object)));
-    schematic_window_set_place_list (w_current,
-                                     g_list_append (schematic_window_get_place_list (w_current),
-                                                    new_object));
-
-    /* Flag the symbol as embedded if necessary */
-    if (schematic_window_get_embed_component (w_current))
-    {
-      lepton_component_object_set_embedded (new_object, TRUE);
-    }
-
-    /* Run the component place list changed hook without redrawing */
-    /* since the place list is going to be redrawn afterwards */
-    o_component_place_changed_run_hook (w_current);
-  }
-}
-
-
 /*! \brief Run the component place list changed hook.
  *  \par Function Description
  *  The component place list is usually used when placing new components

@@ -118,6 +118,44 @@
         (o_component_place_changed_run_hook *window))))
 
 
+(define (prepare-component *window *symbol *symbol-name *active-page)
+  (define *new-object (lepton_component_object_new *active-page
+                                                   (lepton_color_default_id)
+                                                   0
+                                                   0
+                                                   0
+                                                   0
+                                                   *symbol
+                                                   *symbol-name
+                                                   1))
+
+  (if (true? (lepton_component_object_get_missing *new-object))
+      (begin
+        ;; If created object is missing the loading failed and we
+        ;; end the insert action.
+        (lepton_object_delete *new-object)
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+      (begin
+        (schematic_window_set_place_list
+         *window
+         (g_list_concat (schematic_window_get_place_list *window)
+                        (lepton_component_promote_attribs *new-object)))
+        (schematic_window_set_place_list
+         *window
+         (g_list_append (schematic_window_get_place_list *window)
+                        *new-object))
+
+        ;; Flag the symbol as embedded if necessary.
+        (when (true? (schematic_window_get_embed_component *window))
+          (lepton_component_object_set_embedded *new-object TRUE))
+
+        ;; Run the component place list changed hook without
+        ;; redrawing since the place list is going to be redrawn
+        ;; afterwards.
+        (o_component_place_changed_run_hook *window))))
+
+
 (define (prepare-component-place *window *symbol)
   (define *symbol-name (s_clib_symbol_get_name *symbol))
   (define *active-page (schematic_window_get_active_page *window))
@@ -136,10 +174,7 @@
 
   (if (true? (schematic_window_get_include_component *window))
       (prepare-objects *window *symbol *symbol-name *active-page)
-      (o_component_prepare_component_place *window
-                                           *symbol
-                                           *symbol-name
-                                           *active-page)))
+      (prepare-component *window *symbol *symbol-name *active-page)))
 
 
 (define (place-component *dialog *window action-mode)
