@@ -131,8 +131,6 @@
             o_circle_invalidate_rubber
             o_circle_start
 
-            o_component_translate_all
-
             schematic_delete
             schematic_delete_dialog
 
@@ -1304,9 +1302,6 @@
 (define-lff o_circle_invalidate_rubber void '(*))
 (define-lff o_circle_motion void (list '* int int))
 (define-lff o_circle_start void (list '* int int))
-
-;;; o_component.c
-(define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c
 (define-lff schematic_delete void '(* *))

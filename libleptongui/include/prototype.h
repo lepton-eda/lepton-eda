@@ -241,11 +241,6 @@ o_circle_motion (SchematicWindow *w_current,
                  int x,
                  int y);
 
-/* o_component.c */
-void
-o_component_translate_all (SchematicWindow *w_current,
-                           int offset);
-
 /* delete_dialog.c */
 void
 schematic_delete (SchematicWindow *w_current,

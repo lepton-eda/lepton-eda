@@ -23,9 +23,11 @@
   #:use-module (ice-9 match)
   #:use-module (rnrs bytevectors)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-11)
   #:use-module (system foreign)
 
   #:use-module (lepton attrib)
+  #:use-module (lepton bounds)
   #:use-module (lepton config)
   #:use-module (lepton eval)
   #:use-module (lepton ffi boolean)
@@ -2026,13 +2028,70 @@ for *PAGE page will be created and set active."
   (procedure->pointer void show-text-response (list '* int '*)))
 
 
+(define (translate-all *window offset)
+  (define *canvas (schematic_window_get_current_canvas *window))
+  (define *active-page (schematic_window_get_active_page *window))
+  (define show-hidden-text?
+    (schematic_window_get_show_hidden_text *window))
+
+  (when (null-pointer? *canvas)
+    (error "NULL canvas"))
+
+  ;; First zoom extents.
+  (schematic_canvas_zoom_extents *canvas %null-pointer)
+  (schematic_canvas_invalidate_all *canvas)
+
+  (let-values (((world-left world-top world-right world-bottom)
+                (object-list-bounds
+                 (lepton_page_objects *active-page)
+                 show-hidden-text?)))
+
+    ;;! \todo do we want snap grid here?
+    (let ((x (snap_grid *window world-left))
+          (y (snap_grid *window world-top)))
+      ;; WARNING: world-top isn't the top of the bounds it is the smaller
+      ;; Y coordinate which represents in the bottom in world coords.
+      ;; These variables are as named from when screen-coords (which
+      ;; had the correct sense) were in use.
+      (for-each
+       (lambda (*object)
+         (s_conn_remove_object_connections *object))
+       (glist->list (lepton_page_objects *active-page) identity))
+
+      (if (zero? offset)
+          (begin
+            (log! 'message (G_ "Translating schematic (~A . ~A)") (- x) (- y))
+            (lepton_object_list_translate (lepton_page_objects *active-page)
+                                          (- x)
+                                          (- y)))
+          (begin
+            (log! 'message (G_ "Translating schematic (~A . ~A)")
+                  offset offset)
+            (lepton_object_list_translate (lepton_page_objects *active-page)
+                                          offset
+                                          offset)))
+      (for-each
+       (lambda (*object)
+         (s_conn_update_object *active-page *object))
+       (glist->list (lepton_page_objects *active-page) identity))
+
+      ;; This is an experimental mode to be able to translate to all
+      ;; places.
+      (schematic_canvas_zoom_extents *canvas %null-pointer)
+      (when (false? (schematic_window_get_shift_key_pressed *window))
+        (o_select_unselect_all *window))
+      (schematic_canvas_invalidate_all *canvas)
+      (schematic_window_page_content_changed *window *active-page)
+      (o_undo_savestate_old *window)
+      (i_update_menus *window))))
+
+
 (define (translate-response *widget response-id *window)
   (define window (pointer->window *window))
 
   (when (eq? (gtk-response->symbol response-id) 'ok)
-    (o_component_translate_all
-     *window
-     (schematic_translate_widget_get_value *widget)))
+    (translate-all *window
+                   (schematic_translate_widget_get_value *widget)))
 
   (set-action-mode! 'select-mode #:window window)
 

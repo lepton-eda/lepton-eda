@@ -61,7 +61,6 @@ libleptongui_la_SOURCES = \
 	o_box.c \
 	o_bus.c \
 	o_circle.c \
-	o_component.c \
 	delete_dialog.c \
 	o_grips.c \
 	o_line.c \
