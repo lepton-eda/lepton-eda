@@ -34,7 +34,6 @@ o_component_prepare_component_place (SchematicWindow *w_current,
                                      const gchar *sym_name,
                                      LeptonPage *active_page)
 {
-  LeptonObject *o_current;
   LeptonObject *new_object;
 
   new_object = lepton_component_object_new (active_page,
@@ -64,10 +63,9 @@ o_component_prepare_component_place (SchematicWindow *w_current,
                                                     new_object));
 
     /* Flag the symbol as embedded if necessary */
-    o_current = (LeptonObject*) (g_list_last (schematic_window_get_place_list (w_current)))->data;
     if (schematic_window_get_embed_component (w_current))
     {
-      lepton_component_object_set_embedded (o_current, TRUE);
+      lepton_component_object_set_embedded (new_object, TRUE);
     }
 
     /* Run the component place list changed hook without redrawing */
