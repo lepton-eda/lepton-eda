@@ -84,6 +84,10 @@
   (gtk_widget_set_visible *dialog FALSE))
 
 
+(define (prepare-component-place *window *symbol)
+  (o_component_prepare_place *window *symbol))
+
+
 (define (place-component *dialog *window action-mode)
   (define *symbol (schematic_component_chooser_get_symbol *dialog))
   (define behavior (schematic_component_chooser_get_behavior *dialog))
@@ -121,7 +125,7 @@
         (i_set_state *window (symbol->action-mode 'select-mode))
         (i_action_stop *window))
       ;; Otherwise set the new symbol to place.
-      (o_component_prepare_place *window *symbol)))
+      (prepare-component-place *window *symbol)))
 
 
 ;;; Process the response RESPONSE-ID returned by the component
