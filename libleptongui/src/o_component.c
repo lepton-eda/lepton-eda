@@ -72,6 +72,10 @@ o_component_prepare_place (SchematicWindow *w_current,
                                      g_list_concat (schematic_window_get_place_list (w_current),
                                                     temp_list));
 
+    /* Run the component place list changed hook without redrawing */
+    /* since the place list is going to be redrawn afterwards */
+    o_component_place_changed_run_hook (w_current);
+
   } else { /* if (schematic_window_get_include_component (w_current)) {..} else { */
     LeptonObject *new_object;
 
@@ -108,12 +112,12 @@ o_component_prepare_place (SchematicWindow *w_current,
       {
         lepton_component_object_set_embedded (o_current, TRUE);
       }
+
+      /* Run the component place list changed hook without redrawing */
+      /* since the place list is going to be redrawn afterwards */
+      o_component_place_changed_run_hook (w_current);
     }
   }
-
-  /* Run the component place list changed hook without redrawing */
-  /* since the place list is going to be redrawn afterwards */
-  o_component_place_changed_run_hook (w_current);
 }
 
 
