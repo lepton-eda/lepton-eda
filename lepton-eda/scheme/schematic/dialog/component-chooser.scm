@@ -85,6 +85,8 @@
 
 
 (define (prepare-component-place *window *symbol)
+  (define *symbol-name (s_clib_symbol_get_name *symbol))
+
   (i_set_state *window (symbol->action-mode 'component-mode))
   (i_action_start *window)
 
@@ -97,7 +99,7 @@
   (schematic_window_set_first_wx *window 0)
   (schematic_window_set_first_wy *window 0)
 
-  (o_component_prepare_place *window *symbol))
+  (o_component_prepare_place *window *symbol *symbol-name))
 
 
 (define (place-component *dialog *window action-mode)

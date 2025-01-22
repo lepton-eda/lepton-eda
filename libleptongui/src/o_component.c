@@ -34,12 +34,12 @@
  */
 void
 o_component_prepare_place (SchematicWindow *w_current,
-                           const CLibSymbol *sym)
+                           const CLibSymbol *sym,
+                           const gchar *sym_name)
 {
   GList *temp_list;
   LeptonObject *o_current;
   char *buffer;
-  const gchar *sym_name = s_clib_symbol_get_name (sym);
   GError *err = NULL;
 
   LeptonPage *active_page = schematic_window_get_active_page (w_current);
