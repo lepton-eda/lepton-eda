@@ -243,9 +243,6 @@ o_circle_motion (SchematicWindow *w_current,
 
 /* o_component.c */
 void
-o_component_place_changed_run_hook (SchematicWindow *w_current);
-
-void
 o_component_translate_all (SchematicWindow *w_current,
                            int offset);
 

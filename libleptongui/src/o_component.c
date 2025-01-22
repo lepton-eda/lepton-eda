@@ -28,29 +28,6 @@
 #include "schematic.h"
 
 
-/*! \brief Run the component place list changed hook.
- *  \par Function Description
- *  The component place list is usually used when placing new components
- *  in the schematic. This function should be called whenever that list
- *  is modified.
- *  \param [in] w_current SchematicWindow structure.
- *
- */
-void
-o_component_place_changed_run_hook (SchematicWindow *w_current)
-{
-  GList *place_list = schematic_window_get_place_list (w_current);
-
-  /* Run the component place list changed hook */
-  if (place_list != NULL)
-  {
-    g_run_hook_object_list (w_current,
-                            "complex-place-list-changed-hook",
-                            place_list);
-  }
-}
-
-
 /*! \todo Finish function documentation!!!
  *  \brief
  *  \par Function Description

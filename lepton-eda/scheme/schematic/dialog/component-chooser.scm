@@ -28,15 +28,19 @@
   #:use-module (lepton ffi)
   #:use-module (lepton gettext)
   #:use-module (lepton m4)
+  #:use-module (lepton object foreign)
 
   #:use-module (schematic action-mode)
   #:use-module (schematic ffi gtk)
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
+  #:use-module (schematic hook)
   #:use-module (schematic window foreign)
+  #:use-module (schematic window global)
 
   #:export (make-component-chooser-dialog
-            compselect-response))
+            compselect-response
+            run-component-place-list-changed-hook))
 
 
 ;;; CompselectResponseType enum values (defined in
@@ -86,6 +90,18 @@
   (gtk_widget_set_visible *dialog FALSE))
 
 
+;;; Run the component place list changed hook in dynamic context
+;;; of *WINDOW.  The component place list is usually used when
+;;; placing new components in the schematic.  This function should
+;;; be called whenever that list is modified.
+(define (run-component-place-list-changed-hook *window)
+  (define *objects (schematic_window_get_place_list *window))
+  (with-window
+   *window
+   (run-hook complex-place-list-changed-hook
+             (glist->list *objects pointer->object))))
+
+
 (define (prepare-objects *window *symbol *symbol-name *active-page)
   (define **err (bytevector->pointer (make-bytevector (sizeof '*) 0)))
   (define *buffer (s_clib_symbol_get_data *symbol))
@@ -115,7 +131,8 @@
 
         ;; Run the component place list changed hook without redrawing.
         ;; since the place list is going to be redrawn afterwards.
-        (o_component_place_changed_run_hook *window))))
+        (run-component-place-list-changed-hook *window))))
+
 
 
 (define (prepare-component *window *symbol *symbol-name *active-page)
@@ -153,7 +170,7 @@
         ;; Run the component place list changed hook without
         ;; redrawing since the place list is going to be redrawn
         ;; afterwards.
-        (o_component_place_changed_run_hook *window))))
+        (run-component-place-list-changed-hook *window))))
 
 
 (define (prepare-component-place *window *symbol)

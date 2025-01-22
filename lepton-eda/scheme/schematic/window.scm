@@ -59,6 +59,7 @@
   #:use-module (schematic dialog)
   #:use-module (schematic dialog close-page)
   #:use-module (schematic dialog close-window)
+  #:use-module (schematic dialog component-chooser)
   #:use-module (schematic dialog find-text-state)
   #:use-module (schematic dialog widget)
   #:use-module (schematic event)
@@ -535,7 +536,7 @@ zooming."
                (o_place_rotate *window)
 
                (when (eq? current-action-mode 'component-mode)
-                 (o_component_place_changed_run_hook *window))
+                 (run-component-place-list-changed-hook *window))
 
                (if (eq? current-action-mode 'move-mode)
                    (o_move_invalidate_rubber *window TRUE)
