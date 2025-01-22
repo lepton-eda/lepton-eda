@@ -331,29 +331,13 @@ schematic_component_chooser_get_behavior (Compselect *compselect)
 void
 schematic_component_chooser_place_component (Compselect *compselect,
                                              SchematicWindow *w_current,
-                                             SchematicActionMode action_mode,
-                                             CompselectBehavior behavior)
+                                             SchematicActionMode action_mode)
 {
   CLibSymbol *symbol = NULL;
 
   g_object_get (compselect,
                 "symbol", &symbol,
                 NULL);
-
-  schematic_window_set_embed_component (w_current, 0);
-  schematic_window_set_include_component (w_current, 0);
-  switch (behavior) {
-  case COMPSELECT_BEHAVIOR_REFERENCE:
-    break;
-  case COMPSELECT_BEHAVIOR_EMBED:
-    schematic_window_set_embed_component (w_current, 1);
-    break;
-  case COMPSELECT_BEHAVIOR_INCLUDE:
-    schematic_window_set_include_component (w_current, 1);
-    break;
-  default:
-    g_assert_not_reached ();
-  }
 
   if (action_mode == COMPMODE)
   {
@@ -1735,4 +1719,19 @@ compselect_behavior_get_type (void)
   }
 
   return etype;
+}
+
+
+GEnumValue*
+schematic_component_chooser_behavior_get_value (CompselectBehavior behavior)
+{
+  GEnumClass *enum_class;
+  GEnumValue *enum_value;
+
+  enum_class = (GEnumClass *) g_type_class_ref (COMPSELECT_TYPE_BEHAVIOR);
+  enum_value = g_enum_get_value (enum_class, behavior);
+
+  g_type_class_unref (enum_class);
+
+  return enum_value;
 }

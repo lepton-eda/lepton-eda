@@ -184,7 +184,25 @@
 
 (define (place-component *dialog *window action-mode)
   (define behavior (schematic_component_chooser_get_behavior *dialog))
-  (schematic_component_chooser_place_component *dialog *window action-mode behavior))
+  (define *enum-value
+    (schematic_component_chooser_behavior_get_value behavior))
+
+  (define nick
+    (match (parse-c-struct *enum-value (list int '* '*))
+      ((value *name *nick)
+       (string->symbol (pointer->string *nick)))
+      (_ #f)))
+
+  (schematic_window_set_embed_component *window 0)
+  (schematic_window_set_include_component *window 0)
+  (case nick
+    ((reference) 'do-nothing)
+    ((embed)
+     (schematic_window_set_embed_component *window 1))
+    ((include)
+     (schematic_window_set_include_component *window 1))
+    (else (error "Should not be reached")))
+  (schematic_component_chooser_place_component *dialog *window action-mode))
 
 
 ;;; Process the response RESPONSE-ID returned by the component

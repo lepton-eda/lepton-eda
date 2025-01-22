@@ -31,6 +31,7 @@
 /*
  * CompselectBehavior
  */
+G_BEGIN_DECLS
 
 typedef enum {
   COMPSELECT_BEHAVIOR_REFERENCE,
@@ -42,6 +43,10 @@ typedef enum {
 GType compselect_behavior_get_type (void);
 #define COMPSELECT_TYPE_BEHAVIOR  (compselect_behavior_get_type ())
 
+GEnumValue*
+schematic_component_chooser_behavior_get_value (CompselectBehavior behavior);
+
+G_END_DECLS
 
 /*
  * Compselect
@@ -159,8 +164,7 @@ schematic_component_chooser_create_lib_treeview (Compselect *compselect);
 void
 schematic_component_chooser_place_component (Compselect *compselect,
                                              SchematicWindow *w_current,
-                                             SchematicActionMode action_mode,
-                                             CompselectBehavior behavior);
+                                             SchematicActionMode action_mode);
 CompselectBehavior
 schematic_component_chooser_get_behavior (Compselect *compselect);
 
