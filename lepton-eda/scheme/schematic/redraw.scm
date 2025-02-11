@@ -22,6 +22,7 @@
 
   #:use-module (schematic action-mode)
   #:use-module (schematic ffi)
+  #:use-module (schematic window foreign)
 
   #:export (clean-redraw))
 
@@ -33,10 +34,11 @@ drawing action that created something on the canvas, e.g. if we
 are drawing a box and then jump to line drawing without leaving
 the box drawing mode first, there will remain some artifacts on
 the screen that have to be eliminated."
-  (define current-action-mode
-    (action-mode->symbol (schematic_window_get_action_mode *window)))
+  (define window (pointer->window *window))
+  (define current-action-mode (action-mode window))
+
   ;; Return FALSE if redrawing isn't necessary.
-  (if (zero? (schematic_window_get_inside_action *window))
+  (if (not (in-action? window))
       FALSE
       (case current-action-mode
         ;; Process all the states that draw something on the canvas.
@@ -85,7 +87,7 @@ the screen that have to be eliminated."
          (i_action_stop *window)
 
          ;; Touch the select state.
-         (i_set_state *window (symbol->action-mode 'select-mode))
+         (set-action-mode! 'select-mode #:window window)
 
          ;; Invalidate canvas.
          (schematic_canvas_invalidate_all
