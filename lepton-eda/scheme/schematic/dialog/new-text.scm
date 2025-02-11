@@ -32,6 +32,7 @@
   #:use-module (schematic ffi gtk)
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
+  #:use-module (schematic redraw)
   #:use-module (schematic window foreign)
   #:use-module (schematic window global)
 
@@ -179,7 +180,7 @@ window."
         ;; Otherwise just return the widget.
         *newtext-widget))
 
-  (schematic_draw_clear *window)
+  (clean-redraw *window)
   (schematic_draw_invalidate_rubber *window)
 
   (i_action_stop *window)

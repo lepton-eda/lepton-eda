@@ -34,6 +34,7 @@
   #:use-module (schematic callback cancel)
   #:use-module (schematic ffi)
   #:use-module (schematic hook)
+  #:use-module (schematic redraw)
   #:use-module (schematic window foreign)
   #:use-module (schematic window global)
 
@@ -87,7 +88,7 @@ removed from the selection and the hook won't be run."
 
   (unless (null-pointer? *selection)
     ;; On cutting, delete place list and invalidate canvas.
-    (when cut? (schematic_draw_clear *window))
+    (when cut? (clean-redraw *window))
 
     ;; Remove previous buffer contents.
     (lepton_object_list_delete (buffer-list-ref buffer-number))
@@ -154,7 +155,7 @@ place list at the point ANCHOR."
     ;; these objects.
     (run-copy-objects-hook *window (buffer-list-ref buffer-n)))
 
-  (schematic_draw_clear *window)
+  (clean-redraw *window)
   ;; Cancel current place or draw action if it is being
   ;; done.
   (when (in-action? window)
