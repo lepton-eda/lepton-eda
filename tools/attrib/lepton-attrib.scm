@@ -1208,24 +1208,21 @@ failure."
   (procedure->pointer void callback-file-save '(* * *)))
 
 
-;;; Returns the item with the index ID from the string list *LS.
-(define (id->string-list-data *ls id)
-  (list-ref (glist->list *ls identity) id))
-
-
 ;;; Export design components to CSV for external processing.
 (define (export-components)
   (define rows-number (sheet-component-count))
   (define columns-number (sheet-component-attrib-count))
   (define *component-table (component-table))
 
+  ;; Returns the item with the index ID from the string list *LS.
+  (define (id->string-list-data *ls id)
+    (list-ref (glist->list *ls pointer->string) id))
+
   (define (id->attrib-name id)
-    (pointer->string
-     (id->string-list-data (sheet-component-attrib-list) id)))
+    (id->string-list-data (sheet-component-attrib-list) id))
 
   (define (id->component-refdes id)
-    (pointer->string
-     (id->string-list-data (sheet-component-list) id)))
+    (id->string-list-data (sheet-component-list) id))
 
   (define (ids->attrib-value i j)
     (define *val (cell-attrib-value *component-table i j))
