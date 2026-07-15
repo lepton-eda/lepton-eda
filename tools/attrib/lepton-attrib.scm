@@ -1057,13 +1057,11 @@ failure."
   (let loopr ((row 0)
               (*row-list-item *row-list))
     (when (< row rows-number)
-      (let ((*row-title
-             (g_strdup (glist-data *row-list-item))))
+      (let ((*row-title (glist-data *row-list-item)))
         (let loopc ((column 0)
                     (*column-list-item *column-list))
           (when (< column columns-number)
-            (let ((*column-title
-                   (g_strdup (glist-data *column-list-item)))
+            (let ((*column-title (glist-data *column-list-item))
                   ;; Get value of attrib in cell.
                   (*attrib-value
                    (gtk_sheet_cell_get_text *gtk-sheet row column)))
