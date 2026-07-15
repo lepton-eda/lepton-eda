@@ -1210,17 +1210,7 @@ failure."
 
 ;;; Returns the item with the index ID from the string list *LS.
 (define (id->string-list-data *ls id)
-  ;; First check to see if list is empty.  If empty, return NULL
-  ;; automatically.
-  (if (null-pointer? (glist-data *ls))
-      %null-pointer
-      (let loop ((*item *ls)
-                 (i 0))
-        (if (= i id)
-            (glist-data *item)
-            (if (null-pointer? *item)
-                %null-pointer
-                (loop (glist-next *item) (1+ i)))))))
+  (list-ref (glist->list *ls identity) id))
 
 
 ;;; Export design components to CSV for external processing.
