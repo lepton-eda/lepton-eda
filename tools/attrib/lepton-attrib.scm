@@ -1085,49 +1085,28 @@ failure."
 ;;; first step in saving out a project.
 (define (spreadsheet-data->tables)
   ;; First handle component sheet.
-  (let ((rows-number (sheet-component-count))
-        (columns-number (sheet-component-attrib-count))
-        (*gtk-sheet (sheet 0))
-        (*row-list (sheet-component-list))
-        (*column-list (sheet-component-attrib-list))
-        (*table (component-table)))
-
-    (gtk-sheet->table *gtk-sheet
-                      *row-list
-                      *column-list
-                      *table
-                      rows-number
-                      columns-number))
+  (gtk-sheet->table (sheet 0)
+                    (sheet-component-list)
+                    (sheet-component-attrib-list)
+                    (component-table)
+                    (sheet-component-count)
+                    (sheet-component-attrib-count))
 
   ;; Next handle net sheet.
-  (let ((rows-number (sheet-net-count))
-        (columns-number (sheet-net-attrib-count))
-        (*gtk-sheet (sheet 1))
-        (*row-list (sheet-net-list))
-        (*column-list (sheet-net-attrib-list))
-        (*table (net-table)))
-
-    (gtk-sheet->table *gtk-sheet
-                      *row-list
-                      *column-list
-                      *table
-                      rows-number
-                      columns-number))
+  (gtk-sheet->table (sheet 1)
+                    (sheet-net-list)
+                    (sheet-net-attrib-list)
+                    (net-table)
+                    (sheet-net-count)
+                    (sheet-net-attrib-count))
 
   ;; Finally handle component pin sheet.
-  (let ((rows-number (sheet-pin-count))
-        (columns-number (sheet-pin-attrib-count))
-        (*gtk-sheet (sheet 2))
-        (*row-list (sheet-pin-list))
-        (*column-list (sheet-pin-attrib-list))
-        (*table (pin-table)))
-
-    (gtk-sheet->table *gtk-sheet
-                      *row-list
-                      *column-list
-                      *table
-                      rows-number
-                      columns-number)))
+  (gtk-sheet->table (sheet 2)
+                    (sheet-pin-list)
+                    (sheet-pin-attrib-list)
+                    (pin-table)
+                    (sheet-pin-count)
+                    (sheet-pin-attrib-count)))
 
 
 (define %current-cell-text "")
