@@ -613,7 +613,7 @@ failure."
             (begin
               ;; Didn't find refdes.  Report error to log.
               (log! 'debug
-                    "component-refdes(): Found non-graphical component with no refdes: component basename = ~S"
+                    "object-refdes(): Found non-graphical component with no refdes: component basename = ~S"
                     (pointer->string (lepton_component_object_get_basename *object)))
               %null-pointer)))
 
