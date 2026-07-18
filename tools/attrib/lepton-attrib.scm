@@ -1189,15 +1189,13 @@ failure."
 
   ;; Iterate over all pages in design.
   (for-each
-   (lambda (*page)
-     ;; Only traverse pages which are toplevel.
-     (when (zero? (lepton_page_get_page_control *page))
-       ;; Add all objects from page.
-       (update-design *page)))
-   (glist->list
-    (lepton_list_get_glist
-     (lepton_toplevel_get_pages (*current-toplevel)))
-    identity))
+   (lambda (page)
+     (let ((*page (page->pointer page)))
+       ;; Only traverse pages which are toplevel.
+       (when (zero? (lepton_page_get_page_control *page))
+         ;; Add all objects from page.
+         (update-design *page))))
+   (active-pages))
 
   ;; Save all pages in design.
   (save-pages)
