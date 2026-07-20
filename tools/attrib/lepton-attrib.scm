@@ -947,7 +947,7 @@ failure."
 
 
 ;;; Returns a list of attributes attached to *PIN of the component
-;;; with reference designator *REFDES.  The returned list is a
+;;; with reference designator REFDES.  The returned list is a
 ;;; GList where the data holds a name=value string.
 ;;; The algorithm is as follows:
 ;;; - Form refdes:pinnumber label for this pin.
@@ -955,7 +955,7 @@ failure."
 ;;; - Create a list of name=value pairs from entries in the
 ;;;   pin table on this row.
 ;;; - Return list of name=value pairs found.
-(define (pin->pin-attrib-list *refdes *pin)
+(define (pin->pin-attrib-list refdes *pin)
   (define pinnumber
     (find-object-attrib-value* (pointer->object *pin) "pinnumber"))
 
@@ -964,10 +964,7 @@ failure."
   ;; First convert refdes-pin pair to 'refdes:pinnumber' text
   ;; string. Then call string-list-id().
   (if pinnumber
-      (let* ((row-label
-              (string-append (pointer->string *refdes)
-                             ":"
-                             pinnumber))
+      (let* ((row-label (string-append refdes ":" pinnumber))
              (row (string-list-id (glist->string-list (sheet-pin-list))
                                   row-label)))
 
@@ -1117,7 +1114,7 @@ failure."
             (lambda (*component-primitive-object)
               (when (true? (lepton_object_is_pin *component-primitive-object))
                 (let ((*new-pin-attrib-list
-                       (pin->pin-attrib-list (string->pointer refdes)
+                       (pin->pin-attrib-list refdes
                                              *component-primitive-object)))
                   (update-pin-attribs *component-primitive-object
                                       *new-pin-attrib-list))))
