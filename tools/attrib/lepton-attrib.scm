@@ -525,7 +525,7 @@ failure."
       (detach-attribs! component attrib)
       (page-remove! page attrib)))
 
-  (define attrib (find name-matches? (object-attribs object)))
+  (define attrib (find-object-attrib object name))
 
   (if attrib
       ;; Found the attrib.  Delete it and then return.
