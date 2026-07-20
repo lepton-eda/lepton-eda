@@ -634,15 +634,13 @@ failure."
         (if (not numslots-value)
             ;; Return refdes as is.
             *refdes
-            (let* ((*slot-object (bytevector->pointer
-                                  (make-bytevector (sizeof '*)) 0))
-                   (*slot-value (lepton_slot_search *object *slot-object)))
+            (let ((slot-value
+                   (find-object-attrib-value* (pointer->object *object)
+                                              "slot")))
               ;; This is a slotted component.  Append slot number
               ;; to refdes.  Mark component as slotted only if it
               ;; has a "slot" attribute.
-              (if (null-pointer? *slot-value)
-                  ;; Return refdes as is.
-                  *refdes
+              (if slot-value
                   ;; The value will be freed in external
                   ;; functions, so let's avoid double free by
                   ;; using g_strdup() here as Scheme frees its
@@ -652,7 +650,9 @@ failure."
                     (format #f
                             (G_ "~A (slot ~A)")
                             (pointer->string *refdes)
-                            (pointer->string *slot-value))))))))))
+                            slot-value)))
+                  ;; Return refdes as is.
+                  *refdes))))))
 
 
 ;;; Adds the item *DATA to GList *LS.  It first passes through the
