@@ -977,22 +977,19 @@ failure."
 ;;;   pin table on this row.
 ;;; - Return list of name=value pairs found.
 (define (pin->pin-attrib-list *refdes *pin)
-  (define *pinnumber
-    (lepton_attrib_search_object_attribs_by_name
-     *pin
-     (string->pointer "pinnumber")
-     0))
+  (define pinnumber
+    (find-object-attrib-value* (pointer->object *pin) "pinnumber"))
 
   ;; First find position of this pin in the master pin list.
 
   ;; First convert refdes-pin pair to 'refdes:pinnumber' text
   ;; string. Then call string-list-id().
   (if (and (not (null-pointer? *refdes))
-           (not (null-pointer? *pinnumber)) )
+           pinnumber)
       (let* ((row-label
               (string-append (pointer->string *refdes)
                              ":"
-                             (pointer->string *pinnumber)))
+                             pinnumber))
              (row (string-list-id (glist->string-list (sheet-pin-list))
                                   row-label)))
 
