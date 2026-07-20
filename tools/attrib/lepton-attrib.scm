@@ -616,8 +616,8 @@ failure."
 ;;; component is slotted, it returns a reference designator of the
 ;;; form "REFDES (slot SLOT)".  If no refdes is found, it returns
 ;;; NULL.
-(define (component-refdes *object)
-  (define refdes (object-refdes (pointer->object *object)))
+(define (component-refdes object)
+  (define refdes (object-refdes object))
   (define *refdes
     (if refdes
         (g_strdup (string->pointer refdes))
@@ -629,14 +629,12 @@ failure."
       ;; Now append .slot to refdes if part is slotted.  Find out
       ;; if this is a multislotted component.
       (let ((numslots-value
-             (find-object-attrib-value* (pointer->object *object)
-                                        "numslots")))
+             (find-object-attrib-value* object "numslots")))
         (if (not numslots-value)
             ;; Return refdes as is.
             *refdes
             (let ((slot-value
-                   (find-object-attrib-value* (pointer->object *object)
-                                              "slot")))
+                   (find-object-attrib-value* object "slot")))
               ;; This is a slotted component.  Append slot number
               ;; to refdes.  Mark component as slotted only if it
               ;; has a "slot" attribute.
@@ -804,7 +802,7 @@ failure."
                  ;; lives.  Then get visibility of the new attrib
                  ;; stored in the component table We'll need this
                  ;; later.
-                 (*refdes (g_strdup (component-refdes *object)))
+                 (*refdes (g_strdup (component-refdes object)))
                  (row (string-list-id
                        (glist->string-list (sheet-component-list))
                        (pointer->string *refdes)))
@@ -928,7 +926,8 @@ failure."
              ;; Ignore graphical components.
              (g_free *graphical)
 
-             (let ((*temp-uref (component-refdes *object)))
+             (let ((*temp-uref (component-refdes
+                                (pointer->object *object))))
                (if (not (null-pointer? *temp-uref))
                    (let ((*new-component-attrib-pair-list
                           (make-attrib-pair
@@ -1136,7 +1135,7 @@ failure."
        ;;      refdes:pinnumber
        ;;  4.  Stick the attribs into the LeptonToplevel data
        ;;      structure.
-       (let ((*temp-uref (component-refdes *object)))
+       (let ((*temp-uref (component-refdes (pointer->object *object))))
          ;; Make sure object component has a refdes.
          (unless (null-pointer? *temp-uref)
            (for-each
@@ -2579,7 +2578,7 @@ Please check your design.")))
 ;;; Returns the list of refdeses of COMPONENTS.
 (define (add-components components)
   (define (*refdes object)
-    (let* ((*temp-refdes (component-refdes (object->pointer object)))
+    (let* ((*temp-refdes (component-refdes object))
            (temp-refdes (and (not (null-pointer? *temp-refdes))
                              (pointer->string *temp-refdes))))
       (g_free *temp-refdes)
@@ -2639,7 +2638,7 @@ Please check your design.")))
 ;;; form "refdes:pinnumber".
 (define (add-pins objects)
   (define (refdes object)
-    (let* ((*temp-refdes (component-refdes (object->pointer object)))
+    (let* ((*temp-refdes (component-refdes object))
            (temp-refdes (and (not (null-pointer? *temp-refdes))
                              (pointer->string *temp-refdes))))
       (g_free *temp-refdes)
@@ -2700,7 +2699,7 @@ Please check your design.")))
 ;;;   name, and stick it into the global pin attrib list.
 (define (add-pin-attribs objects)
   (define (refdes object)
-    (let* ((*temp-refdes (component-refdes (object->pointer object)))
+    (let* ((*temp-refdes (component-refdes object))
            (temp-refdes (and (not (null-pointer? *temp-refdes))
                              (pointer->string *temp-refdes))))
       (g_free *temp-refdes)
@@ -2746,7 +2745,8 @@ Please check your design.")))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
        ;; Don't process part if it lacks a refdes.
-       (let ((*temp-refdes (g_strdup (component-refdes *object))))
+       (let ((*temp-refdes (g_strdup (component-refdes
+                                      (pointer->object *object)))))
          (when (not (null-pointer? *temp-refdes))
            ;; Having found a component, we loop over all attribs
            ;; in this component, and stick them into cells in the
@@ -2877,7 +2877,7 @@ Please check your design.")))
      (when (and (true? (lepton_object_is_component *object))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
-       (let ((*temp-refdes (component-refdes *object)))
+       (let ((*temp-refdes (component-refdes (pointer->object *object))))
          ;; Don't process part if it lacks a refdes.
          (when (not (null-pointer? *temp-refdes))
            ;; Now iterate through lower level objects looking for
