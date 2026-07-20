@@ -439,6 +439,13 @@ failure."
        (not (null? (object-attribs object)))))
 
 
+;;; Find an OBJECT attrib by NAME.
+(define (find-object-attrib object name)
+  (define (name-matches? attrib)
+    (string= (attrib-name attrib) name))
+  (find name-matches? (object-attribs object)))
+
+
 ;;; Attaches an attribute produced from NAME-VALUE-PAIR to
 ;;; OBJECT applying the properties VISIBILITY and SHOW-NAME-VALUE
 ;;; to the attribute.
@@ -489,9 +496,6 @@ failure."
                          #:key
                          (visibility 'same)
                          (show 'same))
-  (define (name-matches? attrib)
-    (string= (attrib-name attrib) name))
-
   (define (update-attrib! attrib)
     (set-attrib-value! attrib value)
     (unless (eq? visibility 'same)
@@ -501,7 +505,7 @@ failure."
        attrib
        (show-name-value->symbol show))))
 
-  (define attrib (find name-matches? (object-attribs object)))
+  (define attrib (find-object-attrib object name))
 
   (if attrib
       (update-attrib! attrib)
