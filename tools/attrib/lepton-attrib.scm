@@ -1023,7 +1023,7 @@ failure."
 
 
 ;;; Updates attributes of *PIN in *TOPLEVEL using new
-;;; *PIN-ATTRIB-LIST.  The *REFDES argument is unused.
+;;; *PIN-ATTRIB-LIST.
 ;;;
 ;;; For each attrib string attached to the pin, the function
 ;;; updates it using the value held in new_pin_attrib_list.
@@ -1038,7 +1038,7 @@ failure."
 ;;; - If the attrib doesn't exist on pin, but is non-NULL in the
 ;;;   name=value pair, create an attrib object and add it to the
 ;;;   pin.
-(define (update-pin-attribs *refdes *pin *pin-attrib-list)
+(define (update-pin-attribs *pin *pin-attrib-list)
   (when (null-pointer? *pin)
     (error "NULL pin."))
 
@@ -1120,10 +1120,8 @@ failure."
                 (let ((*new-pin-attrib-list
                        (pin->pin-attrib-list (string->pointer refdes)
                                              *component-primitive-object)))
-                  (update-pin-attribs
-                   refdes
-                   *component-primitive-object
-                   *new-pin-attrib-list))))
+                  (update-pin-attribs *component-primitive-object
+                                      *new-pin-attrib-list))))
             (glist->list (lepton_component_object_get_contents *object)
                          identity))))))
    (reverse (glist->list *copy-list identity)))
