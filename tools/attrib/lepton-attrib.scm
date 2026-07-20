@@ -975,13 +975,12 @@ failure."
   ;; string. Then call string-list-id().
   (if (and (not (null-pointer? *refdes))
            (not (null-pointer? *pinnumber)) )
-      (let* ((*row-label
-              (string->pointer
-               (string-append (pointer->string *refdes)
-                              ":"
-                              (pointer->string *pinnumber))))
+      (let* ((row-label
+              (string-append (pointer->string *refdes)
+                             ":"
+                             (pointer->string *pinnumber)))
              (row (string-list-id (glist->string-list (sheet-pin-list))
-                                  (pointer->string *row-label))))
+                                  row-label)))
 
         ;; Sanity check.
         (if (= row -1)
