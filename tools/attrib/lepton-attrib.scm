@@ -536,11 +536,10 @@ failure."
   (glist->list *ls pointer->string))
 
 
-;;; Returns the index of the string *STR in the list *LS.
-(define (string-list-id *ls *str)
+;;; Returns the index of the string *STR in the list LS.
+(define (string-list-id ls *str)
   (define str (pointer->string *str))
-  (or (list-index (lambda (s) (string= s str))
-                  (glist->string-list *ls))
+  (or (list-index (lambda (s) (string= s str)) ls)
       ;; Return code when string is not in master list.
       -1))
 
@@ -796,9 +795,12 @@ failure."
                  ;; stored in the component table We'll need this
                  ;; later.
                  (*refdes (g_strdup (component-refdes *object)))
-                 (row (string-list-id (sheet-component-list) *refdes))
-                 (column (string-list-id (sheet-component-attrib-list)
-                                         *new-attrib-name))
+                 (row (string-list-id
+                       (glist->string-list (sheet-component-list))
+                       *refdes))
+                 (column (string-list-id
+                          (glist->string-list (sheet-component-attrib-list))
+                          *new-attrib-name))
                  (new-attrib-value
                   ;; If attribute has been deleted from the sheet,
                   ;; here is where we detect that.  The attrib will
@@ -864,7 +866,8 @@ failure."
 ;;;
 ;;; If the row holds no attribs, it just returns NULL.
 (define (make-attrib-pair *row-name *table *row-list attribs-number)
-  (define row (string-list-id *row-list *row-name))
+  (define row (string-list-id (glist->string-list *row-list)
+                              *row-name))
 
   ;; Sanity check.
   (if (= row -1)
@@ -982,7 +985,8 @@ failure."
                (string-append (pointer->string *refdes)
                               ":"
                               (pointer->string *pinnumber))))
-             (row (string-list-id (sheet-pin-list) *row-label)))
+             (row (string-list-id (glist->string-list (sheet-pin-list))
+                                  *row-label)))
 
         ;; Sanity check.
         (if (= row -1)
@@ -2772,11 +2776,12 @@ Please check your design.")))
 
                     ;; Sanity check.
                     (let ((row
-                           (string-list-id (sheet-component-list)
-                                           *temp-refdes))
+                           (string-list-id
+                            (glist->string-list (sheet-component-list))
+                            *temp-refdes))
                           (column
                            (string-list-id
-                            (sheet-component-attrib-list)
+                            (glist->string-list (sheet-component-attrib-list))
                             (string->pointer name))))
                       (if (or (= row -1)
                               (= column -1))
@@ -2836,11 +2841,13 @@ Please check your design.")))
                            (not (string= name "netname")))
                   ;; Get row and column where to put this attrib.
                   (let ((row
-                         (string-list-id (sheet-net-list)
-                                         *temp-netname))
+                         (string-list-id
+                          (glist->string-list (sheet-net-list))
+                          *temp-netname))
                         (column
-                         (string-list-id (sheet-net-attrib-list)
-                                         (string->pointer name))))
+                         (string-list-id
+                          (glist->string-list (sheet-net-attrib-list))
+                          (string->pointer name))))
                     (set-table-cell-data! *net-table
                                           row
                                           column
@@ -2909,11 +2916,13 @@ Please check your design.")))
 
                            ;; Get row and column where to put this attrib.
                            (let ((row
-                                  (string-list-id (sheet-pin-list)
-                                                  *row-label))
+                                  (string-list-id
+                                   (glist->string-list (sheet-pin-list))
+                                   *row-label))
                                  (column
-                                  (string-list-id (sheet-pin-attrib-list)
-                                                  (string->pointer name))))
+                                  (string-list-id
+                                   (glist->string-list (sheet-pin-attrib-list))
+                                   (string->pointer name))))
                              ;; Sanity check.
                              (if (or (= row -1)
                                      (= column -1))
