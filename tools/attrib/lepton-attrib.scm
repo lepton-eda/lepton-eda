@@ -963,8 +963,7 @@ failure."
 
   ;; First convert refdes-pin pair to 'refdes:pinnumber' text
   ;; string. Then call string-list-id().
-  (if (and (not (null-pointer? *refdes))
-           pinnumber)
+  (if pinnumber
       (let* ((row-label
               (string-append (pointer->string *refdes)
                              ":"
@@ -1018,7 +1017,7 @@ failure."
       (begin
         (format (current-error-port) "pin->pin-attrib-list(): ")
         (format (current-error-port)
-                (G_ "Either refdes or pinnumber of object missing.\n"))
+                (G_ "Pinnumber of object is missing.\n"))
         %null-pointer)))
 
 
