@@ -703,7 +703,7 @@ failure."
 ;;; - If the attribs doesn't exist on *OBJECT, but is non-NULL in
 ;;;   the name=value pair, create an attrib object and add it to
 ;;;   the part on *OBJECT.
-(define (update-component-attribs *object
+(define (update-component-attribs object
                                   *new-component-attrib-pair-list)
   ;; To remove dead attribs from an object, we need to form a
   ;; complete list of unique attribs by taking the union of the
@@ -711,6 +711,7 @@ failure."
   ;; on the object.  That's what we're doing here.  Later, we can
   ;; delete those attribs in the object which don't appear in
   ;; *new-component-attrib-pair-list.
+  (define *object (object->pointer object))
 
   (define (text-attrib? *attrib)
     (and (true? (lepton_object_is_text *attrib))
@@ -821,7 +822,7 @@ failure."
                      new-attrib-value
                      (not (string-null? new-attrib-value)))
                 ;; simply write new attrib into place of old one.
-                (replace-attrib (pointer->object *object)
+                (replace-attrib object
                                 new-attrib-name
                                 new-attrib-value
                                 #:visibility (int->visibility visibility)
@@ -831,8 +832,7 @@ failure."
                 (if (and (not (null-pointer? *old-attrib-value))
                          (not new-attrib-value))
                     ;; Remove attrib from component.
-                    (remove-attrib (pointer->object *object)
-                                   old-attrib-name)
+                    (remove-attrib object old-attrib-name)
                     ;; Four cases to consider: Case 3.
                     (if (and (null-pointer? *old-attrib-value)
                              new-attrib-value
@@ -843,7 +843,7 @@ failure."
                                (string-append new-attrib-name
                                               "="
                                               new-attrib-value)))
-                          (add-object-attrib (pointer->object *object)
+                          (add-object-attrib object
                                              name-value-pair
                                              visibility
                                              show-name-value))
@@ -933,7 +933,7 @@ failure."
                      ;; Now update attribs in toplevel using this
                      ;; list.
                      (update-component-attribs
-                      *object
+                      (pointer->object *object)
                       *new-component-attrib-pair-list)
 
                      (g_free *temp-uref))
