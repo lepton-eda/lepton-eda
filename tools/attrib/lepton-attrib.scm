@@ -446,6 +446,11 @@ failure."
   (find name-matches? (object-attribs object)))
 
 
+;;; Find an OBJECT attrib value by NAME.
+(define (find-object-attrib-value object name)
+  (and=> (find-object-attrib object name) attrib-value))
+
+
 ;;; Attaches an attribute produced from NAME-VALUE-PAIR to
 ;;; OBJECT applying the properties VISIBILITY and SHOW-NAME-VALUE
 ;;; to the attribute.
@@ -779,8 +784,8 @@ failure."
           ;; *complete-component-attrib-list and value from object.
           (let* ((old-attrib-name
                   (str-attrib-name (glist-data *local-list)))
-                 (old-attrib (find-object-attrib object old-attrib-name))
-                 (old-attrib-value (and=> old-attrib attrib-value))
+                 (old-attrib-value
+                  (find-object-attrib-value object old-attrib-name))
                  ;; Next try to get this attrib from
                  ;; *new-component-attrib-list.
                  (new-attrib-name
