@@ -850,8 +850,6 @@ failure."
                         (begin
                           ;; Do nothing.
                           #f))))
-
-            ;; Toggle attribute visibility and name/value setting.
             (loop (glist-next *local-list))))))))
 
 
