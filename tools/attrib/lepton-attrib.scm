@@ -618,39 +618,24 @@ failure."
 ;;; NULL.
 (define (component-refdes object)
   (define refdes (object-refdes object))
-  (define *refdes
-    (if refdes
-        (g_strdup (string->pointer refdes))
-        %null-pointer))
 
-  (if (null-pointer? *refdes)
-      *refdes
-
+  (and refdes
       ;; Now append .slot to refdes if part is slotted.  Find out
       ;; if this is a multislotted component.
       (let ((numslots-value
              (find-object-attrib-value* object "numslots")))
         (if (not numslots-value)
             ;; Return refdes as is.
-            *refdes
+            refdes
             (let ((slot-value
                    (find-object-attrib-value* object "slot")))
               ;; This is a slotted component.  Append slot number
               ;; to refdes.  Mark component as slotted only if it
               ;; has a "slot" attribute.
               (if slot-value
-                  ;; The value will be freed in external
-                  ;; functions, so let's avoid double free by
-                  ;; using g_strdup() here as Scheme frees its
-                  ;; pointers automatically.
-                  (g_strdup
-                   (string->pointer
-                    (format #f
-                            (G_ "~A (slot ~A)")
-                            (pointer->string *refdes)
-                            slot-value)))
+                  (format #f (G_ "~A (slot ~A)") refdes slot-value)
                   ;; Return refdes as is.
-                  *refdes))))))
+                  refdes))))))
 
 
 ;;; Adds the item *DATA to GList *LS.  It first passes through the
@@ -802,10 +787,10 @@ failure."
                  ;; lives.  Then get visibility of the new attrib
                  ;; stored in the component table We'll need this
                  ;; later.
-                 (*refdes (component-refdes object))
+                 (refdes (component-refdes object))
                  (row (string-list-id
                        (glist->string-list (sheet-component-list))
-                       (pointer->string *refdes)))
+                       refdes))
                  (column (string-list-id
                           (glist->string-list (sheet-component-attrib-list))
                           new-attrib-name))
@@ -829,7 +814,6 @@ failure."
                   (if (not new-attrib-value)
                       0
                       (cell-show (component-table) row column))))
-            (g_free *refdes)
 
             ;; Four cases to consider: Case 1.
             (if (and old-attrib-value
@@ -925,11 +909,11 @@ failure."
                       ;; Only 'graphical=1' means the component is
                       ;; graphical.
                       (string= graphical "1"))
-           (let ((*temp-uref (component-refdes (pointer->object *object))))
-             (if (not (null-pointer? *temp-uref))
+           (let ((refdes (component-refdes (pointer->object *object))))
+             (if refdes
                  (let ((*new-component-attrib-pair-list
                         (make-attrib-pair
-                         *temp-uref
+                         (string->pointer refdes)
                          (component-table)
                          (sheet-component-list)
                          (sheet-component-attrib-count))))
@@ -943,9 +927,7 @@ failure."
                    ;; list.
                    (update-component-attribs
                     (pointer->object *object)
-                    *new-component-attrib-pair-list)
-
-                   (g_free *temp-uref))
+                    *new-component-attrib-pair-list))
 
                  (log! 'debug
                        "update-design(): Found component with no refdes. id = ~A"
@@ -1130,23 +1112,21 @@ failure."
        ;;      refdes:pinnumber
        ;;  4.  Stick the attribs into the LeptonToplevel data
        ;;      structure.
-       (let ((*temp-uref (component-refdes (pointer->object *object))))
+       (let ((refdes (component-refdes (pointer->object *object))))
          ;; Make sure object component has a refdes.
-         (unless (null-pointer? *temp-uref)
+         (when refdes
            (for-each
             (lambda (*component-primitive-object)
               (when (true? (lepton_object_is_pin *component-primitive-object))
                 (let ((*new-pin-attrib-list
-                       (pin->pin-attrib-list *temp-uref
+                       (pin->pin-attrib-list (string->pointer refdes)
                                              *component-primitive-object)))
                   (update-pin-attribs
-                   *temp-uref
+                   refdes
                    *component-primitive-object
                    *new-pin-attrib-list))))
             (glist->list (lepton_component_object_get_contents *object)
-                         identity)))
-
-         (g_free *temp-uref))))
+                         identity))))))
    (reverse (glist->list *copy-list identity)))
 
   (g_list_free *copy-list))
@@ -2573,11 +2553,7 @@ Please check your design.")))
 ;;; Returns the list of refdeses of COMPONENTS.
 (define (add-components components)
   (define (*refdes object)
-    (let* ((*temp-refdes (component-refdes object))
-           (temp-refdes (and (not (null-pointer? *temp-refdes))
-                             (pointer->string *temp-refdes))))
-      (g_free *temp-refdes)
-      (and=> temp-refdes string->pointer)))
+    (and=> (component-refdes object) string->pointer))
 
   ;; Only process components with attributes.  Filter out
   ;; components without refdeses.
@@ -2632,13 +2608,6 @@ Please check your design.")))
 ;;; Processes OBJECTS and returns the GList of pin labels of the
 ;;; form "refdes:pinnumber".
 (define (add-pins objects)
-  (define (refdes object)
-    (let* ((*temp-refdes (component-refdes object))
-           (temp-refdes (and (not (null-pointer? *temp-refdes))
-                             (pointer->string *temp-refdes))))
-      (g_free *temp-refdes)
-      temp-refdes))
-
   (define (pin-pinnumber pin)
     (let* ((*temp-pinnumber
             (lepton_attrib_search_object_attribs_by_name
@@ -2655,14 +2624,14 @@ Please check your design.")))
           (component (object-component pin)))
       (if pinnumber
           (string->pointer
-           (string-append (refdes component) ":" pinnumber))
+           (string-append (component-refdes component) ":" pinnumber))
           (begin
             ;; Didn't find pinnumber.  Report error
             ;; to log.
             (format (current-error-port) "add-pins():")
             (format (current-error-port)
                     (G_ "Found component pin with no pinnumber: refdes = ~S\n")
-                    (refdes component))
+                    (component-refdes component))
             #f))))
 
   ;; Make up a list of all pins.  Make sure every component object
@@ -2670,7 +2639,7 @@ Please check your design.")))
   (define *pin-name-ls
     (filter-map *pin-name
                 (filter pin? (append-map component-contents
-                                         (filter refdes objects)))))
+                                         (filter component-refdes objects)))))
 
   (let loop ((ls *pin-name-ls)
              (*gls %null-pointer))
@@ -2693,13 +2662,6 @@ Please check your design.")))
 ;;; - When we find a non-NULL text attrib, extract the attrib
 ;;;   name, and stick it into the global pin attrib list.
 (define (add-pin-attribs objects)
-  (define (refdes object)
-    (let* ((*temp-refdes (component-refdes object))
-           (temp-refdes (and (not (null-pointer? *temp-refdes))
-                             (pointer->string *temp-refdes))))
-      (g_free *temp-refdes)
-      temp-refdes))
-
   (define (*attrib-name attrib)
     (let ((name (attrib-name attrib)))
       ;; Don't include "pinnumber" because it is already in the
@@ -2717,7 +2679,7 @@ Please check your design.")))
      (append-map object-attribs
                  (filter pin?
                          (append-map component-contents
-                                     (filter refdes objects))))))
+                                     (filter component-refdes objects))))))
   (let loop ((ls *attrib-name-ls)
              (*gls %null-pointer))
     (if (null? ls)
@@ -2740,9 +2702,8 @@ Please check your design.")))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
        ;; Don't process part if it lacks a refdes.
-       (let ((*temp-refdes
-              (component-refdes (pointer->object *object))))
-         (when (not (null-pointer? *temp-refdes))
+       (let ((refdes (component-refdes (pointer->object *object))))
+         (when refdes
            ;; Having found a component, we loop over all attribs
            ;; in this component, and stick them into cells in the
            ;; table.
@@ -2777,7 +2738,7 @@ Please check your design.")))
                     (let ((row
                            (string-list-id
                             (glist->string-list (sheet-component-list))
-                            (pointer->string *temp-refdes)))
+                            refdes))
                           (column
                            (string-list-id
                             (glist->string-list (sheet-component-attrib-list))
@@ -2797,13 +2758,12 @@ Please check your design.")))
                                                 (if attrib-value
                                                     (string->pointer attrib-value)
                                                     %null-pointer)
-                                                *temp-refdes
+                                                (string->pointer refdes)
                                                 (string->pointer name)
                                                 #:visibility old-visibility
                                                 #:show old-show-name-value))))
                   (g_free *attrib-text))))
-            (glist->list (lepton_object_get_attribs *object) identity))
-           (g_free *temp-refdes)))))
+            (glist->list (lepton_object_get_attribs *object) identity))))))
    (glist->list *objects identity)))
 
 
@@ -2872,9 +2832,9 @@ Please check your design.")))
      (when (and (true? (lepton_object_is_component *object))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
-       (let ((*temp-refdes (component-refdes (pointer->object *object))))
+       (let ((refdes (component-refdes (pointer->object *object))))
          ;; Don't process part if it lacks a refdes.
-         (when (not (null-pointer? *temp-refdes))
+         (when refdes
            ;; Now iterate through lower level objects looking for
            ;; pins.
            (for-each
@@ -2889,7 +2849,7 @@ Please check your design.")))
                          0))
                        (*row-label
                         (string->pointer
-                         (string-append (pointer->string *temp-refdes)
+                         (string-append refdes
                                         ":"
                                         (pointer->string *pinnumber)))))
                   (for-each
@@ -2949,9 +2909,7 @@ Please check your design.")))
                   (g_free *pinnumber))))
 
             (glist->list (lepton_component_object_get_contents *object)
-                         identity)))
-
-         (g_free *temp-refdes))))
+                         identity))))))
 
    (glist->list *objects identity)))
 
