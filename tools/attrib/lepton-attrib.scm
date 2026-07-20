@@ -921,7 +921,10 @@ failure."
               (find-object-attrib-value* (pointer->object *object)
                                          "graphical")))
          ;; Ignore graphical components.
-         (unless graphical
+         (unless (and graphical
+                      ;; Only 'graphical=1' means the component is
+                      ;; graphical.
+                      (string= graphical "1"))
            (let ((*temp-uref (component-refdes (pointer->object *object))))
              (if (not (null-pointer? *temp-uref))
                  (let ((*new-component-attrib-pair-list
