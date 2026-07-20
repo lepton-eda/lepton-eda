@@ -439,16 +439,31 @@ failure."
        (not (null? (object-attribs object)))))
 
 
-;;; Find an OBJECT attrib by NAME.
+;;; Find an attached OBJECT attrib by NAME.
 (define (find-object-attrib object name)
   (define (name-matches? attrib)
     (string= (attrib-name attrib) name))
   (find name-matches? (object-attribs object)))
 
 
-;;; Find an OBJECT attrib value by NAME.
+;;; Find an attached OBJECT attrib value by NAME.
 (define (find-object-attrib-value object name)
   (and=> (find-object-attrib object name) attrib-value))
+
+
+;;; Find an OBJECT attrib by NAME.  Both attached and inherited
+;;; attribs are processed.
+(define (find-object-attrib* object name)
+  (define (name-matches? attrib)
+    (string= (attrib-name attrib) name))
+  (find name-matches? (append (object-attribs object)
+                              (inherited-attribs object))))
+
+
+;;; Find an OBJECT attrib value by NAME.  Both attached and
+;;; inherited attribs are processed.
+(define (find-object-attrib-value* object name)
+  (and=> (find-object-attrib* object name) attrib-value))
 
 
 ;;; Attaches an attribute produced from NAME-VALUE-PAIR to
