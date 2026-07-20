@@ -779,11 +779,7 @@ failure."
           ;; *complete-component-attrib-list and value from object.
           (let* ((old-attrib-name
                   (str-attrib-name (glist-data *local-list)))
-                 (old-attrib
-                  (find
-                   (lambda (attrib)
-                     (string= (attrib-name attrib) old-attrib-name))
-                   (object-attribs object)))
+                 (old-attrib (find-object-attrib object old-attrib-name))
                  (old-attrib-value (and=> old-attrib attrib-value))
                  ;; Next try to get this attrib from
                  ;; *new-component-attrib-list.
