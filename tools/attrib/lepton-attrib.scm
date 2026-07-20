@@ -1064,15 +1064,11 @@ failure."
               (g_strdup (glist-data *local-list)))
              (new-attrib-name (str-attrib-name *new-name-value-pair))
              (new-attrib-value (str-attrib-value *new-name-value-pair))
-             (*old-attrib-value
-              (if new-attrib-name
-                  (lepton_attrib_search_attached_attribs_by_name
-                   *pin
-                   (string->pointer new-attrib-name)
-                   0)
-                  %null-pointer)))
+             (old-attrib-value
+              (find-object-attrib-value (pointer->object *pin)
+                                        new-attrib-name)))
         ;; Four cases to consider: Case 1: old and new attribs exist
-        (if (and (not (null-pointer? *old-attrib-value))
+        (if (and old-attrib-value
                  new-attrib-value
                  (not (string-null? new-attrib-value)))
             ;; Simply write new attrib into place of old one.
@@ -1081,14 +1077,14 @@ failure."
                             new-attrib-value)
             ;; Four cases to consider: Case 2: old attrib exists, new one
             ;; doesn't.
-            (if (and (not (null-pointer? *old-attrib-value))
+            (if (and old-attrib-value
                      (not new-attrib-value))
                 ;; Remove attrib from pin.
                 (remove-attrib (pointer->object *pin)
                                new-attrib-name)
                 ;; Four cases to consider: Case 3: No old attrib, new one
                 ;; exists.
-                (if (and (null-pointer? *old-attrib-value)
+                (if (and (not old-attrib-value)
                          new-attrib-value
                          ;; One last sanity check.
                          (not (string-null? new-attrib-value)))
@@ -1107,7 +1103,6 @@ failure."
 
         ;; Free everything and iterate.
         (g_free *new-name-value-pair)
-        (g_free *old-attrib-value)
         (loop (glist-next *local-list))))))
 
 
