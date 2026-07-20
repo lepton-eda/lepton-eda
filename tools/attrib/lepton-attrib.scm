@@ -802,7 +802,7 @@ failure."
                  ;; lives.  Then get visibility of the new attrib
                  ;; stored in the component table We'll need this
                  ;; later.
-                 (*refdes (g_strdup (component-refdes object)))
+                 (*refdes (component-refdes object))
                  (row (string-list-id
                        (glist->string-list (sheet-component-list))
                        (pointer->string *refdes)))
@@ -2745,8 +2745,8 @@ Please check your design.")))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
        ;; Don't process part if it lacks a refdes.
-       (let ((*temp-refdes (g_strdup (component-refdes
-                                      (pointer->object *object)))))
+       (let ((*temp-refdes
+              (component-refdes (pointer->object *object))))
          (when (not (null-pointer? *temp-refdes))
            ;; Having found a component, we loop over all attribs
            ;; in this component, and stick them into cells in the
