@@ -628,12 +628,10 @@ failure."
 
       ;; Now append .slot to refdes if part is slotted.  Find out
       ;; if this is a multislotted component.
-      (let ((*numslots-value
-             (lepton_attrib_search_object_attribs_by_name
-              *object
-              (string->pointer "numslots")
-              0)))
-        (if (null-pointer? *numslots-value)
+      (let ((numslots-value
+             (find-object-attrib-value* (pointer->object *object)
+                                        "numslots")))
+        (if (not numslots-value)
             ;; Return refdes as is.
             *refdes
             (let* ((*slot-object (bytevector->pointer
