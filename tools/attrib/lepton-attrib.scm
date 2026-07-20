@@ -917,41 +917,36 @@ failure."
    (lambda (*object)
      ;; Object is a component.  Handle component attributes.
      (when (true? (lepton_object_is_component *object))
-       (let ((*graphical
-              (lepton_attrib_search_object_attribs_by_name
-               *object
-               (string->pointer "graphical")
-               0)))
-         (if (not (null-pointer? *graphical))
-             ;; Ignore graphical components.
-             (g_free *graphical)
+       (let ((graphical
+              (find-object-attrib-value* (pointer->object *object)
+                                         "graphical")))
+         ;; Ignore graphical components.
+         (unless graphical
+           (let ((*temp-uref (component-refdes (pointer->object *object))))
+             (if (not (null-pointer? *temp-uref))
+                 (let ((*new-component-attrib-pair-list
+                        (make-attrib-pair
+                         *temp-uref
+                         (component-table)
+                         (sheet-component-list)
+                         (sheet-component-attrib-count))))
+                   ;; Must create a name=value pair list for
+                   ;; each particular component which we can
+                   ;; pass to function updating *OBJECT.  This
+                   ;; function places all attribs found in the
+                   ;; row into *new-component-attrib-pair-list.
 
-             (let ((*temp-uref (component-refdes
-                                (pointer->object *object))))
-               (if (not (null-pointer? *temp-uref))
-                   (let ((*new-component-attrib-pair-list
-                          (make-attrib-pair
-                           *temp-uref
-                           (component-table)
-                           (sheet-component-list)
-                           (sheet-component-attrib-count))))
-                     ;; Must create a name=value pair list for
-                     ;; each particular component which we can
-                     ;; pass to function updating *OBJECT.  This
-                     ;; function places all attribs found in the
-                     ;; row into *new-component-attrib-pair-list.
+                   ;; Now update attribs in toplevel using this
+                   ;; list.
+                   (update-component-attribs
+                    (pointer->object *object)
+                    *new-component-attrib-pair-list)
 
-                     ;; Now update attribs in toplevel using this
-                     ;; list.
-                     (update-component-attribs
-                      (pointer->object *object)
-                      *new-component-attrib-pair-list)
+                   (g_free *temp-uref))
 
-                     (g_free *temp-uref))
-
-                   (log! 'debug
-                         "update-design(): Found component with no refdes. id = ~A"
-                         (lepton_object_get_id *object))))))))
+                 (log! 'debug
+                       "update-design(): Found component with no refdes. id = ~A"
+                       (lepton_object_get_id *object))))))))
 
    ;; Iterate backwards since attributes are attached after their
    ;; parent objects in the list. Attributes can get deleted
