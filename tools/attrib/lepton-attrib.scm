@@ -772,13 +772,12 @@ failure."
           ;; *complete-component-attrib-list and value from object.
           (let* ((old-attrib-name
                   (str-attrib-name (glist-data *local-list)))
-                 (*old-attrib-value
-                  (if old-attrib-name
-                      (lepton_attrib_search_attached_attribs_by_name
-                       *object
-                       (string->pointer old-attrib-name)
-                       0)
-                      %null-pointer))
+                 (old-attrib
+                  (find
+                   (lambda (attrib)
+                     (string= (attrib-name attrib) old-attrib-name))
+                   (object-attribs object)))
+                 (old-attrib-value (and=> old-attrib attrib-value))
                  ;; Next try to get this attrib from
                  ;; *new-component-attrib-list.
                  (new-attrib-name
@@ -818,7 +817,7 @@ failure."
             (g_free *refdes)
 
             ;; Four cases to consider: Case 1.
-            (if (and (not (null-pointer? *old-attrib-value))
+            (if (and old-attrib-value
                      new-attrib-value
                      (not (string-null? new-attrib-value)))
                 ;; simply write new attrib into place of old one.
@@ -829,12 +828,12 @@ failure."
                                 #:show show-name-value)
 
                 ;; Four cases to consider: Case 2.
-                (if (and (not (null-pointer? *old-attrib-value))
+                (if (and old-attrib-value
                          (not new-attrib-value))
                     ;; Remove attrib from component.
                     (remove-attrib object old-attrib-name)
                     ;; Four cases to consider: Case 3.
-                    (if (and (null-pointer? *old-attrib-value)
+                    (if (and (not old-attrib-value)
                              new-attrib-value
                              ;; One last sanity check, then add attrib.
                              (not (string-null? new-attrib-value)))
@@ -853,9 +852,6 @@ failure."
                           #f))))
 
             ;; Toggle attribute visibility and name/value setting.
-
-            ;; free everything and iterate
-            (g_free *old-attrib-value)
             (loop (glist-next *local-list))))))))
 
 
