@@ -856,9 +856,9 @@ failure."
 ;;; attribs pertainent to that particular row.
 ;;;
 ;;; If the row holds no attribs, it just returns NULL.
-(define (make-attrib-pair *row-name *table *row-list attribs-number)
+(define (make-attrib-pair row-name *table *row-list attribs-number)
   (define row (string-list-id (glist->string-list *row-list)
-                              (pointer->string *row-name)))
+                              row-name))
 
   ;; Sanity check.
   (if (= row -1)
@@ -912,7 +912,7 @@ failure."
              (if refdes
                  (let ((*new-component-attrib-pair-list
                         (make-attrib-pair
-                         (string->pointer refdes)
+                         refdes
                          (component-table)
                          (sheet-component-list)
                          (sheet-component-attrib-count))))
