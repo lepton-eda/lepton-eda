@@ -590,13 +590,12 @@ failure."
 
 (define (object-refdes *object)
   ;; Try to get the refdes.
-  (define *temp-refdes
-    (lepton_attrib_search_object_attribs_by_name
-     *object
-     (string->pointer "refdes")
-     0))
+  (define refdes-value
+    (find-object-attrib-value* (pointer->object *object) "refdes"))
 
-  (if (null-pointer? *temp-refdes)
+  (if refdes-value
+      (g_strdup (string->pointer refdes-value))
+
       ;; Check the deprecated 'uref' attribute.
       (let ((*temp-uref
              (lepton_attrib_search_object_attribs_by_name
@@ -615,9 +614,7 @@ failure."
               (log! 'debug
                     "object-refdes(): Found non-graphical component with no refdes: component basename = ~S"
                     (pointer->string (lepton_component_object_get_basename *object)))
-              %null-pointer)))
-
-      *temp-refdes))
+              %null-pointer)))))
 
 
 ;;; Locates the refdes associated with *OBJECT.  For normal
