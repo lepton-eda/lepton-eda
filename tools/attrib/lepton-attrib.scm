@@ -588,17 +588,15 @@ failure."
 
 
 
-(define (object-refdes *object)
+(define (object-refdes object)
   ;; Try to get the refdes.
-  (define refdes-value
-    (find-object-attrib-value* (pointer->object *object) "refdes"))
+  (define refdes-value (find-object-attrib-value* object "refdes"))
 
   (if refdes-value
       (g_strdup (string->pointer refdes-value))
 
       ;; Check the deprecated 'uref' attribute.
-      (let ((uref-value
-             (find-object-attrib-value* (pointer->object *object) "uref")))
+      (let ((uref-value (find-object-attrib-value* object "uref")))
         (if uref-value
             (begin
               (format (current-error-port) (G_ "WARNING: "))
@@ -610,7 +608,7 @@ failure."
               ;; Didn't find refdes.  Report error to log.
               (log! 'debug
                     "object-refdes(): Found non-graphical component with no refdes: component basename = ~S"
-                    (component-basename (pointer->object *object)))
+                    (component-basename object))
               %null-pointer)))))
 
 
@@ -621,7 +619,7 @@ failure."
 ;;; form "REFDES (slot SLOT)".  If no refdes is found, it returns
 ;;; NULL.
 (define (component-refdes *object)
-  (define *refdes (object-refdes *object))
+  (define *refdes (object-refdes (pointer->object *object)))
 
   (if (null-pointer? *refdes)
       *refdes
