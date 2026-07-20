@@ -597,18 +597,15 @@ failure."
       (g_strdup (string->pointer refdes-value))
 
       ;; Check the deprecated 'uref' attribute.
-      (let ((*temp-uref
-             (lepton_attrib_search_object_attribs_by_name
-              *object
-              (string->pointer "uref")
-              0)))
-        (if (not (null-pointer? *temp-uref))
+      (let ((uref-value
+             (find-object-attrib-value* (pointer->object *object) "uref")))
+        (if uref-value
             (begin
               (format (current-error-port) (G_ "WARNING: "))
               (format (current-error-port)
                       (G_ "Found uref=~S, uref= is deprecated, please use refdes=\n")
-                      (pointer->string *temp-uref))
-              *temp-uref)
+                      uref-value)
+              (g_strdup (string->pointer uref-value)))
             (begin
               ;; Didn't find refdes.  Report error to log.
               (log! 'debug
