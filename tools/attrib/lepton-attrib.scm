@@ -1025,15 +1025,15 @@ failure."
          ;; Make sure object component has a refdes.
          (when refdes
            (for-each
-            (lambda (*component-primitive-object)
-              (when (true? (lepton_object_is_pin *component-primitive-object))
-                (let ((*new-pin-attrib-list
-                       (pin->pin-attrib-list refdes
-                                             *component-primitive-object)))
-                  (update-pin-attribs *component-primitive-object
-                                      *new-pin-attrib-list))))
-            (glist->list (lepton_component_object_get_contents *object)
-                         identity))))))
+            (lambda (primitive)
+              (let ((*component-primitive-object (object->pointer primitive)))
+               (when (true? (lepton_object_is_pin *component-primitive-object))
+                 (let ((*new-pin-attrib-list
+                        (pin->pin-attrib-list refdes
+                                              *component-primitive-object)))
+                   (update-pin-attribs *component-primitive-object
+                                       *new-pin-attrib-list)))))
+            (component-contents object))))))
    objects))
 
 
