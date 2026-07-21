@@ -677,10 +677,6 @@ failure."
   (define attrib-pair-list
     (glist->string-list *new-component-attrib-pair-list))
 
-  (define (text-attrib? *attrib)
-    (and (true? (lepton_object_is_text *attrib))
-         (not (null-pointer? (lepton_object_get_text *attrib)))))
-
   (define (update-attrib-list attrib-list)
     (let loop ((old-attribs (object-attribs (pointer->object *object)))
                (new-attribs attrib-list))
