@@ -1429,6 +1429,11 @@ failure."
   (list->glist *sorted-ls))
 
 
+;;; Compares strings A and B taking into account the lists of high
+;;; and low priority attrib names.  When a string is included in
+;;; the high priority list, and another one not, the former string
+;;; is considered to be less, and vice versa for the low priority
+;;; list.  Otherwise the strings are compared using refdes<?().
 (define (priority-or-refdes<? a b)
   (cond
    ((higher-priority? a)
