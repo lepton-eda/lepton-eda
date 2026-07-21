@@ -134,39 +134,39 @@
 
 
 ;;; Sorted list of all nets used in design.
-(define %sheet-net-list %null-pointer)
+(define %sheet-net-list '())
 
 ;;; Gets the sheet net list.
 (define (sheet-net-list)
   %sheet-net-list)
 
-;;; Sets the sheet net list to *LS.
-(define (set-sheet-net-list! *ls)
-  (set! %sheet-net-list *ls))
+;;; Sets the sheet net list to LS.
+(define (set-sheet-net-list! ls)
+  (set! %sheet-net-list ls))
 
 
 ;;; Returns the count of sheet nets.
 (define (sheet-net-count)
   ;; Disable the counter for now to correctly show the "TBD" labels.
-  ;; (length (glist->list (sheet-net-list) identity))
+  ;; (length (sheet-net-list))
   0)
 
 
 ;;; Sorted list of all net attribs used in design.
-(define %sheet-net-attrib-list %null-pointer)
+(define %sheet-net-attrib-list '())
 
 ;;; Gets the sheet net attribute list.
 (define (sheet-net-attrib-list)
   %sheet-net-attrib-list)
 
-;;; Sets the sheet net attribute list to *LS.
-(define (set-sheet-net-attrib-list! *ls)
-  (set! %sheet-net-attrib-list *ls))
+;;; Sets the sheet net attribute list to LS.
+(define (set-sheet-net-attrib-list! ls)
+  (set! %sheet-net-attrib-list ls))
 
 
 ;;; Returns the count of sheet net attribs.
 (define (sheet-net-attrib-count)
-  (length (glist->list (sheet-net-attrib-list) identity)))
+  (length (sheet-net-attrib-list)))
 
 
 ;;; Sorted list of all refdes:pin items used in design.
@@ -1089,8 +1089,8 @@ failure."
 
   ;; Next handle net sheet.
   (gtk-sheet->table (sheet 1)
-                    (glist->string-list (sheet-net-list))
-                    (glist->string-list (sheet-net-attrib-list))
+                    (sheet-net-list)
+                    (sheet-net-attrib-list)
                     (net-table)
                     (sheet-net-count)
                     (sheet-net-attrib-count))
@@ -2259,12 +2259,10 @@ Please check your design.")))
   ;; 'netname') has to be implemented.
   (if (> net-count 0)
       (begin
-        (add-row-labels (net-sheet)
-                        net-count
-                        (glist->string-list (sheet-net-list)))
+        (add-row-labels (net-sheet) net-count (sheet-net-list))
         (add-column-labels (net-sheet)
                            net-attrib-count
-                           (glist->string-list (sheet-net-attrib-list))))
+                           (sheet-net-attrib-list)))
       (begin
         (add-row-labels (net-sheet) 1 '())
         (add-column-labels (net-sheet) 1 '())))
@@ -2356,15 +2354,14 @@ Please check your design.")))
    string=))
 
 
-;;; Adds the list of nets by running through the individual cells
-;;; and recording the names it discovers.  Not implemented yet.
+;;; Adds the list of net names.  Not implemented yet.
 (define (add-nets objects)
-  %null-pointer)
+  '())
 
 
 ;;; Adds net attribs.  Not implemented yet.
 (define (add-net-attribs objects)
-  %null-pointer)
+  '())
 
 
 ;;; Processes OBJECTS and returns the GList of pin labels of the
@@ -2547,13 +2544,9 @@ Please check your design.")))
                            (not (string= name "netname")))
                   ;; Get row and column where to put this attrib.
                   (let ((row
-                         (string-list-id
-                          (glist->string-list (sheet-net-list))
-                          netname))
+                         (string-list-id (sheet-net-list) netname))
                         (column
-                         (string-list-id
-                          (glist->string-list (sheet-net-attrib-list))
-                          name)))
+                         (string-list-id (sheet-net-attrib-list) name)))
                     (set-table-cell-data! *net-table
                                           row
                                           column
@@ -2680,9 +2673,9 @@ Please check your design.")))
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets because
     ;; we need to first determine where they are all connected!
-    (set-sheet-net-list! (sort-attrib-list (add-nets objects)))
+    (set-sheet-net-list! (sort-list (add-nets objects) refdes<?))
     (set-sheet-net-attrib-list!
-     (sort-attrib-list (add-net-attribs objects)))
+     (sort-list (add-net-attribs objects) refdes<?))
 
     (set-sheet-pin-list! (sort-attrib-list (add-pins components)))
     (set-sheet-pin-attrib-list!
