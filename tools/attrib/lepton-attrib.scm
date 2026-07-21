@@ -816,8 +816,6 @@ failure."
 
 
 (define (update-design-components *page)
-  ;; Work from a copy list, as objects can be deleted from the
-  ;; list during iteration over the list.
   (define objects
     (filter component? (page-contents (pointer->page *page))))
 
@@ -851,11 +849,7 @@ failure."
                (log! 'debug
                      "update-design(): Found component with no refdes. id = ~A"
                      (lepton_object_get_id (object->pointer object))))))))
-
-   ;; Iterate backwards since attributes are attached after their
-   ;; parent objects in the list. Attributes can get deleted
-   ;; during the iteration.
-   (reverse objects)))
+   objects))
 
 
 (define (update-design-nets *page)
