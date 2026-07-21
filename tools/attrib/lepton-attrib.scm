@@ -694,21 +694,19 @@ failure."
          (not (null-pointer? (lepton_object_get_text *attrib)))))
 
   (define (update-attrib-list *attrib-list)
-    (let loop ((*old-attribs
-                (filter text-attrib?
-                        (glist->list (lepton_object_get_attribs *object)
-                                     identity)))
+    (let loop ((old-attribs (object-attribs (pointer->object *object)))
                (*new-attribs *attrib-list))
-      (if (null? *old-attribs)
+      (if (null? old-attribs)
           *new-attribs
-          (let* ((*attrib (car *old-attribs))
+          (let* ((attrib (car old-attribs))
+                 (*attrib (object->pointer attrib))
                  (*old-name-value-pair
                   (lepton_text_object_get_string *attrib))
                  (old-attrib-name (*str-attrib-name *old-name-value-pair)))
 
             ;; Found a name=value attribute pair.
 
-            (loop (cdr *old-attribs)
+            (loop (cdr old-attribs)
                   ;; Don't put "refdes" or "slot" into list.
                   ;; Don't put old name=value pair into list if a
                   ;; new one is already in there.
