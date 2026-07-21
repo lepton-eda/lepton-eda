@@ -473,7 +473,8 @@ failure."
 ;;; OBJECT applying the properties VISIBILITY and SHOW-NAME-VALUE
 ;;; to the attribute.
 (define (add-object-attrib object
-                           name-value-pair
+                           name
+                           value
                            visibility
                            show-name-value)
   ;; Choose position for a new object attrib.
@@ -494,7 +495,7 @@ failure."
              (make-text (attrib-position object)
                         'lower-left
                         0
-                        name-value-pair
+                        (string-append name "=" value)
                         DEFAULT_TEXT_SIZE
                         (int->visibility visibility)
                         (show-name-value->symbol show-name-value))))
@@ -830,14 +831,11 @@ failure."
                            ;; One last sanity check, then add attrib.
                            (not (string-null? new-attrib-value)))
                       ;; Add new attrib to component.
-                      (let ((name-value-pair
-                             (string-append name
-                                            "="
-                                            new-attrib-value)))
-                        (add-object-attrib object
-                                           name-value-pair
-                                           visibility
-                                           show-name-value))
+                      (add-object-attrib object
+                                         name
+                                         new-attrib-value
+                                         visibility
+                                         show-name-value)
                       ;; Four cases to consider: Case 4.
                       (begin
                         ;; Do nothing.
@@ -1064,14 +1062,11 @@ failure."
                          ;; One last sanity check.
                          (not (string-null? new-attrib-value)))
                     ;; Add new attrib to pin.
-                    (let ((name-value-pair
-                           (string-append new-attrib-name
-                                          "="
-                                          new-attrib-value)))
-                      (add-object-attrib (pointer->object *pin)
-                                         name-value-pair
-                                         INVISIBLE
-                                         SHOW_NAME_VALUE))
+                    (add-object-attrib (pointer->object *pin)
+                                       new-attrib-name
+                                       new-attrib-value
+                                       INVISIBLE
+                                       SHOW_NAME_VALUE)
                     ;; Four cases to consider: Case 4
                     ;; Do nothing.
                     #f)))
