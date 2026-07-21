@@ -672,13 +672,11 @@ failure."
   ;; on the object.  That's what we're doing here.  Later, we can
   ;; delete those attribs in the object which don't appear in
   ;; *new-component-attrib-pair-list.
-  (define *object (object->pointer object))
-
   (define attrib-pair-list
     (glist->string-list *new-component-attrib-pair-list))
 
   (define (update-attrib-list attrib-list)
-    (let loop ((old-attribs (object-attribs (pointer->object *object)))
+    (let loop ((old-attribs (object-attribs object))
                (new-attribs attrib-list))
       (if (null? old-attribs)
           new-attribs
@@ -703,9 +701,6 @@ failure."
                       (cons (pointer->string *old-name-value-pair)
                             new-attribs)
                       new-attribs))))))
-
-  (when (null-pointer? *object)
-    (error "NULL object."))
 
   ;; First duplicate the list.  Then create a complete list of
   ;; unique attribute names.  This will be used in the loop below
