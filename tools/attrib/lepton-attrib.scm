@@ -730,13 +730,15 @@ failure."
   ;; on name=value pairs held in updated attrib list, and then use
   ;; this to get the name=value pairs out of
   ;; *new-component-attrib-pair-list and from object.
-  (let loop ((*local-list (update-attrib-list
-                           (duplicate-string-list
-                            *new-component-attrib-pair-list))))
-    (unless (null-pointer? *local-list)
+  (let loop ((ls (glist->string-list
+                  (update-attrib-list
+                   (duplicate-string-list
+                    *new-component-attrib-pair-list)))))
+    (unless (null? ls)
       ;; Now get the old attrib name & value from the updated
       ;; attrib list and value from object.
-      (let* ((name (*str-attrib-name (glist-data *local-list)))
+      (let* ((str (car ls))
+             (name (str-attrib-name str))
              (old-attrib-value
               (find-object-attrib-value object name))
              ;; Next try to get this attrib from
@@ -759,9 +761,8 @@ failure."
               ;; be deleted below.
               (and (not (or (= row -1)
                             (= column -1)))
-                   (member (pointer->string (glist-data *local-list))
-                           attrib-pair-list)
-                   (*str-attrib-value (glist-data *local-list))))
+                   (member str attrib-pair-list)
+                   (str-attrib-value str)))
              ;; We need a better place to get this info since the
              ;; TABLE can be out of date.
              (visibility
@@ -804,7 +805,7 @@ failure."
                     (begin
                       ;; Do nothing.
                       #f))))
-        (loop (glist-next *local-list))))))
+        (loop (cdr ls))))))
 
 
 ;;; Takes *TABLE, *ROW-LIST, *ROW-NAME, and ATTRIBS-NUMBER, and
