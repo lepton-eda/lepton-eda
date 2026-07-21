@@ -785,7 +785,7 @@ failure."
 ;;; attribs pertainent to that particular row.
 ;;;
 ;;; If the row holds no attribs, it just returns NULL.
-(define (make-attrib-pair *table row attribs-number)
+(define (table-row->attrib-pair-list *table row attribs-number)
   ;; Sanity check.
   (if (= row -1)
       ;; We didn't find the item in the list.
@@ -842,7 +842,7 @@ failure."
                  ;; Update attribs in toplevel using this list.
                  (update-component-attribs
                   (pointer->object *object)
-                  (make-attrib-pair
+                  (table-row->attrib-pair-list
                    (component-table)
                    (string-list-id
                     (glist->string-list (sheet-component-list))
