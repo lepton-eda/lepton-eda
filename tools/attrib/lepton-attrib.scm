@@ -1672,11 +1672,9 @@ failure."
                        (sheet-component-attrib-count))
 
         (set-sheet-component-attrib-list!
-         (sort-attrib-string-list
-          (delete (pointer->string *attrib-name)
-                  (sheet-component-attrib-list)
-                  string=)
-          #:priority? 'yes))
+         (delete (pointer->string *attrib-name)
+                 (sheet-component-attrib-list)
+                 string=))
 
         (g_free *attrib-name)
 
