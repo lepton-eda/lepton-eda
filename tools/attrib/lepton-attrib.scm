@@ -2392,21 +2392,6 @@ Please check your design.")))
   (gtk_widget_show_all *window))
 
 
-;;; Returns the list of refdeses of COMPONENTS.
-(define (add-components components)
-  (define (*refdes object)
-    (and=> (component-refdes object) string->pointer))
-
-  ;; Only process components with attributes.  Filter out
-  ;; components without refdeses.
-  (let loop ((ls (filter-map *refdes components))
-             (*gls %null-pointer))
-    (if (null? ls)
-        *gls
-        (loop (cdr ls)
-              (add-glist-item *gls (car ls))))))
-
-
 ;;; Processes COMPONENTS and adds the list of component attributes
 ;;; by running through each component and recording all attribs it
 ;;; discovers.
@@ -2745,9 +2730,14 @@ Please check your design.")))
 
   (let* ((objects (append-map page-contents (active-pages)))
          (components (filter component-with-attribs? objects)))
-    ;; Now add all items found to the master lists
+    ;; Add the list of component refdeses.  This is not TRT since
+    ;; a component may have several symbols in the schematic that
+    ;; have the same refdes.  Unnamed components are also not
+    ;; treated properly since they may have the same default
+    ;; refdes.
     (set-sheet-component-list!
-     (sort-list (glist->string-list (add-components components))
+     (sort-list (delete-duplicates (filter-map component-refdes
+                                               components))
                 refdes<?))
 
     (set-sheet-component-attrib-list!
