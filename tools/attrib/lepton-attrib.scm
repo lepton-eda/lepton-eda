@@ -1362,32 +1362,6 @@ failure."
   (member x %low-priority-attribs))
 
 
-(define (*string-list<? *a *b)
-  (define *string-a (glist-data *a))
-  (define *string-b (glist-data *b))
-
-  (when (or (null-pointer? *string-a)
-            (null-pointer? *string-b))
-    (error "NULL string."))
-
-  (let ((a (pointer->string *string-a))
-        (b (pointer->string *string-b)))
-    (cond
-     ((higher-priority? a)
-      (or (not (higher-priority? b))
-          (< (list-index (lambda (x) (string= x a)) %high-priority-attribs)
-             (list-index (lambda (x) (string= x b)) %high-priority-attribs))))
-     ((lower-priority? a)
-      (and (lower-priority? b)
-           (< (list-index (lambda (x) (string= x a)) %low-priority-attribs)
-              (list-index (lambda (x) (string= x b)) %low-priority-attribs))))
-     (else
-      (or (lower-priority? b)
-          (and (not (higher-priority? b))
-               (refdes<? (pointer->string *string-a)
-                         (pointer->string *string-b))))))))
-
-
 (define (string-list<? *a *b)
   (define *string-a (glist-data *a))
   (define *string-b (glist-data *b))
@@ -1410,10 +1384,8 @@ failure."
 
 
 ;;; Sorts *LS which is a double linked list and returns a new
-;;; linked list.  When the optional PRIORITY? argument is set to
-;;; non-#f value, a set of certain attributes having some
-;;; predefined 'weight' go first or last.
-(define* (sort-attrib-list *ls #:key (priority? #f))
+;;; linked list.
+(define (sort-attrib-list *ls)
   (define *out-ls
     (let loop ((*item *ls)
                (*pointer-ls '()))
@@ -1421,12 +1393,7 @@ failure."
           *pointer-ls
           (loop (glist-next *item) (cons *item *pointer-ls)))))
 
-  (define *sorted-ls
-    (if priority?
-        (sort-list *out-ls *string-list<?)
-        (sort-list *out-ls string-list<?)))
-
-  (list->glist *sorted-ls))
+  (list->glist (sort-list *out-ls string-list<?)))
 
 
 ;;; Compares strings A and B taking into account the lists of high
