@@ -818,40 +818,39 @@ failure."
 (define (update-design-components *page)
   ;; Work from a copy list, as objects can be deleted from the
   ;; list during iteration over the list.
-  (define objects (page-contents (pointer->page *page)))
+  (define objects
+    (filter component? (page-contents (pointer->page *page))))
 
   (for-each
    (lambda (object)
      ;; Object is a component.  Handle component attributes.
-     (when (true? (lepton_object_is_component
-                   (object->pointer object)))
-       (let ((graphical
-              (find-object-attrib-value* object "graphical")))
-         ;; Ignore graphical components.
-         (unless (and graphical
-                      ;; Only 'graphical=1' means the component is
-                      ;; graphical.
-                      (string= graphical "1"))
-           (let ((refdes (component-refdes object)))
-             (if refdes
-                 ;; Must create a name=value pair list for
-                 ;; each particular component which we can
-                 ;; pass to function updating *OBJECT.  This
-                 ;; function places all attribs found in the
-                 ;; row into new component attrib pair list.
-                 ;; Update attribs in toplevel using this list.
-                 (update-component-attribs
-                  object
-                  (table-row->attrib-pair-list
-                   (component-table)
-                   (string-list-id
-                    (glist->string-list (sheet-component-list))
-                    refdes)
-                   (sheet-component-attrib-count)))
+     (let ((graphical
+            (find-object-attrib-value* object "graphical")))
+       ;; Ignore graphical components.
+       (unless (and graphical
+                    ;; Only 'graphical=1' means the component is
+                    ;; graphical.
+                    (string= graphical "1"))
+         (let ((refdes (component-refdes object)))
+           (if refdes
+               ;; Must create a name=value pair list for
+               ;; each particular component which we can
+               ;; pass to function updating *OBJECT.  This
+               ;; function places all attribs found in the
+               ;; row into new component attrib pair list.
+               ;; Update attribs in toplevel using this list.
+               (update-component-attribs
+                object
+                (table-row->attrib-pair-list
+                 (component-table)
+                 (string-list-id
+                  (glist->string-list (sheet-component-list))
+                  refdes)
+                 (sheet-component-attrib-count)))
 
-                 (log! 'debug
-                       "update-design(): Found component with no refdes. id = ~A"
-                       (lepton_object_get_id (object->pointer object)))))))))
+               (log! 'debug
+                     "update-design(): Found component with no refdes. id = ~A"
+                     (lepton_object_get_id (object->pointer object))))))))
 
    ;; Iterate backwards since attributes are attached after their
    ;; parent objects in the list. Attributes can get deleted
