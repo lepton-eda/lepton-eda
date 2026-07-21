@@ -2224,29 +2224,27 @@ failure."
                             %null-pointer))))))
 
 
-;;; Adds row labels from *OBJECT-LS to GtkSheet *SHEET for COUNT
-;;; of objects.
-(define (add-row-labels *sheet count *object-ls)
+;;; Adds row labels from LS to GtkSheet *SHEET for COUNT of objects.
+(define (add-row-labels *sheet count ls)
   ;; Leave if no items to add are available.
-  (unless (or (null-pointer? *object-ls)
+  (unless (or (null? ls)
               (zero? count))
-    (let loop ((j 0)
-               (*item *object-ls)
+    (let loop ((ls ls)
+               (j 0)
                (width 0))
-      (if (or (null-pointer? *item)
+      (if (or (null? ls)
               (>= j count))
 
           (gtk_sheet_set_row_titles_width *sheet (+ width 8))
 
-          (let* ((*text (g_strdup (glist-data *item)))
+          (let* ((*text (string->pointer (car ls)))
                  (new-width (schematic_pango_text_width *sheet *text))
                  (max-width (if (> new-width width)
                                 new-width
                                 width)))
             (gtk_sheet_row_button_add_label *sheet j *text)
             (gtk_sheet_row_button_justify *sheet j GTK_JUSTIFY_LEFT)
-            (g_free *text)
-            (loop (1+ j) (glist-next *item) max-width))))))
+            (loop (cdr ls) (1+ j) max-width))))))
 
 
 ;;; Adds a cell item to the GtkSheet *SHEET at the address (I . J)
@@ -2316,7 +2314,7 @@ Please check your design.")))
     (add-row-labels
      (component-sheet)
      component-count
-     (sheet-component-list))
+     (glist->string-list (sheet-component-list)))
     (add-column-labels
      (component-sheet)
      component-attrib-count
@@ -2326,16 +2324,20 @@ Please check your design.")))
   ;; 'netname') has to be implemented.
   (if (> net-count 0)
       (begin
-        (add-row-labels (net-sheet) net-count (sheet-net-list))
+        (add-row-labels (net-sheet)
+                        net-count
+                        (glist->string-list (sheet-net-list)))
         (add-column-labels (net-sheet)
                            net-attrib-count
                            (sheet-net-attrib-list)))
       (begin
-        (add-row-labels (net-sheet) 1 %null-pointer)
+        (add-row-labels (net-sheet) 1 '())
         (add-column-labels (net-sheet) 1 %null-pointer)))
 
   (when (> pin-count 0)
-    (add-row-labels (pin-sheet) pin-count (sheet-pin-list))
+    (add-row-labels (pin-sheet)
+                    pin-count
+                    (glist->string-list (sheet-pin-list)))
     (add-column-labels (pin-sheet)
                        pin-attrib-count
                        (sheet-pin-attrib-list)))
