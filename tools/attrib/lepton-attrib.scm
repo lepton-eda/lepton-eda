@@ -818,21 +818,21 @@ failure."
 (define (update-design-components *page)
   ;; Work from a copy list, as objects can be deleted from the
   ;; list during iteration over the list.
-  (define *copy-list (g_list_copy (lepton_page_objects *page)))
+  (define objects (page-contents (pointer->page *page)))
 
   (for-each
-   (lambda (*object)
+   (lambda (object)
      ;; Object is a component.  Handle component attributes.
-     (when (true? (lepton_object_is_component *object))
+     (when (true? (lepton_object_is_component
+                   (object->pointer object)))
        (let ((graphical
-              (find-object-attrib-value* (pointer->object *object)
-                                         "graphical")))
+              (find-object-attrib-value* object "graphical")))
          ;; Ignore graphical components.
          (unless (and graphical
                       ;; Only 'graphical=1' means the component is
                       ;; graphical.
                       (string= graphical "1"))
-           (let ((refdes (component-refdes (pointer->object *object))))
+           (let ((refdes (component-refdes object)))
              (if refdes
                  ;; Must create a name=value pair list for
                  ;; each particular component which we can
@@ -841,7 +841,7 @@ failure."
                  ;; row into new component attrib pair list.
                  ;; Update attribs in toplevel using this list.
                  (update-component-attribs
-                  (pointer->object *object)
+                  object
                   (table-row->attrib-pair-list
                    (component-table)
                    (string-list-id
@@ -851,14 +851,12 @@ failure."
 
                  (log! 'debug
                        "update-design(): Found component with no refdes. id = ~A"
-                       (lepton_object_get_id *object))))))))
+                       (lepton_object_get_id (object->pointer object)))))))))
 
    ;; Iterate backwards since attributes are attached after their
    ;; parent objects in the list. Attributes can get deleted
    ;; during the iteration.
-   (reverse (glist->list *copy-list identity)))
-
-  (g_list_free *copy-list))
+   (reverse objects)))
 
 
 (define (update-design-nets *page)
