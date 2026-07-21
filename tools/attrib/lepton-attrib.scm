@@ -2747,8 +2747,8 @@ Please check your design.")))
          (components (filter component-with-attribs? objects)))
     ;; Now add all items found to the master lists
     (set-sheet-component-list!
-     (glist->string-list
-      (sort-attrib-list (add-components components))))
+     (sort-list (glist->string-list (add-components components))
+                refdes<?))
 
     (set-sheet-component-attrib-list!
      (sort-attrib-list (add-component-attribs components)
