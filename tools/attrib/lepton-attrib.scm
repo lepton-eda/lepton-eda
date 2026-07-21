@@ -2601,19 +2601,8 @@ Please check your design.")))
 ;;; Processes OBJECTS and returns the GList of pin labels of the
 ;;; form "refdes:pinnumber".
 (define (add-pins objects)
-  (define (pin-pinnumber pin)
-    (let* ((*temp-pinnumber
-            (lepton_attrib_search_object_attribs_by_name
-             (object->pointer pin)
-             (string->pointer "pinnumber")
-             0))
-           (temp-pinnumber (and (not (null-pointer? *temp-pinnumber))
-                                (pointer->string *temp-pinnumber))))
-      (g_free *temp-pinnumber)
-      temp-pinnumber))
-
   (define (*pin-name pin)
-    (let ((pinnumber (pin-pinnumber pin))
+    (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
           (component (object-component pin)))
       (if pinnumber
           (string->pointer
