@@ -579,24 +579,6 @@ failure."
       -1))
 
 
-;;; Detects "name" in STRING_LIST.
-;;;
-;;; This function is passed a GList of name=value pairs
-;;; *NAME-VALUE-LIST, and NAME.  Returns #t if the name is in the
-;;; GList, otherwise it returns #f.
-(define (name-in-list? *name-value-list name)
-  (let loop ((*item *name-value-list))
-    (and (not (null-pointer? *item))
-         (let ((*name-value (glist-data *item)))
-           (if (null-pointer? *name-value)
-               (loop (glist-next *item))
-               (let ((found-name (*str-attrib-name *name-value)))
-                 (or (and found-name
-                          (string= found-name name))
-                     (loop (glist-next *item)))))))))
-
-
-
 (define (object-refdes object)
   ;; Try to get the refdes.
   (define refdes-value (find-object-attrib-value* object "refdes"))
@@ -726,6 +708,9 @@ failure."
   ;; *new-component-attrib-pair-list.
   (define *object (object->pointer object))
 
+  (define attrib-pair-list
+    (glist->string-list *new-component-attrib-pair-list))
+
   (define (text-attrib? *attrib)
     (and (true? (lepton_object_is_text *attrib))
          (not (null-pointer? (lepton_object_get_text *attrib)))))
@@ -753,9 +738,9 @@ failure."
                            (not (string= old-attrib-name "refdes"))
                            (not (string= old-attrib-name "net"))
                            (not (string= old-attrib-name "slot"))
-                           (not (name-in-list?
-                                 *new-component-attrib-pair-list
-                                 old-attrib-name)))
+                           (not (member
+                                 old-attrib-name
+                                 (map str-attrib-name attrib-pair-list))))
                       (add-glist-item *new-attribs
                                       *old-name-value-pair)
                       *new-attribs))))))
