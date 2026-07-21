@@ -422,13 +422,13 @@ failure."
   (= visible? VISIBLE))
 
 
-(define (str-attrib-name *name-value)
+(define (*str-attrib-name *name-value)
   (define str (pointer->string *name-value))
   (false-if-exception
    (string-trim (string-take str (string-index str #\=)))))
 
 
-(define (str-attrib-value *name-value)
+(define (*str-attrib-value *name-value)
   (define str (pointer->string *name-value))
   (false-if-exception
    (string-trim (substring str (1+ (string-index str #\=))))))
@@ -582,7 +582,7 @@ failure."
          (let ((*name-value (glist-data *item)))
            (if (null-pointer? *name-value)
                (loop (glist-next *item))
-               (let ((found-name (str-attrib-name *name-value)))
+               (let ((found-name (*str-attrib-name *name-value)))
                  (or (and found-name
                           (string= found-name name))
                      (loop (glist-next *item)))))))))
@@ -733,7 +733,7 @@ failure."
           (let* ((*attrib (car *old-attribs))
                  (*old-name-value-pair
                   (lepton_text_object_get_string *attrib))
-                 (old-attrib-name (str-attrib-name *old-name-value-pair)))
+                 (old-attrib-name (*str-attrib-name *old-name-value-pair)))
 
             ;; Found a name=value attribute pair.
 
@@ -771,7 +771,7 @@ failure."
       (unless (null-pointer? *local-list)
         ;; Now get the old attrib name & value from
         ;; *complete-component-attrib-list and value from object.
-        (let* ((name (str-attrib-name (glist-data *local-list)))
+        (let* ((name (*str-attrib-name (glist-data *local-list)))
                (old-attrib-value
                 (find-object-attrib-value object name))
                ;; Next try to get this attrib from
@@ -797,7 +797,7 @@ failure."
                      (true? (attrib-in-string-list?
                              *new-component-attrib-pair-list
                              (glist-data *local-list)))
-                     (str-attrib-value (glist-data *local-list))))
+                     (*str-attrib-value (glist-data *local-list))))
                ;; We need a better place to get this info since the
                ;; TABLE can be out of date.
                (visibility
@@ -1035,8 +1035,8 @@ failure."
     (unless (null-pointer? *local-list)
       (let* ((*new-name-value-pair
               (g_strdup (glist-data *local-list)))
-             (new-attrib-name (str-attrib-name *new-name-value-pair))
-             (new-attrib-value (str-attrib-value *new-name-value-pair))
+             (new-attrib-name (*str-attrib-name *new-name-value-pair))
+             (new-attrib-value (*str-attrib-value *new-name-value-pair))
              (old-attrib-value
               (find-object-attrib-value (pointer->object *pin)
                                         new-attrib-name)))
@@ -2686,8 +2686,8 @@ Please check your design.")))
                 ;; Found an attribute.
                 (let* ((*attrib-text
                         (g_strdup (lepton_text_object_get_string *attrib)))
-                       (name (str-attrib-name *attrib-text))
-                       (attrib-value (str-attrib-value *attrib-text))
+                       (name (*str-attrib-name *attrib-text))
+                       (attrib-value (*str-attrib-value *attrib-text))
                        (old-visibility
                         (if (true? (lepton_text_object_is_visible *attrib))
                             VISIBLE
@@ -2762,8 +2762,8 @@ Please check your design.")))
               ;; Found an attribute.
               (let* ((*attrib-text
                       (g_strdup (lepton_text_object_get_string *attrib)))
-                     (name (str-attrib-name *attrib-text))
-                     (attrib-value (str-attrib-value *attrib-text)))
+                     (name (*str-attrib-name *attrib-text))
+                     (attrib-value (*str-attrib-value *attrib-text)))
                 ;; Don't include "netname".
                 (when (and name
                            (not (string= name "netname")))
@@ -2826,8 +2826,8 @@ Please check your design.")))
                        (let* ((*attrib-text
                                (g_strdup
                                 (lepton_text_object_get_string *pin-attrib)))
-                              (name (str-attrib-name *attrib-text))
-                              (attrib-value (str-attrib-value *attrib-text)))
+                              (name (*str-attrib-name *attrib-text))
+                              (attrib-value (*str-attrib-value *attrib-text)))
 
                          (when (and name
                                     (not (string= name "pinnumber"))
