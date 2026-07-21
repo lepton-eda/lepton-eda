@@ -1445,12 +1445,6 @@ failure."
              (refdes<? a b))))))
 
 
-(define* (sort-attrib-string-list ls #:key (priority? #f))
-  (if priority?
-      (sort-list ls priority-or-refdes<?)
-      (sort-list ls refdes<?)))
-
-
 ;;; This list overrides the alphanumeric sort.  Attribs not found
 ;;; in this list are sorted as if they had a value of
 ;;; %default-attrib-pos within this list, but alphanumerically
@@ -1591,9 +1585,9 @@ failure."
           (*name (string->pointer name)))
 
       (set-sheet-component-attrib-list!
-       (sort-attrib-string-list
+       (sort-list
         (cons (pointer->string *name) (sheet-component-attrib-list))
-        #:priority? 'yes))
+        priority-or-refdes<?))
 
       ;; Now, determine what index the new attrib ended up at.
       ;; This is necessary to tell gtk_sheet_insert_columns
@@ -2734,9 +2728,9 @@ Please check your design.")))
                 refdes<?))
 
     (set-sheet-component-attrib-list!
-     (sort-attrib-string-list (glist->string-list
-                               (add-component-attribs components))
-                              #:priority? 'yes))
+     (sort-list (glist->string-list
+                 (add-component-attribs components))
+                priority-or-refdes<?))
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets because
     ;; we need to first determine where they are all connected!
