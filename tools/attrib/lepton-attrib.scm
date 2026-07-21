@@ -677,13 +677,8 @@ failure."
       (if (null? old-attribs)
           new-attribs
           (let* ((attrib (car old-attribs))
-                 (*attrib (object->pointer attrib))
-                 (*old-name-value-pair
-                  (lepton_text_object_get_string *attrib))
                  (old-attrib-name (attrib-name attrib)))
-
             ;; Found a name=value attribute pair.
-
             (loop (cdr old-attribs)
                   ;; Don't put "refdes" or "slot" into list.
                   ;; Don't put old name=value pair into list if a
@@ -693,8 +688,9 @@ failure."
                            (not (string= old-attrib-name "slot"))
                            (not (member
                                  old-attrib-name
-                                 (map str-attrib-name attrib-pair-list))))
-                      (cons (pointer->string *old-name-value-pair)
+                                 (map car attrib-pair-list))))
+                      (cons (cons (attrib-name attrib)
+                                  (attrib-value attrib))
                             new-attribs)
                       new-attribs))))))
 
@@ -709,8 +705,8 @@ failure."
     (unless (null? ls)
       ;; Now get the old attrib name & value from the updated
       ;; attrib list and value from object.
-      (let* ((str (car ls))
-             (name (str-attrib-name str))
+      (let* ((name-value (car ls))
+             (name (car name-value))
              (old-attrib-value
               (find-object-attrib-value object name))
              ;; Next try to get this attrib from
@@ -733,8 +729,8 @@ failure."
               ;; be deleted below.
               (and (not (or (= row -1)
                             (= column -1)))
-                   (member str attrib-pair-list)
-                   (str-attrib-value str)))
+                   (member name-value attrib-pair-list)
+                   (cdr name-value)))
              ;; We need a better place to get this info since the
              ;; TABLE can be out of date.
              (visibility
@@ -808,9 +804,8 @@ failure."
                         ls
                         (let ((*attrib-name
                                (cell-column-name *table row column)))
-                          (cons (string-append
+                          (cons (cons
                                  (pointer->string *attrib-name)
-                                 "="
                                  (pointer->string *attrib-value))
                                 ls)))))))))
 
