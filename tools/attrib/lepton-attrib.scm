@@ -2760,11 +2760,9 @@ Please check your design.")))
      (when (and (true? (lepton_object_is_net *object))
                 (not (null-pointer?
                       (lepton_object_get_attribs *object))))
-       (let ((*temp-netname
-              (lepton_attrib_search_object_attribs_by_name
-               *object
-               (string->pointer "netname")
-               0)))
+       (let ((netname
+              (find-object-attrib-value* (pointer->object *object)
+                                         "netname")))
 
          ;; Having found a net, we stick it into the table.
          (for-each
@@ -2784,7 +2782,7 @@ Please check your design.")))
                   (let ((row
                          (string-list-id
                           (glist->string-list (sheet-net-list))
-                          (pointer->string *temp-netname)))
+                          netname))
                         (column
                          (string-list-id
                           (glist->string-list (sheet-net-attrib-list))
@@ -2795,11 +2793,10 @@ Please check your design.")))
                                           (if attrib-value
                                               (string->pointer attrib-value)
                                               %null-pointer)
-                                          *temp-netname
+                                          (string->pointer netname)
                                           (string->pointer name))))
                 (g_free *attrib-text))))
-          (glist->list (lepton_object_get_attribs *object) identity))
-         (g_free *temp-netname))))
+          (glist->list (lepton_object_get_attribs *object) identity)))))
    (glist->list *objects identity)))
 
 
