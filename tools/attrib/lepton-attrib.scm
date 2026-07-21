@@ -799,16 +799,16 @@ failure."
         %null-pointer)
 
       (let loop ((column 0)
-                 (*out-ls %null-pointer))
+                 (ls '()))
         (if (>= column attribs-number)
-            *out-ls
+            ls
             (let ((*attrib-value
                    (cell-attrib-value *table row column)))
               ;; Pull attrib from table.  If non-null add it to
               ;; the pair list.
               (loop (1+ column)
                     (if (null-pointer? *attrib-value)
-                        *out-ls
+                        ls
                         (let* ((*attrib-name
                                 (cell-column-name *table row column))
                                (*name-value-pair
@@ -816,8 +816,7 @@ failure."
                                  (string-append (pointer->string *attrib-name)
                                                 "="
                                                 (pointer->string *attrib-value)))))
-                          (add-glist-item *out-ls
-                                          *name-value-pair)))))))))
+                          (cons (pointer->string *name-value-pair) ls)))))))))
 
 
 (define (update-design-components *page)
@@ -847,12 +846,11 @@ failure."
                  ;; Update attribs in toplevel using this list.
                  (update-component-attribs
                   (pointer->object *object)
-                  (glist->string-list
-                   (make-attrib-pair
-                    refdes
-                    (component-table)
-                    (sheet-component-list)
-                    (sheet-component-attrib-count))))
+                  (make-attrib-pair
+                   refdes
+                   (component-table)
+                   (sheet-component-list)
+                   (sheet-component-attrib-count)))
 
                  (log! 'debug
                        "update-design(): Found component with no refdes. id = ~A"
