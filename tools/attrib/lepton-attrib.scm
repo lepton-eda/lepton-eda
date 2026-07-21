@@ -2337,9 +2337,8 @@ Please check your design.")))
   (gtk_widget_show_all *window))
 
 
-;;; Processes COMPONENTS and adds the list of component attributes
-;;; by running through each component and recording all attribs it
-;;; discovers.
+;;; Processes COMPONENTS and returns the list of attributes of all
+;;; components.
 (define (add-component-attribs components)
   ;; Don't include "refdes" or "slot" because they form the row
   ;; name.  Also don't include "net" per bug found by Steve W. --
@@ -2351,19 +2350,10 @@ Please check your design.")))
            (not (string= name "slot"))
            name)))
 
-  ;; Only process components with attributes.
-  (define name-ls
-    (delete-duplicates
-     (filter-map ordinary-attrib-name
-                 (append-map object-attribs components))
-     string=))
-
-  (let loop ((ls name-ls)
-             (*gls %null-pointer))
-    (if (null? ls)
-        *gls
-        (loop (cdr ls)
-              (add-glist-item *gls (string->pointer (car ls)))))))
+  (delete-duplicates
+   (filter-map ordinary-attrib-name
+               (append-map object-attribs components))
+   string=))
 
 
 ;;; Adds the list of nets by running through the individual cells
@@ -2685,8 +2675,7 @@ Please check your design.")))
                 refdes<?))
 
     (set-sheet-component-attrib-list!
-     (sort-list (glist->string-list
-                 (add-component-attribs components))
+     (sort-list (add-component-attribs components)
                 priority-or-refdes<?))
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets because
