@@ -641,18 +641,6 @@ failure."
             (g_list_append *ls (g_strdup *data))))))
 
 
-;;; Duplicates string list *LS and returns a pointer to the new,
-;;; duplicate list.
-(define (duplicate-string-list *ls)
-  (let loop ((*current-ls *ls)
-             (*out-ls %null-pointer))
-    (if (null-pointer? *current-ls)
-        *out-ls
-        (loop (glist-next *current-ls)
-              (add-glist-item *out-ls
-                              (glist-data *current-ls))))))
-
-
 ;;; Updates *OBJECT component attributes using the value held in
 ;;; the list of name=value attribute pairs
 ;;; *NEW-COMPONENT-ATTRIB-LIST.
@@ -693,9 +681,9 @@ failure."
     (and (true? (lepton_object_is_text *attrib))
          (not (null-pointer? (lepton_object_get_text *attrib)))))
 
-  (define (update-attrib-list *attrib-list)
+  (define (update-attrib-list attrib-list)
     (let loop ((old-attribs (object-attribs (pointer->object *object)))
-               (new-attribs (glist->string-list *attrib-list)))
+               (new-attribs attrib-list))
       (if (null? old-attribs)
           new-attribs
           (let* ((attrib (car old-attribs))
@@ -728,11 +716,9 @@ failure."
   ;; when updating attributes.  Now the main business of this
   ;; function: updating the attribs attached to this object.  Loop
   ;; on name=value pairs held in updated attrib list, and then use
-  ;; this to get the name=value pairs out of
-  ;; *new-component-attrib-pair-list and from object.
-  (let loop ((ls (update-attrib-list
-                  (duplicate-string-list
-                   *new-component-attrib-pair-list))))
+  ;; this to get the name=value pairs out of new component attrib
+  ;; pair list and from object.
+  (let loop ((ls (update-attrib-list attrib-pair-list)))
     (unless (null? ls)
       ;; Now get the old attrib name & value from the updated
       ;; attrib list and value from object.
