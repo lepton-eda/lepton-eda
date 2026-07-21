@@ -117,20 +117,20 @@
 
 
 ;;; Sorted list of all component attribs used in design.
-(define %sheet-component-attrib-list %null-pointer)
+(define %sheet-component-attrib-list '())
 
 ;;; Gets the sheet component attribute list.
 (define (sheet-component-attrib-list)
   %sheet-component-attrib-list)
 
-;;; Sets the sheet component attribute list to *LS.
-(define (set-sheet-component-attrib-list! *ls)
-  (set! %sheet-component-attrib-list *ls))
+;;; Sets the sheet component attribute list to LS.
+(define (set-sheet-component-attrib-list! ls)
+  (set! %sheet-component-attrib-list ls))
 
 
 ;;; Returns the count of sheet component attribs.
 (define (sheet-component-attrib-count)
-  (length (glist->list (sheet-component-attrib-list) identity)))
+  (length (sheet-component-attrib-list)))
 
 
 ;;; Sorted list of all nets used in design.
@@ -718,9 +718,8 @@ failure."
              ;; later.
              (refdes (component-refdes object))
              (row (string-list-id (sheet-component-list) refdes))
-             (column (string-list-id
-                      (glist->string-list (sheet-component-attrib-list))
-                      name))
+             (column (string-list-id (sheet-component-attrib-list)
+                                     name))
              (new-attrib-value
               ;; If attribute has been deleted from the sheet,
               ;; here is where we detect that.  The attrib will
@@ -1083,7 +1082,7 @@ failure."
   ;; First handle component sheet.
   (gtk-sheet->table (sheet 0)
                     (sheet-component-list)
-                    (glist->string-list (sheet-component-attrib-list))
+                    (sheet-component-attrib-list)
                     (component-table)
                     (sheet-component-count)
                     (sheet-component-attrib-count))
@@ -1210,12 +1209,8 @@ failure."
   (define columns-number (sheet-component-attrib-count))
   (define *component-table (component-table))
 
-  ;; Returns the item with the index ID from the string list *LS.
-  (define (id->string-list-data *ls id)
-    (list-ref (glist->list *ls pointer->string) id))
-
   (define (id->attrib-name id)
-    (id->string-list-data (sheet-component-attrib-list) id))
+    (list-ref (sheet-component-attrib-list) id))
 
   (define (id->component-refdes id)
     (list-ref (sheet-component-list) id))
@@ -1405,19 +1400,20 @@ failure."
             (pointer->string *string-b)))
 
 
+(define (list->glist ls)
+  (let loop ((ls ls)
+             (*gls %null-pointer))
+    (if (null? ls)
+        *gls
+        (loop (cdr ls)
+              (g_list_append *gls (glist-data (car ls)))))))
+
+
 ;;; Sorts *LS which is a double linked list and returns a new
 ;;; linked list.  When the optional PRIORITY? argument is set to
 ;;; non-#f value, a set of certain attributes having some
 ;;; predefined 'weight' go first or last.
 (define* (sort-attrib-list *ls #:key (priority? #f))
-  (define (list->glist ls)
-    (let loop ((ls ls)
-               (*gls %null-pointer))
-      (if (null? ls)
-          *gls
-          (loop (cdr ls)
-                (g_list_append *gls (glist-data (car ls)))))))
-
   (define *out-ls
     (let loop ((*item *ls)
                (*pointer-ls '()))
@@ -1431,6 +1427,28 @@ failure."
         (sort-list *out-ls string-list<?)))
 
   (list->glist *sorted-ls))
+
+
+(define (priority-or-refdes<? a b)
+  (cond
+   ((higher-priority? a)
+    (or (not (higher-priority? b))
+        (< (list-index (lambda (x) (string= x a)) %high-priority-attribs)
+           (list-index (lambda (x) (string= x b)) %high-priority-attribs))))
+   ((lower-priority? a)
+    (and (lower-priority? b)
+         (< (list-index (lambda (x) (string= x a)) %low-priority-attribs)
+            (list-index (lambda (x) (string= x b)) %low-priority-attribs))))
+   (else
+    (or (lower-priority? b)
+        (and (not (higher-priority? b))
+             (refdes<? a b))))))
+
+
+(define* (sort-attrib-string-list ls #:key (priority? #f))
+  (if priority?
+      (sort-list ls priority-or-refdes<?)
+      (sort-list ls refdes<?)))
 
 
 ;;; This list overrides the alphanumeric sort.  Attribs not found
@@ -1460,29 +1478,6 @@ failure."
         (gtk_sheet_column_button_justify *sheet j GTK_JUSTIFY_LEFT)
         ;; TODO: Need to resize the column width here.
         (loop (1+ j) (cdr ls))))))
-
-
-;;; Looks for item *NAME in the list *LS, and returns the index
-;;; (-1 if absent).
-(define (string-list-item-id *ls *name)
-  (let loop ((index 0)
-             (*ls *ls))
-    (if (null-pointer? *ls)
-        ;; If we are here, it's 'cause we didn't find the item
-        ;; pre-existing in the list.  In this case, return -1.
-        -1
-        (let ((*item (g_strdup (glist-data *ls))))
-          (if (string= (pointer->string *item)
-                       (pointer->string *name))
-
-              (begin
-                ;; Found item in list; return index.
-                (g_free *item)
-                index)
-
-              (begin
-                (g_free *item)
-                (loop (1+ index) (glist-next *ls))))))))
 
 
 ;;; Returns a new table of the size ROW-COUNT x COLUMN-COUNT.
@@ -1596,16 +1591,16 @@ failure."
           (*name (string->pointer name)))
 
       (set-sheet-component-attrib-list!
-       (sort-attrib-list
-        (add-glist-item (sheet-component-attrib-list) *name)
+       (sort-attrib-string-list
+        (cons (pointer->string *name) (sheet-component-attrib-list))
         #:priority? 'yes))
 
       ;; Now, determine what index the new attrib ended up at.
       ;; This is necessary to tell gtk_sheet_insert_columns
       ;; where the data should be shifted.
       (let ((new-index
-             (string-list-item-id (sheet-component-attrib-list)
-                                  *name)))
+             (string-list-id (sheet-component-attrib-list)
+                             (pointer->string *name))))
 
         ;; Resize table to accomodate new attrib column.
         (set-component-table!
@@ -1619,7 +1614,7 @@ failure."
         (add-column-labels
          (sheet 0)
          (sheet-component-attrib-count)
-         (glist->string-list (sheet-component-attrib-list)))))))
+         (sheet-component-attrib-list))))))
 
 
 (define (add-attrib)
@@ -1677,9 +1672,10 @@ failure."
                        (sheet-component-attrib-count))
 
         (set-sheet-component-attrib-list!
-         (sort-attrib-list
-          (delete-glist-item (sheet-component-attrib-list)
-                             *attrib-name)
+         (sort-attrib-string-list
+          (delete (pointer->string *attrib-name)
+                  (sheet-component-attrib-list)
+                  string=)
           #:priority? 'yes))
 
         (g_free *attrib-name)
@@ -2308,7 +2304,7 @@ Please check your design.")))
     (add-column-labels
      (component-sheet)
      component-attrib-count
-     (glist->string-list (sheet-component-attrib-list))))
+     (sheet-component-attrib-list)))
 
   ;; This is not ready.  Processing of net attributes ('net' and
   ;; 'netname') has to be implemented.
@@ -2555,9 +2551,8 @@ Please check your design.")))
                            (string-list-id (sheet-component-list)
                                            refdes))
                           (column
-                           (string-list-id
-                            (glist->string-list (sheet-component-attrib-list))
-                            name)))
+                           (string-list-id (sheet-component-attrib-list)
+                                           name)))
                       (if (or (= row -1)
                               (= column -1))
                           (begin
@@ -2741,8 +2736,9 @@ Please check your design.")))
                 refdes<?))
 
     (set-sheet-component-attrib-list!
-     (sort-attrib-list (add-component-attribs components)
-                       #:priority? 'yes))
+     (sort-attrib-string-list (glist->string-list
+                               (add-component-attribs components))
+                              #:priority? 'yes))
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets because
     ;; we need to first determine where they are all connected!
