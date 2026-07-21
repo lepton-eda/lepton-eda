@@ -770,14 +770,12 @@ failure."
       (unless (null-pointer? *local-list)
         ;; Now get the old attrib name & value from
         ;; *complete-component-attrib-list and value from object.
-        (let* ((old-attrib-name
-                (str-attrib-name (glist-data *local-list)))
+        (let* ((name (str-attrib-name (glist-data *local-list)))
                (old-attrib-value
-                (find-object-attrib-value object old-attrib-name))
+                (find-object-attrib-value object name))
                ;; Next try to get this attrib from
                ;; *new-component-attrib-list.
-               (new-attrib-name
-                (str-attrib-name (glist-data *local-list)))
+               ;;
                ;; Now get row and column where this new attrib
                ;; lives.  Then get visibility of the new attrib
                ;; stored in the component table We'll need this
@@ -788,7 +786,7 @@ failure."
                      refdes))
                (column (string-list-id
                         (glist->string-list (sheet-component-attrib-list))
-                        new-attrib-name))
+                        name))
                (new-attrib-value
                 ;; If attribute has been deleted from the sheet,
                 ;; here is where we detect that.  The attrib will
@@ -816,7 +814,7 @@ failure."
                    (not (string-null? new-attrib-value)))
               ;; simply write new attrib into place of old one.
               (replace-attrib object
-                              new-attrib-name
+                              name
                               new-attrib-value
                               #:visibility (int->visibility visibility)
                               #:show show-name-value)
@@ -825,7 +823,7 @@ failure."
               (if (and old-attrib-value
                        (not new-attrib-value))
                   ;; Remove attrib from component.
-                  (remove-attrib object old-attrib-name)
+                  (remove-attrib object name)
                   ;; Four cases to consider: Case 3.
                   (if (and (not old-attrib-value)
                            new-attrib-value
@@ -833,7 +831,7 @@ failure."
                            (not (string-null? new-attrib-value)))
                       ;; Add new attrib to component.
                       (let ((name-value-pair
-                             (string-append new-attrib-name
+                             (string-append name
                                             "="
                                             new-attrib-value)))
                         (add-object-attrib object
