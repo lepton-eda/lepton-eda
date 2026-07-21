@@ -1453,22 +1453,17 @@ failure."
 
 
 ;;; Adds column labels to GtkSheet *SHEET for COUNT objects from
-;;; *OBJECT-LS.
-(define (add-column-labels *sheet count *object-ls)
-  ;; Leave if no items to add are available.
-  (unless (or (zero? count)
-              (null-pointer? *object-ls))
-    (let loop ((j 0)
-               (*item *object-ls))
-
-      (unless (or (>= j count)
-                  (null-pointer? *item))
-        (let ((*text (g_strdup (glist-data *item))))
-          (gtk_sheet_column_button_add_label *sheet j *text)
-          (gtk_sheet_column_button_justify *sheet j GTK_JUSTIFY_LEFT)
-          ;; TODO: Need to resize the column width here.
-          (g_free *text)
-          (loop (1+ j) (glist-next *item)))))))
+;;; LS.
+(define (add-column-labels *sheet count ls)
+  (let loop ((j 0)
+             (ls ls))
+    (unless (or (>= j count)
+                (null? ls))
+      (let ((*text (string->pointer (car ls))))
+        (gtk_sheet_column_button_add_label *sheet j *text)
+        (gtk_sheet_column_button_justify *sheet j GTK_JUSTIFY_LEFT)
+        ;; TODO: Need to resize the column width here.
+        (loop (1+ j) (cdr ls))))))
 
 
 ;;; Looks for item *NAME in the list *LS, and returns the index
@@ -1628,7 +1623,7 @@ failure."
         (add-column-labels
          (sheet 0)
          (sheet-component-attrib-count)
-         (sheet-component-attrib-list))))))
+         (glist->string-list (sheet-component-attrib-list)))))))
 
 
 (define (add-attrib)
@@ -2318,7 +2313,7 @@ Please check your design.")))
     (add-column-labels
      (component-sheet)
      component-attrib-count
-     (sheet-component-attrib-list)))
+     (glist->string-list (sheet-component-attrib-list))))
 
   ;; This is not ready.  Processing of net attributes ('net' and
   ;; 'netname') has to be implemented.
@@ -2329,10 +2324,10 @@ Please check your design.")))
                         (glist->string-list (sheet-net-list)))
         (add-column-labels (net-sheet)
                            net-attrib-count
-                           (sheet-net-attrib-list)))
+                           (glist->string-list (sheet-net-attrib-list))))
       (begin
         (add-row-labels (net-sheet) 1 '())
-        (add-column-labels (net-sheet) 1 %null-pointer)))
+        (add-column-labels (net-sheet) 1 '())))
 
   (when (> pin-count 0)
     (add-row-labels (pin-sheet)
@@ -2340,7 +2335,7 @@ Please check your design.")))
                     (glist->string-list (sheet-pin-list)))
     (add-column-labels (pin-sheet)
                        pin-attrib-count
-                       (sheet-pin-attrib-list)))
+                       (glist->string-list (sheet-pin-attrib-list))))
 
   ;; Component sheet: put values in the individual cells.
   (for-each
