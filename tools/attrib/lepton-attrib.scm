@@ -653,28 +653,6 @@ failure."
                               (glist-data *current-ls))))))
 
 
-;;; Looks for item *NAME in the list *LS and returns 0 if it is
-;;; absent, 1 if present.
-(define (attrib-in-string-list? *ls *name)
-  ;; First check to see if list is empty.  If empty, return
-  ;; 0 automatically.
-  (let loop ((*ls *ls))
-    (if (null-pointer? *ls)
-        ;; If we are here, it's 'cause we didn't find the item
-        ;; pre-existing in the list.  In this case, return 0.
-        0
-        (let ((*item (g_strdup (glist-data *ls))))
-          (if (string= (pointer->string *item)
-                       (pointer->string *name))
-              ;; Found item already in list.  Return 1.
-              (begin
-                (g_free *item)
-                1)
-              (begin
-                (g_free *item)
-                (loop (glist-next *ls))))))))
-
-
 ;;; Updates *OBJECT component attributes using the value held in
 ;;; the list of name=value attribute pairs
 ;;; *NEW-COMPONENT-ATTRIB-LIST.
@@ -787,9 +765,8 @@ failure."
                 ;; be deleted below.
                 (and (not (or (= row -1)
                               (= column -1)))
-                     (true? (attrib-in-string-list?
-                             *new-component-attrib-pair-list
-                             (glist-data *local-list)))
+                     (member (pointer->string (glist-data *local-list))
+                             attrib-pair-list)
                      (*str-attrib-value (glist-data *local-list))))
                ;; We need a better place to get this info since the
                ;; TABLE can be out of date.
