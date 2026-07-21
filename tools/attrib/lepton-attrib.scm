@@ -2821,16 +2821,13 @@ Please check your design.")))
               (when (true? (lepton_object_is_pin *child-object))
                 ;; Found a pin.  First get its pinnumber.  Then
                 ;; get attribs and loop on them.
-                (let* ((*pinnumber
-                        (lepton_attrib_search_object_attribs_by_name
-                         *child-object
-                         (string->pointer "pinnumber")
-                         0))
+                (let* ((pinnumber
+                        (find-object-attrib-value*
+                         (pointer->object *child-object)
+                         "pinnumber"))
                        (*row-label
                         (string->pointer
-                         (string-append refdes
-                                        ":"
-                                        (pointer->string *pinnumber)))))
+                         (string-append refdes ":" pinnumber))))
                   (for-each
                    (lambda (*pin-attrib)
                      (when (and (true? (lepton_object_is_text *pin-attrib))
@@ -2883,9 +2880,7 @@ Please check your design.")))
 
                    (glist->list (lepton_object_get_attribs
                                  *child-object)
-                                identity))
-
-                  (g_free *pinnumber))))
+                                identity)))))
 
             (glist->list (lepton_component_object_get_contents *object)
                          identity))))))
