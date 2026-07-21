@@ -695,9 +695,9 @@ failure."
 
   (define (update-attrib-list *attrib-list)
     (let loop ((old-attribs (object-attribs (pointer->object *object)))
-               (*new-attribs *attrib-list))
+               (new-attribs (glist->string-list *attrib-list)))
       (if (null? old-attribs)
-          *new-attribs
+          new-attribs
           (let* ((attrib (car old-attribs))
                  (*attrib (object->pointer attrib))
                  (*old-name-value-pair
@@ -716,9 +716,9 @@ failure."
                            (not (member
                                  old-attrib-name
                                  (map str-attrib-name attrib-pair-list))))
-                      (add-glist-item *new-attribs
-                                      *old-name-value-pair)
-                      *new-attribs))))))
+                      (cons (pointer->string *old-name-value-pair)
+                            new-attribs)
+                      new-attribs))))))
 
   (when (null-pointer? *object)
     (error "NULL object."))
@@ -730,10 +730,9 @@ failure."
   ;; on name=value pairs held in updated attrib list, and then use
   ;; this to get the name=value pairs out of
   ;; *new-component-attrib-pair-list and from object.
-  (let loop ((ls (glist->string-list
-                  (update-attrib-list
-                   (duplicate-string-list
-                    *new-component-attrib-pair-list)))))
+  (let loop ((ls (update-attrib-list
+                  (duplicate-string-list
+                   *new-component-attrib-pair-list))))
     (unless (null? ls)
       ;; Now get the old attrib name & value from the updated
       ;; attrib list and value from object.
