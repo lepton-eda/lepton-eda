@@ -825,34 +825,38 @@ failure."
 
 
 (define (update-design-components *page)
-  (define objects
-    (filter component? (page-contents (pointer->page *page))))
+  (define (non-graphical-component? object)
+    (and (component? object)
+         (not (graphical-component? object))))
 
+  (define objects
+    (filter non-graphical-component?
+            (page-contents (pointer->page *page))))
+
+  ;; Handle attributes of components.  Ignore graphical
+  ;; components.
   (for-each
    (lambda (object)
-     ;; Object is a component.  Handle component attributes.
-     ;; Ignore graphical components.
-     (unless (graphical-component? object)
-       (let ((refdes (component-refdes object)))
-         (if refdes
-             ;; Must create a name=value pair list for
-             ;; each particular component which we can
-             ;; pass to function updating *OBJECT.  This
-             ;; function places all attribs found in the
-             ;; row into new component attrib pair list.
-             ;; Update attribs in toplevel using this list.
-             (update-component-attribs
-              object
-              (table-row->attrib-pair-list
-               (component-table)
-               (string-list-id
-                (glist->string-list (sheet-component-list))
-                refdes)
-               (sheet-component-attrib-count)))
+     (let ((refdes (component-refdes object)))
+       (if refdes
+           ;; Must create a name=value pair list for
+           ;; each particular component which we can
+           ;; pass to function updating *OBJECT.  This
+           ;; function places all attribs found in the
+           ;; row into new component attrib pair list.
+           ;; Update attribs in toplevel using this list.
+           (update-component-attribs
+            object
+            (table-row->attrib-pair-list
+             (component-table)
+             (string-list-id
+              (glist->string-list (sheet-component-list))
+              refdes)
+             (sheet-component-attrib-count)))
 
-             (log! 'debug
-                   "update-design(): Found component with no refdes. id = ~A"
-                   (lepton_object_get_id (object->pointer object)))))))
+           (log! 'debug
+                 "update-design(): Found component with no refdes. id = ~A"
+                 (lepton_object_get_id (object->pointer object))))))
    objects))
 
 
