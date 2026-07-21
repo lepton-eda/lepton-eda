@@ -702,7 +702,7 @@ failure."
                  (*attrib (object->pointer attrib))
                  (*old-name-value-pair
                   (lepton_text_object_get_string *attrib))
-                 (old-attrib-name (*str-attrib-name *old-name-value-pair)))
+                 (old-attrib-name (attrib-name attrib)))
 
             ;; Found a name=value attribute pair.
 
@@ -710,8 +710,7 @@ failure."
                   ;; Don't put "refdes" or "slot" into list.
                   ;; Don't put old name=value pair into list if a
                   ;; new one is already in there.
-                  (if (and old-attrib-name
-                           (not (string= old-attrib-name "refdes"))
+                  (if (and (not (string= old-attrib-name "refdes"))
                            (not (string= old-attrib-name "net"))
                            (not (string= old-attrib-name "slot"))
                            (not (member
