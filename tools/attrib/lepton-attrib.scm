@@ -422,16 +422,24 @@ failure."
   (= visible? VISIBLE))
 
 
-(define (*str-attrib-name *name-value)
-  (define str (pointer->string *name-value))
+(define (str-attrib-name name-value)
   (false-if-exception
-   (string-trim (string-take str (string-index str #\=)))))
+   (string-trim (string-take name-value
+                             (string-index name-value #\=)))))
+
+
+(define (str-attrib-value name-value)
+  (false-if-exception
+   (string-trim (substring name-value
+                           (1+ (string-index name-value #\=))))))
+
+
+(define (*str-attrib-name *name-value)
+  (str-attrib-name (pointer->string *name-value)))
 
 
 (define (*str-attrib-value *name-value)
-  (define str (pointer->string *name-value))
-  (false-if-exception
-   (string-trim (substring str (1+ (string-index str #\=))))))
+  (str-attrib-value (pointer->string *name-value)))
 
 
 (define (component-with-attribs? object)
