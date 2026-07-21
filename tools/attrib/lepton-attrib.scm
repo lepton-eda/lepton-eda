@@ -1049,19 +1049,19 @@ failure."
 ;;; placing them back into *TABLE.  This is the first step in
 ;;; saving out a project.
 (define (gtk-sheet->table *gtk-sheet
-                          *row-list
-                          *column-list
+                          row-ls
+                          column-ls
                           *table
                           rows-number
                           columns-number)
   (let loopr ((row 0)
-              (*row-list-item *row-list))
+              (row-ls row-ls))
     (when (< row rows-number)
-      (let ((*row-title (glist-data *row-list-item)))
+      (let ((*row-title (string->pointer (car row-ls))))
         (let loopc ((column 0)
-                    (*column-list-item *column-list))
+                    (column-ls column-ls))
           (when (< column columns-number)
-            (let ((*column-title (glist-data *column-list-item))
+            (let ((*column-title (string->pointer (car column-ls)))
                   ;; Get value of attrib in cell.
                   (*attrib-value
                    (gtk_sheet_cell_get_text *gtk-sheet row column)))
@@ -1073,9 +1073,9 @@ failure."
                                     *column-title)
 
               ;; Get next column list item and then iterate.
-              (loopc (1+ column) (glist-next *column-list-item)))))
+              (loopc (1+ column) (cdr column-ls)))))
 
-        (loopr (1+ row) (glist-next *row-list-item))))))
+        (loopr (1+ row) (cdr row-ls))))))
 
 
 ;;; Pushes spreadsheet data to tables.
@@ -1086,24 +1086,24 @@ failure."
 (define (spreadsheet-data->tables)
   ;; First handle component sheet.
   (gtk-sheet->table (sheet 0)
-                    (sheet-component-list)
-                    (sheet-component-attrib-list)
+                    (glist->string-list (sheet-component-list))
+                    (glist->string-list (sheet-component-attrib-list))
                     (component-table)
                     (sheet-component-count)
                     (sheet-component-attrib-count))
 
   ;; Next handle net sheet.
   (gtk-sheet->table (sheet 1)
-                    (sheet-net-list)
-                    (sheet-net-attrib-list)
+                    (glist->string-list (sheet-net-list))
+                    (glist->string-list (sheet-net-attrib-list))
                     (net-table)
                     (sheet-net-count)
                     (sheet-net-attrib-count))
 
   ;; Finally handle component pin sheet.
   (gtk-sheet->table (sheet 2)
-                    (sheet-pin-list)
-                    (sheet-pin-attrib-list)
+                    (glist->string-list (sheet-pin-list))
+                    (glist->string-list (sheet-pin-attrib-list))
                     (pin-table)
                     (sheet-pin-count)
                     (sheet-pin-attrib-count)))
