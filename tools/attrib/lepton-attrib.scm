@@ -1021,7 +1021,7 @@ failure."
        ;;      refdes:pinnumber
        ;;  4.  Stick the attribs into the LeptonToplevel data
        ;;      structure.
-       (let ((refdes (component-refdes (pointer->object *object))))
+       (let ((refdes (component-refdes object)))
          ;; Make sure object component has a refdes.
          (when refdes
            (for-each
