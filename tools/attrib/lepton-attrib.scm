@@ -1445,21 +1445,6 @@ failure."
              (refdes<? a b))))))
 
 
-;;; This list overrides the alphanumeric sort.  Attribs not found
-;;; in this list are sorted as if they had a value of
-;;; %default-attrib-pos within this list, but alphanumerically
-;;; relative to each other.
-;;;
-;;; Each record has the form: '(attrib-name . position)
-(define certain-attribs
-  '(("device" . 1)
-    ("footprint" . 2)
-    ("value" . 3)
-    ("symversion" . 200)))
-
-(define %default-attrib-pos 100)
-
-
 ;;; Adds column labels to GtkSheet *SHEET for COUNT objects from
 ;;; LS.
 (define (add-column-labels *sheet count ls)
