@@ -766,89 +766,85 @@ failure."
     ;; name=value pairs out of *new-component-attrib-pair-list and
     ;; from object.
 
-    ;; First handle a special case: the component has no attribs
-    ;; (beside refdes).
-    (unless (null-pointer? *complete-component-attrib-list)
-      ;; Now the normal case.
-      (let loop ((*local-list *complete-component-attrib-list))
-        (unless (null-pointer? *local-list)
-          ;; Now get the old attrib name & value from
-          ;; *complete-component-attrib-list and value from object.
-          (let* ((old-attrib-name
-                  (str-attrib-name (glist-data *local-list)))
-                 (old-attrib-value
-                  (find-object-attrib-value object old-attrib-name))
-                 ;; Next try to get this attrib from
-                 ;; *new-component-attrib-list.
-                 (new-attrib-name
-                  (str-attrib-name (glist-data *local-list)))
-                 ;; Now get row and column where this new attrib
-                 ;; lives.  Then get visibility of the new attrib
-                 ;; stored in the component table We'll need this
-                 ;; later.
-                 (refdes (component-refdes object))
-                 (row (string-list-id
-                       (glist->string-list (sheet-component-list))
-                       refdes))
-                 (column (string-list-id
-                          (glist->string-list (sheet-component-attrib-list))
-                          new-attrib-name))
-                 (new-attrib-value
-                  ;; If attribute has been deleted from the sheet,
-                  ;; here is where we detect that.  The attrib will
-                  ;; be deleted below.
-                  (and (not (or (= row -1)
-                                (= column -1)))
-                       (true? (attrib-in-string-list?
-                               *new-component-attrib-pair-list
-                               (glist-data *local-list)))
-                       (str-attrib-value (glist-data *local-list))))
-                 ;; We need a better place to get this info since the
-                 ;; TABLE can be out of date.
-                 (visibility
-                  (if (not new-attrib-value)
-                      0
-                      (cell-visibility (component-table) row column)))
-                 (show-name-value
-                  (if (not new-attrib-value)
-                      0
-                      (cell-show (component-table) row column))))
+    (let loop ((*local-list *complete-component-attrib-list))
+      (unless (null-pointer? *local-list)
+        ;; Now get the old attrib name & value from
+        ;; *complete-component-attrib-list and value from object.
+        (let* ((old-attrib-name
+                (str-attrib-name (glist-data *local-list)))
+               (old-attrib-value
+                (find-object-attrib-value object old-attrib-name))
+               ;; Next try to get this attrib from
+               ;; *new-component-attrib-list.
+               (new-attrib-name
+                (str-attrib-name (glist-data *local-list)))
+               ;; Now get row and column where this new attrib
+               ;; lives.  Then get visibility of the new attrib
+               ;; stored in the component table We'll need this
+               ;; later.
+               (refdes (component-refdes object))
+               (row (string-list-id
+                     (glist->string-list (sheet-component-list))
+                     refdes))
+               (column (string-list-id
+                        (glist->string-list (sheet-component-attrib-list))
+                        new-attrib-name))
+               (new-attrib-value
+                ;; If attribute has been deleted from the sheet,
+                ;; here is where we detect that.  The attrib will
+                ;; be deleted below.
+                (and (not (or (= row -1)
+                              (= column -1)))
+                     (true? (attrib-in-string-list?
+                             *new-component-attrib-pair-list
+                             (glist-data *local-list)))
+                     (str-attrib-value (glist-data *local-list))))
+               ;; We need a better place to get this info since the
+               ;; TABLE can be out of date.
+               (visibility
+                (if (not new-attrib-value)
+                    0
+                    (cell-visibility (component-table) row column)))
+               (show-name-value
+                (if (not new-attrib-value)
+                    0
+                    (cell-show (component-table) row column))))
 
-            ;; Four cases to consider: Case 1.
-            (if (and old-attrib-value
-                     new-attrib-value
-                     (not (string-null? new-attrib-value)))
-                ;; simply write new attrib into place of old one.
-                (replace-attrib object
-                                new-attrib-name
-                                new-attrib-value
-                                #:visibility (int->visibility visibility)
-                                #:show show-name-value)
+          ;; Four cases to consider: Case 1.
+          (if (and old-attrib-value
+                   new-attrib-value
+                   (not (string-null? new-attrib-value)))
+              ;; simply write new attrib into place of old one.
+              (replace-attrib object
+                              new-attrib-name
+                              new-attrib-value
+                              #:visibility (int->visibility visibility)
+                              #:show show-name-value)
 
-                ;; Four cases to consider: Case 2.
-                (if (and old-attrib-value
-                         (not new-attrib-value))
-                    ;; Remove attrib from component.
-                    (remove-attrib object old-attrib-name)
-                    ;; Four cases to consider: Case 3.
-                    (if (and (not old-attrib-value)
-                             new-attrib-value
-                             ;; One last sanity check, then add attrib.
-                             (not (string-null? new-attrib-value)))
-                        ;; Add new attrib to component.
-                        (let ((name-value-pair
-                               (string-append new-attrib-name
-                                              "="
-                                              new-attrib-value)))
-                          (add-object-attrib object
-                                             name-value-pair
-                                             visibility
-                                             show-name-value))
-                        ;; Four cases to consider: Case 4.
-                        (begin
-                          ;; Do nothing.
-                          #f))))
-            (loop (glist-next *local-list))))))))
+              ;; Four cases to consider: Case 2.
+              (if (and old-attrib-value
+                       (not new-attrib-value))
+                  ;; Remove attrib from component.
+                  (remove-attrib object old-attrib-name)
+                  ;; Four cases to consider: Case 3.
+                  (if (and (not old-attrib-value)
+                           new-attrib-value
+                           ;; One last sanity check, then add attrib.
+                           (not (string-null? new-attrib-value)))
+                      ;; Add new attrib to component.
+                      (let ((name-value-pair
+                             (string-append new-attrib-name
+                                            "="
+                                            new-attrib-value)))
+                        (add-object-attrib object
+                                           name-value-pair
+                                           visibility
+                                           show-name-value))
+                      ;; Four cases to consider: Case 4.
+                      (begin
+                        ;; Do nothing.
+                        #f))))
+          (loop (glist-next *local-list)))))))
 
 
 ;;; Takes *TABLE, *ROW-LIST, *ROW-NAME, and ATTRIBS-NUMBER, and
