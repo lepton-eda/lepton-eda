@@ -809,14 +809,13 @@ failure."
               (loop (1+ column)
                     (if (null-pointer? *attrib-value)
                         ls
-                        (let* ((*attrib-name
-                                (cell-column-name *table row column))
-                               (*name-value-pair
-                                (string->pointer
-                                 (string-append (pointer->string *attrib-name)
-                                                "="
-                                                (pointer->string *attrib-value)))))
-                          (cons (pointer->string *name-value-pair) ls)))))))))
+                        (let ((*attrib-name
+                               (cell-column-name *table row column)))
+                          (cons (string-append
+                                 (pointer->string *attrib-name)
+                                 "="
+                                 (pointer->string *attrib-value))
+                                ls)))))))))
 
 
 (define (update-design-components *page)
