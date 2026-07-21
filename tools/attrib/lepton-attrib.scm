@@ -815,6 +815,15 @@ failure."
                                 ls)))))))))
 
 
+(define (graphical-component? object)
+  (and (component? object)
+       (let ((graphical
+              (find-object-attrib-value* object "graphical")))
+         ;; Only 'graphical=1' means the component is graphical.
+         (and graphical
+              (string= graphical "1")))))
+
+
 (define (update-design-components *page)
   (define objects
     (filter component? (page-contents (pointer->page *page))))
@@ -822,33 +831,28 @@ failure."
   (for-each
    (lambda (object)
      ;; Object is a component.  Handle component attributes.
-     (let ((graphical
-            (find-object-attrib-value* object "graphical")))
-       ;; Ignore graphical components.
-       (unless (and graphical
-                    ;; Only 'graphical=1' means the component is
-                    ;; graphical.
-                    (string= graphical "1"))
-         (let ((refdes (component-refdes object)))
-           (if refdes
-               ;; Must create a name=value pair list for
-               ;; each particular component which we can
-               ;; pass to function updating *OBJECT.  This
-               ;; function places all attribs found in the
-               ;; row into new component attrib pair list.
-               ;; Update attribs in toplevel using this list.
-               (update-component-attribs
-                object
-                (table-row->attrib-pair-list
-                 (component-table)
-                 (string-list-id
-                  (glist->string-list (sheet-component-list))
-                  refdes)
-                 (sheet-component-attrib-count)))
+     ;; Ignore graphical components.
+     (unless (graphical-component? object)
+       (let ((refdes (component-refdes object)))
+         (if refdes
+             ;; Must create a name=value pair list for
+             ;; each particular component which we can
+             ;; pass to function updating *OBJECT.  This
+             ;; function places all attribs found in the
+             ;; row into new component attrib pair list.
+             ;; Update attribs in toplevel using this list.
+             (update-component-attribs
+              object
+              (table-row->attrib-pair-list
+               (component-table)
+               (string-list-id
+                (glist->string-list (sheet-component-list))
+                refdes)
+               (sheet-component-attrib-count)))
 
-               (log! 'debug
-                     "update-design(): Found component with no refdes. id = ~A"
-                     (lepton_object_get_id (object->pointer object))))))))
+             (log! 'debug
+                   "update-design(): Found component with no refdes. id = ~A"
+                   (lepton_object_get_id (object->pointer object)))))))
    objects))
 
 
