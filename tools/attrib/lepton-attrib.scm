@@ -664,17 +664,13 @@ failure."
 ;;; - If the attribs doesn't exist on *OBJECT, but is non-NULL in
 ;;;   the name=value pair, create an attrib object and add it to
 ;;;   the part on *OBJECT.
-(define (update-component-attribs object
-                                  *new-component-attrib-pair-list)
+(define (update-component-attribs object attrib-pair-list)
   ;; To remove dead attribs from an object, we need to form a
   ;; complete list of unique attribs by taking the union of the
   ;; new attribs from the sheet data, and the old attribs living
   ;; on the object.  That's what we're doing here.  Later, we can
   ;; delete those attribs in the object which don't appear in
   ;; *new-component-attrib-pair-list.
-  (define attrib-pair-list
-    (glist->string-list *new-component-attrib-pair-list))
-
   (define (update-attrib-list attrib-list)
     (let loop ((old-attribs (object-attribs object))
                (new-attribs attrib-list))
@@ -859,7 +855,7 @@ failure."
                    ;; list.
                    (update-component-attribs
                     (pointer->object *object)
-                    *new-component-attrib-pair-list))
+                    (glist->string-list *new-component-attrib-pair-list)))
 
                  (log! 'debug
                        "update-design(): Found component with no refdes. id = ~A"
