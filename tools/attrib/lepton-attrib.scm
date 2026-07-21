@@ -100,20 +100,20 @@
 
 
 ;;; Sorted list of all component refdeses used in design.
-(define %sheet-component-list %null-pointer)
+(define %sheet-component-list '())
 
 ;;; Gets the sheet component list.
 (define (sheet-component-list)
   %sheet-component-list)
 
-;;; Sets the sheet component list to *LS.
-(define (set-sheet-component-list! *ls)
-  (set! %sheet-component-list *ls))
+;;; Sets the sheet component list to LS.
+(define (set-sheet-component-list! ls)
+  (set! %sheet-component-list ls))
 
 
 ;;; Returns the count of sheet components.
 (define (sheet-component-count)
-  (length (glist->list (sheet-component-list) identity)))
+  (length (sheet-component-list)))
 
 
 ;;; Sorted list of all component attribs used in design.
@@ -717,9 +717,7 @@ failure."
              ;; stored in the component table We'll need this
              ;; later.
              (refdes (component-refdes object))
-             (row (string-list-id
-                   (glist->string-list (sheet-component-list))
-                   refdes))
+             (row (string-list-id (sheet-component-list) refdes))
              (column (string-list-id
                       (glist->string-list (sheet-component-attrib-list))
                       name))
@@ -844,9 +842,7 @@ failure."
             object
             (table-row->attrib-pair-list
              (component-table)
-             (string-list-id
-              (glist->string-list (sheet-component-list))
-              refdes)
+             (string-list-id (sheet-component-list) refdes)
              (sheet-component-attrib-count)))
 
            (log! 'debug
@@ -1086,7 +1082,7 @@ failure."
 (define (spreadsheet-data->tables)
   ;; First handle component sheet.
   (gtk-sheet->table (sheet 0)
-                    (glist->string-list (sheet-component-list))
+                    (sheet-component-list)
                     (glist->string-list (sheet-component-attrib-list))
                     (component-table)
                     (sheet-component-count)
@@ -1222,7 +1218,7 @@ failure."
     (id->string-list-data (sheet-component-attrib-list) id))
 
   (define (id->component-refdes id)
-    (id->string-list-data (sheet-component-list) id))
+    (list-ref (sheet-component-list) id))
 
   (define (ids->attrib-value i j)
     (define *val (cell-attrib-value *component-table i j))
@@ -2306,10 +2302,9 @@ Please check your design.")))
   (gtk_sheet_set_clip_text (pin-sheet) TRUE)
 
   (when (> component-count 0)
-    (add-row-labels
-     (component-sheet)
-     component-count
-     (glist->string-list (sheet-component-list)))
+    (add-row-labels (component-sheet)
+                    component-count
+                    (sheet-component-list))
     (add-column-labels
      (component-sheet)
      component-attrib-count
@@ -2572,9 +2567,8 @@ Please check your design.")))
 
                     ;; Sanity check.
                     (let ((row
-                           (string-list-id
-                            (glist->string-list (sheet-component-list))
-                            refdes))
+                           (string-list-id (sheet-component-list)
+                                           refdes))
                           (column
                            (string-list-id
                             (glist->string-list (sheet-component-attrib-list))
@@ -2753,7 +2747,8 @@ Please check your design.")))
          (components (filter component-with-attribs? objects)))
     ;; Now add all items found to the master lists
     (set-sheet-component-list!
-     (sort-attrib-list (add-components components)))
+     (glist->string-list
+      (sort-attrib-list (add-components components))))
 
     (set-sheet-component-attrib-list!
      (sort-attrib-list (add-component-attribs components)
