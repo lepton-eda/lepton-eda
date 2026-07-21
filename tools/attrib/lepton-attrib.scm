@@ -839,23 +839,20 @@ failure."
                       (string= graphical "1"))
            (let ((refdes (component-refdes (pointer->object *object))))
              (if refdes
-                 (let ((*new-component-attrib-pair-list
-                        (make-attrib-pair
-                         refdes
-                         (component-table)
-                         (sheet-component-list)
-                         (sheet-component-attrib-count))))
-                   ;; Must create a name=value pair list for
-                   ;; each particular component which we can
-                   ;; pass to function updating *OBJECT.  This
-                   ;; function places all attribs found in the
-                   ;; row into *new-component-attrib-pair-list.
-
-                   ;; Now update attribs in toplevel using this
-                   ;; list.
-                   (update-component-attribs
-                    (pointer->object *object)
-                    (glist->string-list *new-component-attrib-pair-list)))
+                 ;; Must create a name=value pair list for
+                 ;; each particular component which we can
+                 ;; pass to function updating *OBJECT.  This
+                 ;; function places all attribs found in the
+                 ;; row into new component attrib pair list.
+                 ;; Update attribs in toplevel using this list.
+                 (update-component-attribs
+                  (pointer->object *object)
+                  (glist->string-list
+                   (make-attrib-pair
+                    refdes
+                    (component-table)
+                    (sheet-component-list)
+                    (sheet-component-attrib-count))))
 
                  (log! 'debug
                        "update-design(): Found component with no refdes. id = ~A"
