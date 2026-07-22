@@ -2604,11 +2604,12 @@ Please check your design.")))
   ;; Must iterate over all pages in design.
   (for-each
    (lambda (page)
-     (let ((*page (page->pointer page)))
+     (let* ((*page (page->pointer page))
+            (*objects (lepton_page_objects *page)))
        ;; Only traverse pages which are toplevel.
        (when  (zero? (lepton_page_get_page_control *page))
          ;; Adds all components from page to the component table.
-         (objects->component-table (lepton_page_objects *page))
+         (objects->component-table *objects)
 
          ;; Note that this must be changed.  We need to input the
          ;; entire project before doing anything with the nets
@@ -2616,10 +2617,10 @@ Please check your design.")))
          ;; connected!
 
          ;; Adds all nets from page to the net table.
-         (objects->net-table (lepton_page_objects *page))
+         (objects->net-table *objects)
 
          ;; Adds all pins from page to the pin table.
-         (objects->pin-table (lepton_page_objects *page)))))
+         (objects->pin-table *objects))))
 
    (active-pages))
 
