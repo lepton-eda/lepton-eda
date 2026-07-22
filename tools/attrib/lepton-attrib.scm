@@ -2425,10 +2425,8 @@ Please check your design.")))
        (for-each
         (lambda (attrib)
           ;; Found an attribute.
-          (let* ((*attrib-text
-                  (g_strdup (lepton_text_object_get_string (object->pointer attrib))))
-                 (name (*str-attrib-name *attrib-text))
-                 (attrib-value (*str-attrib-value *attrib-text)))
+          (let ((name (attrib-name attrib))
+                (value (attrib-value attrib)))
             ;; Include "netname" as well.
             (when name
               ;; Get row and column where to put this attrib.
@@ -2443,12 +2441,11 @@ Please check your design.")))
                     (set-table-cell-data! *net-table
                                           row
                                           column
-                                          (if attrib-value
-                                              (string->pointer attrib-value)
+                                          (if value
+                                              (string->pointer value)
                                               %null-pointer)
                                           (string->pointer netname)
-                                          (string->pointer name)))))
-            (g_free *attrib-text)))
+                                          (string->pointer name)))))))
         (object-attribs object))))
    objects))
 
