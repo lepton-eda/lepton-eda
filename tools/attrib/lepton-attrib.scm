@@ -2677,7 +2677,8 @@ Please check your design.")))
     (set-sheet-pin-list!
      (sort-list (glist->string-list (add-pins components)) refdes<?))
     (set-sheet-pin-attrib-list!
-     (glist->string-list (sort-attrib-list (add-pin-attribs components)))))
+     (sort-list (glist->string-list (add-pin-attribs components))
+                refdes<?)))
 
   ;; Create and load the tables.
   (set-component-table! (make-table (sheet-component-count)
