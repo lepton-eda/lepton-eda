@@ -798,14 +798,13 @@ failure."
               (string= graphical "1")))))
 
 
-(define (update-design-components *page)
+(define (update-design-components page)
   (define (non-graphical-component? object)
     (and (component? object)
          (not (graphical-component? object))))
 
   (define objects
-    (filter non-graphical-component?
-            (page-contents (pointer->page *page))))
+    (filter non-graphical-component? (page-contents page)))
 
   ;; Handle attributes of components.  Ignore graphical
   ;; components.
@@ -832,7 +831,7 @@ failure."
    objects))
 
 
-(define (update-design-nets *page)
+(define (update-design-nets page)
   ;; Not implemented yet.
   #f)
 
@@ -963,11 +962,10 @@ failure."
         (loop (cdr ls))))))
 
 
-(define (update-design-pins *page)
+(define (update-design-pins page)
   ;; Work from a copy list in case objects are deleted from the
   ;; list during its iteration.
-  (define objects
-    (filter component? (page-contents (pointer->page *page))))
+  (define objects (filter component? (page-contents page)))
 
   (for-each
    (lambda (object)
@@ -996,7 +994,7 @@ failure."
    objects))
 
 
-;;; Copies sheet data content to *PAGE of *TOPLEVEL.
+;;; Copies sheet data content to PAGE.
 ;;;
 ;;; This function loops through all objects on *PAGE It takes the
 ;;; updated sheet data table and then updates the objects with the
@@ -1006,13 +1004,13 @@ failure."
 ;;; - First find and update component attribs.
 ;;; - Then find and update net attribs.
 ;;; - Finally find and update pin attribs.
-(define (update-design *page)
+(define (update-design page)
   ;; First deal with all components on the page.
-  (update-design-components *page)
+  (update-design-components page)
   ;; Next deal with all nets on the page.
-  (update-design-nets *page)
+  (update-design-nets page)
   ;; Finally deal with all pins on the page.
-  (update-design-pins *page))
+  (update-design-pins page))
 
 
 ;;; Extracts attributes from *GTK-SHEET into *TABLE obtaining row
@@ -1167,11 +1165,8 @@ failure."
   (spreadsheet-data->tables)
 
   ;; Iterate over all pages in design.
-  (for-each
-   (lambda (page)
-     (update-design (page->pointer page)))
-   ;; Only traverse pages which are toplevel.
-   (filter toplevel-page? (active-pages)))
+  ;; Only traverse pages which are toplevel.
+  (for-each update-design (filter toplevel-page? (active-pages)))
 
   ;; Save all pages in design.
   (save-pages)
