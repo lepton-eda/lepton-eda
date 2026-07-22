@@ -2350,80 +2350,81 @@ Please check your design.")))
 
 
 
-;;; Process *OBJECTS and add attribs of component ones to the
+;;; Process OBJECTS and add attribs of component ones to the
 ;;; component table.
-(define (objects->component-table *objects)
+(define (objects->component-table objects)
   (define *component-table (component-table))
 
   ;; Iterate through all objects found on page.
   (for-each
-   (lambda (*object)
-     ;; Now process objects found on page.
-     (when (and (true? (lepton_object_is_component *object))
-                (not (null-pointer?
-                      (lepton_object_get_attribs *object))))
-       ;; Don't process part if it lacks a refdes.
-       (let ((refdes (component-refdes (pointer->object *object))))
-         (when refdes
-           ;; Having found a component, we loop over all attribs
-           ;; in this component, and stick them into cells in the
-           ;; table.
-           (for-each
-            (lambda (*attrib)
-              (when (and (true? (lepton_object_is_text *attrib))
-                         (not (null-pointer?
-                               (lepton_object_get_text *attrib))))
-                ;; Found an attribute.
-                (let* ((*attrib-text
-                        (g_strdup (lepton_text_object_get_string *attrib)))
-                       (name (*str-attrib-name *attrib-text))
-                       (attrib-value (*str-attrib-value *attrib-text))
-                       (old-visibility
-                        (if (true? (lepton_text_object_is_visible *attrib))
-                            VISIBLE
-                            INVISIBLE))
-                       (old-show-name-value
-                        (lepton_text_object_get_show *attrib)))
+   (lambda (object)
+     (let ((*object (object->pointer object)))
+       ;; Now process objects found on page.
+       (when (and (true? (lepton_object_is_component *object))
+                  (not (null-pointer?
+                        (lepton_object_get_attribs *object))))
+         ;; Don't process part if it lacks a refdes.
+         (let ((refdes (component-refdes (pointer->object *object))))
+           (when refdes
+             ;; Having found a component, we loop over all attribs
+             ;; in this component, and stick them into cells in the
+             ;; table.
+             (for-each
+              (lambda (*attrib)
+                (when (and (true? (lepton_object_is_text *attrib))
+                           (not (null-pointer?
+                                 (lepton_object_get_text *attrib))))
+                  ;; Found an attribute.
+                  (let* ((*attrib-text
+                          (g_strdup (lepton_text_object_get_string *attrib)))
+                         (name (*str-attrib-name *attrib-text))
+                         (attrib-value (*str-attrib-value *attrib-text))
+                         (old-visibility
+                          (if (true? (lepton_text_object_is_visible *attrib))
+                              VISIBLE
+                              INVISIBLE))
+                         (old-show-name-value
+                          (lepton_text_object_get_show *attrib)))
 
-                  ;; Don't include "refdes" or "slot" because they
-                  ;; form the row name.  Also don't include "net"
-                  ;; per bug found by Steve W.  4.3.2007 -- SDB.
-                  (when (and name
-                             (not (string= name "refdes"))
-                             (not (string= name "net"))
-                             (not (string= name "slot")))
-                    ;; Get row and column where to put this
-                    ;; attrib.
+                    ;; Don't include "refdes" or "slot" because they
+                    ;; form the row name.  Also don't include "net"
+                    ;; per bug found by Steve W.  4.3.2007 -- SDB.
+                    (when (and name
+                               (not (string= name "refdes"))
+                               (not (string= name "net"))
+                               (not (string= name "slot")))
+                      ;; Get row and column where to put this
+                      ;; attrib.
 
-                    ;; Sanity check.
-                    (let ((row
-                           (string-list-id (sheet-component-list)
-                                           refdes))
-                          (column
-                           (string-list-id (sheet-component-attrib-list)
-                                           name)))
-                      (if (or (= row -1)
-                              (= column -1))
-                          (begin
-                            ;; we didn't find the item in the
-                            ;; table.
-                            (format (current-error-port)
-                                    "objects->component-table(): ")
-                            (format (current-error-port)
-                                    (G_ "We didn't find either row or column in the lists!\n")))
-                          (set-table-cell-data! *component-table
-                                                row
-                                                column
-                                                (if attrib-value
-                                                    (string->pointer attrib-value)
-                                                    %null-pointer)
-                                                (string->pointer refdes)
-                                                (string->pointer name)
-                                                #:visibility old-visibility
-                                                #:show old-show-name-value))))
-                  (g_free *attrib-text))))
-            (glist->list (lepton_object_get_attribs *object) identity))))))
-   (glist->list *objects identity)))
+                      ;; Sanity check.
+                      (let ((row
+                             (string-list-id (sheet-component-list)
+                                             refdes))
+                            (column
+                             (string-list-id (sheet-component-attrib-list)
+                                             name)))
+                        (if (or (= row -1)
+                                (= column -1))
+                            (begin
+                              ;; we didn't find the item in the
+                              ;; table.
+                              (format (current-error-port)
+                                      "objects->component-table(): ")
+                              (format (current-error-port)
+                                      (G_ "We didn't find either row or column in the lists!\n")))
+                            (set-table-cell-data! *component-table
+                                                  row
+                                                  column
+                                                  (if attrib-value
+                                                      (string->pointer attrib-value)
+                                                      %null-pointer)
+                                                  (string->pointer refdes)
+                                                  (string->pointer name)
+                                                  #:visibility old-visibility
+                                                  #:show old-show-name-value))))
+                    (g_free *attrib-text))))
+              (glist->list (lepton_object_get_attribs *object) identity)))))))
+   objects))
 
 
 ;;; Process *OBJECTS and add attribs of net ones to the net table.
@@ -2604,12 +2605,13 @@ Please check your design.")))
   ;; Must iterate over all pages in design.
   (for-each
    (lambda (page)
-     (let* ((*page (page->pointer page))
+     (let* ((objects (page-contents page))
+            (*page (page->pointer page))
             (*objects (lepton_page_objects *page)))
        ;; Only traverse pages which are toplevel.
        (when  (zero? (lepton_page_get_page_control *page))
          ;; Adds all components from page to the component table.
-         (objects->component-table *objects)
+         (objects->component-table objects)
 
          ;; Note that this must be changed.  We need to input the
          ;; entire project before doing anything with the nets
