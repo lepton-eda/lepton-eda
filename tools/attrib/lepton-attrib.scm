@@ -2598,36 +2598,31 @@ Please check your design.")))
     (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
     (set-sheet-pin-attrib-list!
      (sort-list (delete-duplicates (add-pin-attribs components))
-                refdes<?)))
+                refdes<?))
 
-  ;; Create and load the tables.
-  (set-component-table! (make-table (sheet-component-count)
-                                    (sheet-component-attrib-count)))
-  (set-net-table! (make-table (sheet-net-count)
-                              (sheet-net-attrib-count)))
-  (set-pin-table! (make-table (sheet-pin-count)
-                              (sheet-pin-attrib-count)))
+    ;; Create and load the tables.
+    (set-component-table! (make-table (sheet-component-count)
+                                      (sheet-component-attrib-count)))
+    (set-net-table! (make-table (sheet-net-count)
+                                (sheet-net-attrib-count)))
+    (set-pin-table! (make-table (sheet-pin-count)
+                                (sheet-pin-attrib-count)))
 
-  ;; Must iterate over all pages in design.
-  (for-each
-   (lambda (page)
-     (let ((objects (page-contents page)))
-       ;; Adds all components from page to the component table.
-       (objects->component-table objects)
+    ;; Must iterate over all pages in design.
 
-       ;; Note that this must be changed.  We need to input the
-       ;; entire project before doing anything with the nets
-       ;; because we need to first determine where they are all
-       ;; connected!
+    ;; Adds all components from page to the component table.
+    (objects->component-table objects)
 
-       ;; Adds all nets from page to the net table.
-       (objects->net-table objects)
+    ;; Note that this must be changed.  We need to input the
+    ;; entire project before doing anything with the nets
+    ;; because we need to first determine where they are all
+    ;; connected!
 
-       ;; Adds all pins from page to the pin table.
-       (objects->pin-table objects)))
+    ;; Adds all nets from page to the net table.
+    (objects->net-table objects)
 
-   ;; Only traverse pages which are toplevel.
-   (project-pages))
+    ;; Adds all pins from page to the pin table.
+    (objects->pin-table objects))
 
   ;; Initialize GTK window.
   (init-window)
