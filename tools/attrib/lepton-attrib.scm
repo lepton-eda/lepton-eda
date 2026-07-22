@@ -170,20 +170,20 @@
 
 
 ;;; Sorted list of all refdes:pin items used in design.
-(define %sheet-pin-list %null-pointer)
+(define %sheet-pin-list '())
 
 ;;; Gets the sheet pin list.
 (define (sheet-pin-list)
   %sheet-pin-list)
 
-;;; Sets the sheet pin list to *LS.
-(define (set-sheet-pin-list! *ls)
-  (set! %sheet-pin-list *ls))
+;;; Sets the sheet pin list to LS.
+(define (set-sheet-pin-list! ls)
+  (set! %sheet-pin-list ls))
 
 
 ;;; Returns the count of sheet pins.
 (define (sheet-pin-count)
-  (length (glist->list (sheet-pin-list) identity)))
+  (length (sheet-pin-list)))
 
 
 ;;; Sorted list of all pin attribs used in design.
@@ -875,8 +875,7 @@ failure."
   ;; string. Then call string-list-id().
   (if pinnumber
       (let* ((row-label (string-append refdes ":" pinnumber))
-             (row (string-list-id (glist->string-list (sheet-pin-list))
-                                  row-label)))
+             (row (string-list-id (sheet-pin-list) row-label)))
 
         ;; Sanity check.
         (if (= row -1)
@@ -1097,7 +1096,7 @@ failure."
 
   ;; Finally handle component pin sheet.
   (gtk-sheet->table (sheet 2)
-                    (glist->string-list (sheet-pin-list))
+                    (sheet-pin-list)
                     (glist->string-list (sheet-pin-attrib-list))
                     (pin-table)
                     (sheet-pin-count)
@@ -2268,9 +2267,7 @@ Please check your design.")))
         (add-column-labels (net-sheet) 1 '())))
 
   (when (> pin-count 0)
-    (add-row-labels (pin-sheet)
-                    pin-count
-                    (glist->string-list (sheet-pin-list)))
+    (add-row-labels (pin-sheet) pin-count (sheet-pin-list))
     (add-column-labels (pin-sheet)
                        pin-attrib-count
                        (glist->string-list (sheet-pin-attrib-list))))
@@ -2612,7 +2609,7 @@ Please check your design.")))
                            ;; Get row and column where to put this attrib.
                            (let ((row
                                   (string-list-id
-                                   (glist->string-list (sheet-pin-list))
+                                   (sheet-pin-list)
                                    (pointer->string *row-label)))
                                  (column
                                   (string-list-id
@@ -2677,7 +2674,8 @@ Please check your design.")))
     (set-sheet-net-attrib-list!
      (sort-list (add-net-attribs objects) refdes<?))
 
-    (set-sheet-pin-list! (sort-attrib-list (add-pins components)))
+    (set-sheet-pin-list!
+     (glist->string-list (sort-attrib-list (add-pins components))))
     (set-sheet-pin-attrib-list!
      (sort-attrib-list (add-pin-attribs components))))
 
