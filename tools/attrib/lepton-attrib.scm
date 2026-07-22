@@ -899,15 +899,13 @@ failure."
             ;; Init the new attrib list.
             (let loop ((new-ls '())
                        (i 0)
-                       (*local-attrib-list (sheet-pin-attrib-list)))
-              (if (null-pointer? *local-attrib-list)
+                       (ls (glist->string-list (sheet-pin-attrib-list))))
+              (if (null? ls)
                   new-ls
 
                   ;; Iterate over all possible attribs.  Take
                   ;; attrib name from column headings.
-                  (let* ((new-attrib-name
-                          (pointer->string
-                           (glist-data *local-attrib-list)))
+                  (let* ((new-attrib-name (car ls))
                          (*table-value
                           (cell-attrib-value (pin-table) row i))
                          (new-attrib-value
@@ -922,7 +920,7 @@ failure."
                     ;; Add name=value to the new list.
                     (loop (cons name-value-pair new-ls)
                           (1+ i)
-                          (glist-next *local-attrib-list)))))))
+                          (cdr ls)))))))
 
       (begin
         (format (current-error-port) "pin->pin-attrib-list(): ")
