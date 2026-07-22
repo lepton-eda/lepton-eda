@@ -2420,42 +2420,36 @@ Please check your design.")))
   ;; Iterate through all objects found on page.
   (for-each
    (lambda (object)
-     (let ((*object (object->pointer object)))
-      ;; Now process objects found on page.
-       (let ((netname (net-name (pointer->object *object))))
-
-         ;; Having found a net, we stick it into the table.
-         (for-each
-          (lambda (*attrib)
-            (when (and (true? (lepton_object_is_text *attrib))
-                       (not (null-pointer?
-                             (lepton_object_get_text *attrib))))
-              ;; Found an attribute.
-              (let* ((*attrib-text
-                      (g_strdup (lepton_text_object_get_string *attrib)))
-                     (name (*str-attrib-name *attrib-text))
-                     (attrib-value (*str-attrib-value *attrib-text)))
-                ;; Include "netname" as well.
-                (when name
-                  ;; Get row and column where to put this attrib.
-                  (let ((row
-                         (string-list-id (sheet-net-list) netname))
-                        (column
-                         (string-list-id (sheet-net-attrib-list) name)))
-                    (if (or (= row -1)
-                            (= column -1))
-                        (format (current-error-port)
-                                (G_ "We didn't find either row or column in the net lists!\n"))
-                        (set-table-cell-data! *net-table
-                                              row
-                                              column
-                                              (if attrib-value
-                                                  (string->pointer attrib-value)
-                                                  %null-pointer)
-                                              (string->pointer netname)
-                                              (string->pointer name)))))
-                (g_free *attrib-text))))
-          (glist->list (lepton_object_get_attribs *object) identity)))))
+     (let ((netname (net-name object)))
+       ;; Having found a net, we stick it into the table.
+       (for-each
+        (lambda (attrib)
+          ;; Found an attribute.
+          (let* ((*attrib-text
+                  (g_strdup (lepton_text_object_get_string (object->pointer attrib))))
+                 (name (*str-attrib-name *attrib-text))
+                 (attrib-value (*str-attrib-value *attrib-text)))
+            ;; Include "netname" as well.
+            (when name
+              ;; Get row and column where to put this attrib.
+              (let ((row
+                     (string-list-id (sheet-net-list) netname))
+                    (column
+                     (string-list-id (sheet-net-attrib-list) name)))
+                (if (or (= row -1)
+                        (= column -1))
+                    (format (current-error-port)
+                            (G_ "We didn't find either row or column in the net lists!\n"))
+                    (set-table-cell-data! *net-table
+                                          row
+                                          column
+                                          (if attrib-value
+                                              (string->pointer attrib-value)
+                                              %null-pointer)
+                                          (string->pointer netname)
+                                          (string->pointer name)))))
+            (g_free *attrib-text)))
+        (object-attribs object))))
    objects))
 
 
