@@ -148,8 +148,7 @@
 ;;; Returns the count of sheet nets.
 (define (sheet-net-count)
   ;; Disable the counter for now to correctly show the "TBD" labels.
-  ;; (length (sheet-net-list))
-  0)
+  (length (sheet-net-list)))
 
 
 ;;; Sorted list of all net attribs used in design.
@@ -621,6 +620,13 @@ failure."
                    refdes))
              ;; Return refdes as is.
              refdes))))
+
+
+;; Check if OBJECT is a net and define and return a custom name
+;; for it.
+(define (net-name object)
+  (and (net? object)
+       (format #f "net-~A" (object-id object))))
 
 
 ;;; Updates *OBJECT component attributes using the value held in
@@ -2193,15 +2199,11 @@ Please check your design.")))
 
   ;; This is not ready.  Processing of net attributes ('net' and
   ;; 'netname') has to be implemented.
-  (if (> net-count 0)
-      (begin
-        (add-row-labels (net-sheet) net-count (sheet-net-list))
-        (add-column-labels (net-sheet)
-                           net-attrib-count
-                           (sheet-net-attrib-list)))
-      (begin
-        (add-row-labels (net-sheet) 1 '())
-        (add-column-labels (net-sheet) 1 '())))
+  (when (> net-count 0)
+    (add-row-labels (net-sheet) net-count (sheet-net-list))
+    (add-column-labels (net-sheet)
+                       net-attrib-count
+                       (sheet-net-attrib-list)))
 
   (when (> pin-count 0)
     (add-row-labels (pin-sheet) pin-count (sheet-pin-list))
@@ -2286,16 +2288,6 @@ Please check your design.")))
    (filter-map ordinary-attrib-name
                (append-map object-attribs components))
    string=))
-
-
-;;; Adds the list of net names.  Not implemented yet.
-(define (add-nets objects)
-  '())
-
-
-;;; Adds net attribs.  Not implemented yet.
-(define (add-net-attribs objects)
-  '())
 
 
 ;;; Processes OBJECTS and returns the list of pin labels of the
@@ -2430,42 +2422,40 @@ Please check your design.")))
    (lambda (object)
      (let ((*object (object->pointer object)))
       ;; Now process objects found on page.
-      (when (and (true? (lepton_object_is_net *object))
-                 (not (null-pointer?
-                       (lepton_object_get_attribs *object))))
-        (let ((netname
-               (find-object-attrib-value* (pointer->object *object)
-                                          "netname")))
+       (let ((netname (net-name (pointer->object *object))))
 
-          ;; Having found a net, we stick it into the table.
-          (for-each
-           (lambda (*attrib)
-             (when (and (true? (lepton_object_is_text *attrib))
-                        (not (null-pointer?
-                              (lepton_object_get_text *attrib))))
-               ;; Found an attribute.
-               (let* ((*attrib-text
-                       (g_strdup (lepton_text_object_get_string *attrib)))
-                      (name (*str-attrib-name *attrib-text))
-                      (attrib-value (*str-attrib-value *attrib-text)))
-                 ;; Don't include "netname".
-                 (when (and name
-                            (not (string= name "netname")))
-                   ;; Get row and column where to put this attrib.
-                   (let ((row
-                          (string-list-id (sheet-net-list) netname))
-                         (column
-                          (string-list-id (sheet-net-attrib-list) name)))
-                     (set-table-cell-data! *net-table
-                                           row
-                                           column
-                                           (if attrib-value
-                                               (string->pointer attrib-value)
-                                               %null-pointer)
-                                           (string->pointer netname)
-                                           (string->pointer name))))
-                 (g_free *attrib-text))))
-           (glist->list (lepton_object_get_attribs *object) identity))))))
+         ;; Having found a net, we stick it into the table.
+         (for-each
+          (lambda (*attrib)
+            (when (and (true? (lepton_object_is_text *attrib))
+                       (not (null-pointer?
+                             (lepton_object_get_text *attrib))))
+              ;; Found an attribute.
+              (let* ((*attrib-text
+                      (g_strdup (lepton_text_object_get_string *attrib)))
+                     (name (*str-attrib-name *attrib-text))
+                     (attrib-value (*str-attrib-value *attrib-text)))
+                ;; Include "netname" as well.
+                (when name
+                  ;; Get row and column where to put this attrib.
+                  (let ((row
+                         (string-list-id (sheet-net-list) netname))
+                        (column
+                         (string-list-id (sheet-net-attrib-list) name)))
+                    (if (or (= row -1)
+                            (= column -1))
+                        (format (current-error-port)
+                                (G_ "We didn't find either row or column in the net lists!\n"))
+                        (set-table-cell-data! *net-table
+                                              row
+                                              column
+                                              (if attrib-value
+                                                  (string->pointer attrib-value)
+                                                  %null-pointer)
+                                              (string->pointer netname)
+                                              (string->pointer name)))))
+                (g_free *attrib-text))))
+          (glist->list (lepton_object_get_attribs *object) identity)))))
    objects))
 
 
@@ -2564,7 +2554,8 @@ Please check your design.")))
   (set-project-pages! (filter toplevel-page? (active-pages)))
 
   (let* ((objects (append-map page-contents (project-pages)))
-         (components (filter component-with-attribs? objects)))
+         (components (filter component-with-attribs? objects))
+         (nets (filter net? objects)))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
     ;; have the same refdes.  Unnamed components are also not
@@ -2581,9 +2572,13 @@ Please check your design.")))
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets because
     ;; we need to first determine where they are all connected!
-    (set-sheet-net-list! (sort-list (add-nets objects) refdes<?))
+    (set-sheet-net-list!
+     (sort-list (filter-map net-name nets) refdes<?))
     (set-sheet-net-attrib-list!
-     (sort-list (add-net-attribs objects) refdes<?))
+     (sort-list (delete-duplicates
+                 (map attrib-name (append-map object-attribs
+                                              (filter net? objects))))
+                refdes<?))
 
     (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
     (set-sheet-pin-attrib-list!
@@ -2609,7 +2604,7 @@ Please check your design.")))
     ;; connected!
 
     ;; Adds all nets from page to the net table.
-    (objects->net-table objects)
+    (objects->net-table nets)
 
     ;; Adds all pins from page to the pin table.
     (objects->pin-table objects))
