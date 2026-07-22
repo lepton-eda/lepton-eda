@@ -567,11 +567,6 @@ failure."
       (error-attrib-not-found name)))
 
 
-;;; Transforms GList of C strings into a list of Scheme strings.
-(define (glist->string-list *ls)
-  (glist->list *ls pointer->string))
-
-
 ;;; Returns the index of the string STR in the list LS.
 (define (string-list-id ls str)
   (or (list-index (lambda (s) (string= s str)) ls)
