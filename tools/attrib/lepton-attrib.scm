@@ -2602,23 +2602,22 @@ Please check your design.")))
   (for-each
    (lambda (page)
      (let ((objects (page-contents page)))
-       ;; Only traverse pages which are toplevel.
-       (when (toplevel-page? page)
-         ;; Adds all components from page to the component table.
-         (objects->component-table objects)
+       ;; Adds all components from page to the component table.
+       (objects->component-table objects)
 
-         ;; Note that this must be changed.  We need to input the
-         ;; entire project before doing anything with the nets
-         ;; because we need to first determine where they are all
-         ;; connected!
+       ;; Note that this must be changed.  We need to input the
+       ;; entire project before doing anything with the nets
+       ;; because we need to first determine where they are all
+       ;; connected!
 
-         ;; Adds all nets from page to the net table.
-         (objects->net-table objects)
+       ;; Adds all nets from page to the net table.
+       (objects->net-table objects)
 
-         ;; Adds all pins from page to the pin table.
-         (objects->pin-table objects))))
+       ;; Adds all pins from page to the pin table.
+       (objects->pin-table objects)))
 
-   (active-pages))
+   ;; Only traverse pages which are toplevel.
+   (filter toplevel-page? (active-pages)))
 
   ;; Initialize GTK window.
   (init-window)
