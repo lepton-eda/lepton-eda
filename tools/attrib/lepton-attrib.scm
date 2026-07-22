@@ -2475,92 +2475,92 @@ Please check your design.")))
    objects))
 
 
-;;; Process *OBJECTS and add attribs of pin ones to the pin table.
-(define (objects->pin-table *objects)
+;;; Process OBJECTS and add attribs of pin ones to the pin table.
+(define (objects->pin-table objects)
   (define *pin-table (pin-table))
 
   ;; Iterate through all objects found on page.
   (for-each
-   (lambda (*object)
-     ;; Now process objects found on page.
-     (when (and (true? (lepton_object_is_component *object))
-                (not (null-pointer?
-                      (lepton_object_get_attribs *object))))
-       (let ((refdes (component-refdes (pointer->object *object))))
-         ;; Don't process part if it lacks a refdes.
-         (when refdes
-           ;; Now iterate through lower level objects looking for
-           ;; pins.
-           (for-each
-            (lambda (*child-object)
-              (when (true? (lepton_object_is_pin *child-object))
-                ;; Found a pin.  First get its pinnumber.  Then
-                ;; get attribs and loop on them.
-                (let* ((pinnumber
-                        (find-object-attrib-value*
-                         (pointer->object *child-object)
-                         "pinnumber"))
-                       (*row-label
-                        (string->pointer
-                         (string-append refdes ":" pinnumber))))
-                  (for-each
-                   (lambda (*pin-attrib)
-                     (when (and (true? (lepton_object_is_text *pin-attrib))
-                                (not (null-pointer?
-                                      (lepton_object_get_text *pin-attrib))))
-                       ;; Found an attribute.
-                       (let* ((*attrib-text
-                               (g_strdup
-                                (lepton_text_object_get_string *pin-attrib)))
-                              (name (*str-attrib-name *attrib-text))
-                              (attrib-value (*str-attrib-value *attrib-text)))
+   (lambda (object)
+     (let ((*object (object->pointer object)))
+       ;; Now process objects found on page.
+       (when (and (true? (lepton_object_is_component *object))
+                  (not (null-pointer?
+                        (lepton_object_get_attribs *object))))
+         (let ((refdes (component-refdes (pointer->object *object))))
+           ;; Don't process part if it lacks a refdes.
+           (when refdes
+             ;; Now iterate through lower level objects looking for
+             ;; pins.
+             (for-each
+              (lambda (*child-object)
+                (when (true? (lepton_object_is_pin *child-object))
+                  ;; Found a pin.  First get its pinnumber.  Then
+                  ;; get attribs and loop on them.
+                  (let* ((pinnumber
+                          (find-object-attrib-value*
+                           (pointer->object *child-object)
+                           "pinnumber"))
+                         (*row-label
+                          (string->pointer
+                           (string-append refdes ":" pinnumber))))
+                    (for-each
+                     (lambda (*pin-attrib)
+                       (when (and (true? (lepton_object_is_text *pin-attrib))
+                                  (not (null-pointer?
+                                        (lepton_object_get_text *pin-attrib))))
+                         ;; Found an attribute.
+                         (let* ((*attrib-text
+                                 (g_strdup
+                                  (lepton_text_object_get_string *pin-attrib)))
+                                (name (*str-attrib-name *attrib-text))
+                                (attrib-value (*str-attrib-value *attrib-text)))
 
-                         (when (and name
-                                    (not (string= name "pinnumber"))
-                                    attrib-value)
-                           ;; Don't include "pinnumber" because it
-                           ;; is already in other master list.
-                           ;; Also must ensure that value is
-                           ;; non-null; certain symbols are not
-                           ;; well formed.
+                           (when (and name
+                                      (not (string= name "pinnumber"))
+                                      attrib-value)
+                             ;; Don't include "pinnumber" because it
+                             ;; is already in other master list.
+                             ;; Also must ensure that value is
+                             ;; non-null; certain symbols are not
+                             ;; well formed.
 
-                           ;; Get row and column where to put this attrib.
-                           (let ((row
-                                  (string-list-id
-                                   (sheet-pin-list)
-                                   (pointer->string *row-label)))
-                                 (column
-                                  (string-list-id
-                                   (sheet-pin-attrib-list)
-                                   name)))
-                             ;; Sanity check.
-                             (if (or (= row -1)
-                                     (= column -1))
-                                 (begin
-                                   ;; we didn't find the item in the table.
-                                   (format (current-error-port)
-                                           "objects->pin-table(): ")
-                                   (format (current-error-port)
-                                           (G_ "We didn't find either row or column in the lists!\n")))
+                             ;; Get row and column where to put this attrib.
+                             (let ((row
+                                    (string-list-id
+                                     (sheet-pin-list)
+                                     (pointer->string *row-label)))
+                                   (column
+                                    (string-list-id
+                                     (sheet-pin-attrib-list)
+                                     name)))
+                               ;; Sanity check.
+                               (if (or (= row -1)
+                                       (= column -1))
+                                   (begin
+                                     ;; we didn't find the item in the table.
+                                     (format (current-error-port)
+                                             "objects->pin-table(): ")
+                                     (format (current-error-port)
+                                             (G_ "We didn't find either row or column in the lists!\n")))
 
-                                 (set-table-cell-data! *pin-table
-                                                       row
-                                                       column
-                                                       (if attrib-value
-                                                           (string->pointer attrib-value)
-                                                           %null-pointer)
-                                                       *row-label
-                                                       (string->pointer name)))))
-                         (g_free *attrib-text))))
+                                   (set-table-cell-data! *pin-table
+                                                         row
+                                                         column
+                                                         (if attrib-value
+                                                             (string->pointer attrib-value)
+                                                             %null-pointer)
+                                                         *row-label
+                                                         (string->pointer name)))))
+                           (g_free *attrib-text))))
 
-                   (glist->list (lepton_object_get_attribs
-                                 *child-object)
-                                identity)))))
+                     (glist->list (lepton_object_get_attribs
+                                   *child-object)
+                                  identity)))))
 
-            (glist->list (lepton_component_object_get_contents *object)
-                         identity))))))
-
-   (glist->list *objects identity)))
+              (glist->list (lepton_component_object_get_contents *object)
+                           identity)))))))
+   objects))
 
 
 (define (activate *app *toplevel)
@@ -2606,9 +2606,8 @@ Please check your design.")))
   ;; Must iterate over all pages in design.
   (for-each
    (lambda (page)
-     (let* ((objects (page-contents page))
-            (*page (page->pointer page))
-            (*objects (lepton_page_objects *page)))
+     (let ((objects (page-contents page))
+           (*page (page->pointer page)))
        ;; Only traverse pages which are toplevel.
        (when  (zero? (lepton_page_get_page_control *page))
          ;; Adds all components from page to the component table.
@@ -2623,7 +2622,7 @@ Please check your design.")))
          (objects->net-table objects)
 
          ;; Adds all pins from page to the pin table.
-         (objects->pin-table *objects))))
+         (objects->pin-table objects))))
 
    (active-pages))
 
