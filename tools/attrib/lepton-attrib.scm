@@ -1026,14 +1026,13 @@ failure."
          (when refdes
            (for-each
             (lambda (primitive)
-              (let ((*component-primitive-object (object->pointer primitive)))
-               (when (true? (lepton_object_is_pin *component-primitive-object))
-                 (let ((*new-pin-attrib-list
-                        (pin->pin-attrib-list refdes
-                                              *component-primitive-object)))
-                   (update-pin-attribs *component-primitive-object
-                                       *new-pin-attrib-list)))))
-            (component-contents object))))))
+              (let* ((*component-primitive-object (object->pointer primitive))
+                     (*new-pin-attrib-list
+                      (pin->pin-attrib-list refdes
+                                            *component-primitive-object)))
+               (update-pin-attribs *component-primitive-object
+                                   *new-pin-attrib-list)))
+            (filter pin? (component-contents object)))))))
    objects))
 
 
