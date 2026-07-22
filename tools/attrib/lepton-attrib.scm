@@ -385,7 +385,7 @@ Lepton EDA homepage: ~S
   (define (page-with-missing-symbol? page)
     (any missing-symbol? (page-contents page)))
 
-  (any page-with-missing-symbol? (active-pages)))
+  (any page-with-missing-symbol? (project-pages)))
 
 
 (define (save-page page filename)
@@ -407,7 +407,7 @@ failure."
 
           (log! 'message (G_ "Could NOT save ~S") filename))))
 
-  (for-each save (active-pages)))
+  (for-each save (project-pages)))
 
 
 (define (show-name-value->symbol snv)
@@ -1126,6 +1126,15 @@ failure."
   (zero? (lepton_page_get_page_control (page->pointer page))))
 
 
+(define %project-pages '())
+
+(define (project-pages)
+  %project-pages)
+
+(define (set-project-pages! pages)
+  (set! %project-pages pages))
+
+
 ;;; Indicate if document is flagged as changed in the title.
 (define (set-title-changed changed?)
   (define *window-widget (window))
@@ -1166,7 +1175,7 @@ failure."
 
   ;; Iterate over all pages in design.
   ;; Only traverse pages which are toplevel.
-  (for-each update-design (filter toplevel-page? (active-pages)))
+  (for-each update-design (project-pages))
 
   ;; Save all pages in design.
   (save-pages)
@@ -2562,8 +2571,9 @@ Please check your design.")))
   (define *window-widget (attrib_window_new *app))
 
   (set-window! *window-widget)
+  (set-project-pages! (filter toplevel-page? (active-pages)))
 
-  (let* ((objects (append-map page-contents (active-pages)))
+  (let* ((objects (append-map page-contents (project-pages)))
          (components (filter component-with-attribs? objects)))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
@@ -2617,7 +2627,7 @@ Please check your design.")))
        (objects->pin-table objects)))
 
    ;; Only traverse pages which are toplevel.
-   (filter toplevel-page? (active-pages)))
+   (project-pages))
 
   ;; Initialize GTK window.
   (init-window)
@@ -2639,13 +2649,13 @@ Please check your design.")))
       (exit 0)))
 
   ;; Set the main window's title.
-  (let ((page-count (length (active-pages))))
+  (let ((page-count (length (project-pages))))
     (gtk_window_set_title
      *window-widget
      (string->pointer
       (cond
        ((= page-count 1)
-        (string-append (basename (page-filename (car (active-pages))))
+        (string-append (basename (page-filename (car (project-pages))))
                        " - "
                        %program-basename))
        ((> page-count 1)
