@@ -2369,62 +2369,57 @@ Please check your design.")))
          ;; in this component, and stick them into cells in the
          ;; table.
          (for-each
-          (lambda (*attrib)
-            (when (and (true? (lepton_object_is_text *attrib))
-                       (not (null-pointer?
-                             (lepton_object_get_text *attrib))))
-              ;; Found an attribute.
-              (let* ((*attrib-text
-                      (g_strdup (lepton_text_object_get_string *attrib)))
-                     (name (*str-attrib-name *attrib-text))
-                     (attrib-value (*str-attrib-value *attrib-text))
-                     (old-visibility
-                      (if (true? (lepton_text_object_is_visible *attrib))
-                          VISIBLE
-                          INVISIBLE))
-                     (old-show-name-value
-                      (lepton_text_object_get_show *attrib)))
+          (lambda (attrib)
+            (let* ((*attrib (object->pointer attrib))
+                   (*attrib-text
+                    (g_strdup (lepton_text_object_get_string *attrib)))
+                   (name (*str-attrib-name *attrib-text))
+                   (attrib-value (*str-attrib-value *attrib-text))
+                   (old-visibility
+                    (if (true? (lepton_text_object_is_visible *attrib))
+                        VISIBLE
+                        INVISIBLE))
+                   (old-show-name-value
+                    (lepton_text_object_get_show *attrib)))
 
-                ;; Don't include "refdes" or "slot" because they
-                ;; form the row name.  Also don't include "net"
-                ;; per bug found by Steve W.  4.3.2007 -- SDB.
-                (when (and name
-                           (not (string= name "refdes"))
-                           (not (string= name "net"))
-                           (not (string= name "slot")))
-                  ;; Get row and column where to put this
-                  ;; attrib.
+              ;; Don't include "refdes" or "slot" because they
+              ;; form the row name.  Also don't include "net"
+              ;; per bug found by Steve W.  4.3.2007 -- SDB.
+              (when (and name
+                         (not (string= name "refdes"))
+                         (not (string= name "net"))
+                         (not (string= name "slot")))
+                ;; Get row and column where to put this
+                ;; attrib.
 
-                  ;; Sanity check.
-                  (let ((row
-                         (string-list-id (sheet-component-list)
-                                         refdes))
-                        (column
-                         (string-list-id (sheet-component-attrib-list)
-                                         name)))
-                    (if (or (= row -1)
-                            (= column -1))
-                        (begin
-                          ;; we didn't find the item in the
-                          ;; table.
-                          (format (current-error-port)
-                                  "objects->component-table(): ")
-                          (format (current-error-port)
-                                  (G_ "We didn't find either row or column in the lists!\n")))
-                        (set-table-cell-data! *component-table
-                                              row
-                                              column
-                                              (if attrib-value
-                                                  (string->pointer attrib-value)
-                                                  %null-pointer)
-                                              (string->pointer refdes)
-                                              (string->pointer name)
-                                              #:visibility old-visibility
-                                              #:show old-show-name-value))))
-                (g_free *attrib-text))))
-          (glist->list (lepton_object_get_attribs
-                        (object->pointer object))
-                       identity)))))
+                ;; Sanity check.
+                (let ((row
+                       (string-list-id (sheet-component-list)
+                                       refdes))
+                      (column
+                       (string-list-id (sheet-component-attrib-list)
+                                       name)))
+                  (if (or (= row -1)
+                          (= column -1))
+                      (begin
+                        ;; we didn't find the item in the
+                        ;; table.
+                        (format (current-error-port)
+                                "objects->component-table(): ")
+                        (format (current-error-port)
+                                (G_ "We didn't find either row or column in the lists!\n")))
+                      (set-table-cell-data! *component-table
+                                            row
+                                            column
+                                            (if attrib-value
+                                                (string->pointer attrib-value)
+                                                %null-pointer)
+                                            (string->pointer refdes)
+                                            (string->pointer name)
+                                            #:visibility old-visibility
+                                            #:show old-show-name-value))))
+              (g_free *attrib-text)))
+          (object-attribs object)))))
    objects))
 
 
