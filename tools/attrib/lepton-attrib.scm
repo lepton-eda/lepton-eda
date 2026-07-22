@@ -934,7 +934,7 @@ failure."
 
 
 ;;; Updates attributes of *PIN in *TOPLEVEL using new
-;;; *PIN-ATTRIB-LIST.
+;;; PIN-ATTRIB-LIST.
 ;;;
 ;;; For each attrib string attached to the pin, the function
 ;;; updates it using the value held in new_pin_attrib_list.
@@ -949,17 +949,16 @@ failure."
 ;;; - If the attrib doesn't exist on pin, but is non-NULL in the
 ;;;   name=value pair, create an attrib object and add it to the
 ;;;   pin.
-(define (update-pin-attribs *pin *pin-attrib-list)
+(define (update-pin-attribs *pin pin-attrib-list)
   (when (null-pointer? *pin)
     (error "NULL pin."))
 
   ;; Loop on name=value pairs held in the pin attrib list.
-  (let loop ((*local-list *pin-attrib-list))
-    (unless (null-pointer? *local-list)
-      (let* ((*new-name-value-pair
-              (g_strdup (glist-data *local-list)))
-             (new-attrib-name (*str-attrib-name *new-name-value-pair))
-             (new-attrib-value (*str-attrib-value *new-name-value-pair))
+  (let loop ((ls pin-attrib-list))
+    (unless (null? ls)
+      (let* ((name-value-pair (car ls))
+             (new-attrib-name (str-attrib-name name-value-pair))
+             (new-attrib-value (str-attrib-value name-value-pair))
              (old-attrib-value
               (find-object-attrib-value (pointer->object *pin)
                                         new-attrib-name)))
@@ -995,8 +994,7 @@ failure."
                     #f)))
 
         ;; Free everything and iterate.
-        (g_free *new-name-value-pair)
-        (loop (glist-next *local-list))))))
+        (loop (cdr ls))))))
 
 
 (define (update-design-pins *page)
@@ -1031,7 +1029,7 @@ failure."
                       (pin->pin-attrib-list refdes
                                             *component-primitive-object)))
                (update-pin-attribs *component-primitive-object
-                                   *new-pin-attrib-list)))
+                                   (glist->string-list *new-pin-attrib-list))))
             (filter pin? (component-contents object)))))))
    objects))
 
