@@ -861,7 +861,7 @@ failure."
 
 
 
-;;; Returns a list of attributes attached to *PIN of the component
+;;; Returns a list of attributes attached to PIN of the component
 ;;; with reference designator REFDES.  The returned list is a
 ;;; GList where the data holds a name=value string.
 ;;; The algorithm is as follows:
@@ -870,9 +870,9 @@ failure."
 ;;; - Create a list of name=value pairs from entries in the
 ;;;   pin table on this row.
 ;;; - Return list of name=value pairs found.
-(define (pin->pin-attrib-list refdes *pin)
+(define (pin->pin-attrib-list refdes pin)
   (define pinnumber
-    (find-object-attrib-value* (pointer->object *pin) "pinnumber"))
+    (find-object-attrib-value* pin "pinnumber"))
 
   ;; First find position of this pin in the master pin list.
 
@@ -933,7 +933,7 @@ failure."
         %null-pointer)))
 
 
-;;; Updates attributes of *PIN in *TOPLEVEL using new
+;;; Updates attributes of PIN in *TOPLEVEL using new
 ;;; PIN-ATTRIB-LIST.
 ;;;
 ;;; For each attrib string attached to the pin, the function
@@ -949,10 +949,7 @@ failure."
 ;;; - If the attrib doesn't exist on pin, but is non-NULL in the
 ;;;   name=value pair, create an attrib object and add it to the
 ;;;   pin.
-(define (update-pin-attribs *pin pin-attrib-list)
-  (when (null-pointer? *pin)
-    (error "NULL pin."))
-
+(define (update-pin-attribs pin pin-attrib-list)
   ;; Loop on name=value pairs held in the pin attrib list.
   (let loop ((ls pin-attrib-list))
     (unless (null? ls)
@@ -960,23 +957,20 @@ failure."
              (new-attrib-name (str-attrib-name name-value-pair))
              (new-attrib-value (str-attrib-value name-value-pair))
              (old-attrib-value
-              (find-object-attrib-value (pointer->object *pin)
+              (find-object-attrib-value pin
                                         new-attrib-name)))
         ;; Four cases to consider: Case 1: old and new attribs exist
         (if (and old-attrib-value
                  new-attrib-value
                  (not (string-null? new-attrib-value)))
             ;; Simply write new attrib into place of old one.
-            (replace-attrib (pointer->object *pin)
-                            new-attrib-name
-                            new-attrib-value)
+            (replace-attrib pin new-attrib-name new-attrib-value)
             ;; Four cases to consider: Case 2: old attrib exists, new one
             ;; doesn't.
             (if (and old-attrib-value
                      (not new-attrib-value))
                 ;; Remove attrib from pin.
-                (remove-attrib (pointer->object *pin)
-                               new-attrib-name)
+                (remove-attrib pin new-attrib-name)
                 ;; Four cases to consider: Case 3: No old attrib, new one
                 ;; exists.
                 (if (and (not old-attrib-value)
@@ -984,7 +978,7 @@ failure."
                          ;; One last sanity check.
                          (not (string-null? new-attrib-value)))
                     ;; Add new attrib to pin.
-                    (add-object-attrib (pointer->object *pin)
+                    (add-object-attrib pin
                                        new-attrib-name
                                        new-attrib-value
                                        INVISIBLE
@@ -1023,12 +1017,10 @@ failure."
          ;; Make sure object component has a refdes.
          (when refdes
            (for-each
-            (lambda (primitive)
-              (let* ((*component-primitive-object (object->pointer primitive))
-                     (*new-pin-attrib-list
-                      (pin->pin-attrib-list refdes
-                                            *component-primitive-object)))
-               (update-pin-attribs *component-primitive-object
+            (lambda (pin)
+              (let ((*new-pin-attrib-list
+                     (pin->pin-attrib-list refdes pin)))
+               (update-pin-attribs pin
                                    (glist->string-list *new-pin-attrib-list))))
             (filter pin? (component-contents object)))))))
    objects))
