@@ -2563,8 +2563,6 @@ Please check your design.")))
 
 (define (activate *app *toplevel)
   (define *window-widget (attrib_window_new *app))
-  (define *pages
-    (lepton_list_get_glist (lepton_toplevel_get_pages *toplevel)))
 
   (set-window! *window-widget)
 
@@ -2605,24 +2603,25 @@ Please check your design.")))
 
   ;; Must iterate over all pages in design.
   (for-each
-   (lambda (*page)
-     ;; Only traverse pages which are toplevel.
-     (when  (zero? (lepton_page_get_page_control *page))
-       ;; Adds all components from page to the component table.
-       (objects->component-table (lepton_page_objects *page))
+   (lambda (page)
+     (let ((*page (page->pointer page)))
+       ;; Only traverse pages which are toplevel.
+       (when  (zero? (lepton_page_get_page_control *page))
+         ;; Adds all components from page to the component table.
+         (objects->component-table (lepton_page_objects *page))
 
-       ;; Note that this must be changed.  We need to input the
-       ;; entire project before doing anything with the nets
-       ;; because we need to first determine where they are all
-       ;; connected!
+         ;; Note that this must be changed.  We need to input the
+         ;; entire project before doing anything with the nets
+         ;; because we need to first determine where they are all
+         ;; connected!
 
-       ;; Adds all nets from page to the net table.
-       (objects->net-table (lepton_page_objects *page))
+         ;; Adds all nets from page to the net table.
+         (objects->net-table (lepton_page_objects *page))
 
-       ;; Adds all pins from page to the pin table.
-       (objects->pin-table (lepton_page_objects *page))))
+         ;; Adds all pins from page to the pin table.
+         (objects->pin-table (lepton_page_objects *page)))))
 
-   (glist->list *pages identity))
+   (active-pages))
 
   ;; Initialize GTK window.
   (init-window)
