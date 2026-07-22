@@ -628,19 +628,6 @@ failure."
              refdes))))
 
 
-;;; Adds the item *DATA to GList *LS.  It first passes through the
-;;; list to make sure that there are no duplications.
-(define (add-glist-item *ls *data)
-  (if (null-pointer? *ls)
-      (g_list_append %null-pointer (g_strdup *data))
-
-      ;; Otherwise, loop through list looking for duplicates.
-      (let* ((ls (glist->list *ls pointer->string)))
-        (if (member (pointer->string *data) ls)
-            *ls
-            (g_list_append *ls (g_strdup *data))))))
-
-
 ;;; Updates *OBJECT component attributes using the value held in
 ;;; the list of name=value attribute pairs
 ;;; *NEW-COMPONENT-ATTRIB-LIST.
@@ -2398,30 +2385,22 @@ Please check your design.")))
 ;;; - When we find a non-NULL text attrib, extract the attrib
 ;;;   name, and stick it into the global pin attrib list.
 (define (add-pin-attribs objects)
-  (define (*attrib-name attrib)
+  (define (pin-attrib-name attrib)
     (let ((name (attrib-name attrib)))
       ;; Don't include "pinnumber" because it is already in the
       ;; list of pin names.
       (and (not (string= name "pinnumber"))
-           (string->pointer name))))
-
+           name)))
 
   ;; Make sure every component object has a refdes.  Then iterate
   ;; through lower level objects looking for pins and their
   ;; attribs.
-  (define *attrib-name-ls
-    (filter-map
-     *attrib-name
-     (append-map object-attribs
-                 (filter pin?
-                         (append-map component-contents
-                                     (filter component-refdes objects))))))
-  (let loop ((ls *attrib-name-ls)
-             (*gls %null-pointer))
-    (if (null? ls)
-        *gls
-        (loop (cdr ls)
-              (add-glist-item *gls (car ls))))))
+  (filter-map
+   pin-attrib-name
+   (append-map object-attribs
+               (filter pin?
+                       (append-map component-contents
+                                   (filter component-refdes objects))))))
 
 
 
@@ -2667,7 +2646,7 @@ Please check your design.")))
 
     (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
     (set-sheet-pin-attrib-list!
-     (sort-list (glist->string-list (add-pin-attribs components))
+     (sort-list (delete-duplicates (add-pin-attribs components))
                 refdes<?)))
 
   ;; Create and load the tables.
