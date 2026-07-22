@@ -897,11 +897,11 @@ failure."
             ;; into new attrib list.
 
             ;; Init the new attrib list.
-            (let loop ((*new-attrib-list %null-pointer)
+            (let loop ((new-ls '())
                        (i 0)
                        (*local-attrib-list (sheet-pin-attrib-list)))
               (if (null-pointer? *local-attrib-list)
-                  *new-attrib-list
+                  new-ls
 
                   ;; Iterate over all possible attribs.  Take
                   ;; attrib name from column headings.
@@ -916,13 +916,11 @@ failure."
                               ;; Empty attrib.
                               ""))
                          (name-value-pair
-                          (string-append new-attrib-name "=" new-attrib-value))
-                         (*name-value-pair (string->pointer name-value-pair)))
+                          (string-append new-attrib-name "=" new-attrib-value)))
 
                     ;; Iterate.
                     ;; Add name=value to the new list.
-                    (loop (add-glist-item *new-attrib-list
-                                          *name-value-pair)
+                    (loop (cons name-value-pair new-ls)
                           (1+ i)
                           (glist-next *local-attrib-list)))))))
 
@@ -1018,10 +1016,8 @@ failure."
          (when refdes
            (for-each
             (lambda (pin)
-              (let ((*new-pin-attrib-list
-                     (pin->pin-attrib-list refdes pin)))
-               (update-pin-attribs pin
-                                   (glist->string-list *new-pin-attrib-list))))
+              (update-pin-attribs pin
+                                  (pin->pin-attrib-list refdes pin)))
             (filter pin? (component-contents object)))))))
    objects))
 
