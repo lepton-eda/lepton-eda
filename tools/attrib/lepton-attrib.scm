@@ -187,20 +187,20 @@
 
 
 ;;; Sorted list of all pin attribs used in design.
-(define %sheet-pin-attrib-list %null-pointer)
+(define %sheet-pin-attrib-list '())
 
 ;;; Gets the sheet pin attribute list.
 (define (sheet-pin-attrib-list)
   %sheet-pin-attrib-list)
 
-;;; Sets the sheet pin attribute list to *LS.
-(define (set-sheet-pin-attrib-list! *ls)
-  (set! %sheet-pin-attrib-list *ls))
+;;; Sets the sheet pin attribute list to LS.
+(define (set-sheet-pin-attrib-list! ls)
+  (set! %sheet-pin-attrib-list ls))
 
 
 ;;; Returns the count of sheet pin attribs.
 (define (sheet-pin-attrib-count)
-  (length (glist->list (sheet-pin-attrib-list) identity)))
+  (length (sheet-pin-attrib-list)))
 
 
 ;;; Whether the sheet was changed.  For 'file not saved' warning
@@ -893,7 +893,7 @@ failure."
             ;; Init the new attrib list.
             (let loop ((new-ls '())
                        (i 0)
-                       (ls (glist->string-list (sheet-pin-attrib-list))))
+                       (ls (sheet-pin-attrib-list)))
               (if (null? ls)
                   new-ls
 
@@ -1097,7 +1097,7 @@ failure."
   ;; Finally handle component pin sheet.
   (gtk-sheet->table (sheet 2)
                     (sheet-pin-list)
-                    (glist->string-list (sheet-pin-attrib-list))
+                    (sheet-pin-attrib-list)
                     (pin-table)
                     (sheet-pin-count)
                     (sheet-pin-attrib-count)))
@@ -2270,7 +2270,7 @@ Please check your design.")))
     (add-row-labels (pin-sheet) pin-count (sheet-pin-list))
     (add-column-labels (pin-sheet)
                        pin-attrib-count
-                       (glist->string-list (sheet-pin-attrib-list))))
+                       (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
   (for-each
@@ -2613,7 +2613,7 @@ Please check your design.")))
                                    (pointer->string *row-label)))
                                  (column
                                   (string-list-id
-                                   (glist->string-list (sheet-pin-attrib-list))
+                                   (sheet-pin-attrib-list)
                                    name)))
                              ;; Sanity check.
                              (if (or (= row -1)
@@ -2677,7 +2677,7 @@ Please check your design.")))
     (set-sheet-pin-list!
      (glist->string-list (sort-attrib-list (add-pins components))))
     (set-sheet-pin-attrib-list!
-     (sort-attrib-list (add-pin-attribs components))))
+     (glist->string-list (sort-attrib-list (add-pin-attribs components)))))
 
   ;; Create and load the tables.
   (set-component-table! (make-table (sheet-component-count)
