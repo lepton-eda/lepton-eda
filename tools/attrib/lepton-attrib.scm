@@ -2371,10 +2371,8 @@ Please check your design.")))
          (for-each
           (lambda (attrib)
             (let* ((*attrib (object->pointer attrib))
-                   (*attrib-text
-                    (g_strdup (lepton_text_object_get_string *attrib)))
-                   (name (*str-attrib-name *attrib-text))
-                   (attrib-value (*str-attrib-value *attrib-text))
+                   (name (attrib-name attrib))
+                   (value (attrib-value attrib))
                    (old-visibility
                     (if (true? (lepton_text_object_is_visible *attrib))
                         VISIBLE
@@ -2385,8 +2383,7 @@ Please check your design.")))
               ;; Don't include "refdes" or "slot" because they
               ;; form the row name.  Also don't include "net"
               ;; per bug found by Steve W.  4.3.2007 -- SDB.
-              (when (and name
-                         (not (string= name "refdes"))
+              (when (and (not (string= name "refdes"))
                          (not (string= name "net"))
                          (not (string= name "slot")))
                 ;; Get row and column where to put this
@@ -2411,14 +2408,13 @@ Please check your design.")))
                       (set-table-cell-data! *component-table
                                             row
                                             column
-                                            (if attrib-value
-                                                (string->pointer attrib-value)
+                                            (if value
+                                                (string->pointer value)
                                                 %null-pointer)
                                             (string->pointer refdes)
                                             (string->pointer name)
                                             #:visibility old-visibility
-                                            #:show old-show-name-value))))
-              (g_free *attrib-text)))
+                                            #:show old-show-name-value))))))
           (object-attribs object)))))
    objects))
 
