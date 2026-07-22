@@ -1124,6 +1124,9 @@ failure."
   %window)
 
 
+(define (toplevel-page? page)
+  (zero? (lepton_page_get_page_control (page->pointer page))))
+
 
 ;;; Indicate if document is flagged as changed in the title.
 (define (set-title-changed changed?)
@@ -1168,7 +1171,7 @@ failure."
    (lambda (page)
      (let ((*page (page->pointer page)))
        ;; Only traverse pages which are toplevel.
-       (when (zero? (lepton_page_get_page_control *page))
+       (when (toplevel-page? page)
          ;; Add all objects from page.
          (update-design *page))))
    (active-pages))
@@ -2606,10 +2609,9 @@ Please check your design.")))
   ;; Must iterate over all pages in design.
   (for-each
    (lambda (page)
-     (let ((objects (page-contents page))
-           (*page (page->pointer page)))
+     (let ((objects (page-contents page)))
        ;; Only traverse pages which are toplevel.
-       (when  (zero? (lepton_page_get_page_control *page))
+       (when (toplevel-page? page)
          ;; Adds all components from page to the component table.
          (objects->component-table objects)
 
