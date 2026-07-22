@@ -2675,7 +2675,7 @@ Please check your design.")))
      (sort-list (add-net-attribs objects) refdes<?))
 
     (set-sheet-pin-list!
-     (glist->string-list (sort-attrib-list (add-pins components))))
+     (sort-list (glist->string-list (add-pins components)) refdes<?))
     (set-sheet-pin-attrib-list!
      (glist->string-list (sort-attrib-list (add-pin-attribs components)))))
 
