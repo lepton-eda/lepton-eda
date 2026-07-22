@@ -2370,15 +2370,17 @@ Please check your design.")))
          ;; table.
          (for-each
           (lambda (attrib)
-            (let* ((*attrib (object->pointer attrib))
-                   (name (attrib-name attrib))
-                   (value (attrib-value attrib))
-                   (old-visibility
-                    (if (true? (lepton_text_object_is_visible *attrib))
-                        VISIBLE
-                        INVISIBLE))
-                   (old-show-name-value
-                    (lepton_text_object_get_show *attrib)))
+            (let ((name (attrib-name attrib))
+                  (value (attrib-value attrib))
+                  (old-visibility
+                   (if (text-visible? attrib)
+                       VISIBLE
+                       INVISIBLE))
+                  (old-show-name-value
+                   (case (text-attribute-mode attrib)
+                     ((name) SHOW_NAME)
+                     ((value) SHOW_VALUE)
+                     ((both) SHOW_NAME_VALUE))))
 
               ;; Don't include "refdes" or "slot" because they
               ;; form the row name.  Also don't include "net"
