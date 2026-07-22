@@ -1343,40 +1343,6 @@ failure."
   (member x %low-priority-attribs))
 
 
-(define (string-list<? *a *b)
-  (define *string-a (glist-data *a))
-  (define *string-b (glist-data *b))
-
-  (when (or (null-pointer? *string-a)
-            (null-pointer? *string-b))
-    (error "NULL string."))
-
-  (refdes<? (pointer->string *string-a)
-            (pointer->string *string-b)))
-
-
-(define (list->glist ls)
-  (let loop ((ls ls)
-             (*gls %null-pointer))
-    (if (null? ls)
-        *gls
-        (loop (cdr ls)
-              (g_list_append *gls (glist-data (car ls)))))))
-
-
-;;; Sorts *LS which is a double linked list and returns a new
-;;; linked list.
-(define (sort-attrib-list *ls)
-  (define *out-ls
-    (let loop ((*item *ls)
-               (*pointer-ls '()))
-      (if (null-pointer? *item)
-          *pointer-ls
-          (loop (glist-next *item) (cons *item *pointer-ls)))))
-
-  (list->glist (sort-list *out-ls string-list<?)))
-
-
 ;;; Compares strings A and B taking into account the lists of high
 ;;; and low priority attrib names.  When a string is included in
 ;;; the high priority list, and another one not, the former string
@@ -1559,21 +1525,6 @@ failure."
   (add-attrib))
 (define *callback-edit-add-attrib
   (procedure->pointer void callback-edit-add-attrib '(* * *)))
-
-
-;;; Deletes the item *NAME from a GList *LS.
-(define (delete-glist-item *ls *name)
-  ;; The comparison function for g_list_find_custom() should
-  ;; return 0 when the desired element is found.
-  (define (compare-c-strings *a *b)
-    (if (*string= *a *b) 0 1))
-  (define *compare-c-strings
-    (procedure->pointer int compare-c-strings '(* *)))
-  (define *item (g_list_find_custom *ls *name *compare-c-strings))
-
-  (if (null-pointer? *item)
-      *ls
-      (g_list_delete_link *ls *item)))
 
 
 (define (delete-component-attrib-column *sheet num)
