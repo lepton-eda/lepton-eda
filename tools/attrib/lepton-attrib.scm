@@ -2361,15 +2361,14 @@ Please check your design.")))
   '())
 
 
-;;; Processes OBJECTS and returns the GList of pin labels of the
+;;; Processes OBJECTS and returns the list of pin labels of the
 ;;; form "refdes:pinnumber".
 (define (add-pins objects)
-  (define (*pin-name pin)
+  (define (pin-name pin)
     (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
           (component (object-component pin)))
       (if pinnumber
-          (string->pointer
-           (string-append (component-refdes component) ":" pinnumber))
+          (string-append (component-refdes component) ":" pinnumber)
           (begin
             ;; Didn't find pinnumber.  Report error
             ;; to log.
@@ -2381,17 +2380,9 @@ Please check your design.")))
 
   ;; Make up a list of all pins.  Make sure every component object
   ;; has a refdes.
-  (define *pin-name-ls
-    (filter-map *pin-name
-                (filter pin? (append-map component-contents
-                                         (filter component-refdes objects)))))
-
-  (let loop ((ls *pin-name-ls)
-             (*gls %null-pointer))
-    (if (null? ls)
-        *gls
-        (loop (cdr ls)
-              (add-glist-item *gls (car ls))))))
+  (filter-map pin-name
+              (filter pin? (append-map component-contents
+                                       (filter component-refdes objects)))))
 
 
 ;;; Processes OBJECTS and adds the list of pin attributes.  It
@@ -2674,8 +2665,7 @@ Please check your design.")))
     (set-sheet-net-attrib-list!
      (sort-list (add-net-attribs objects) refdes<?))
 
-    (set-sheet-pin-list!
-     (sort-list (glist->string-list (add-pins components)) refdes<?))
+    (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
     (set-sheet-pin-attrib-list!
      (sort-list (glist->string-list (add-pin-attribs components))
                 refdes<?)))
