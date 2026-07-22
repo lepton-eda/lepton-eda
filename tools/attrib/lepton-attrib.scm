@@ -1169,12 +1169,9 @@ failure."
   ;; Iterate over all pages in design.
   (for-each
    (lambda (page)
-     (let ((*page (page->pointer page)))
-       ;; Only traverse pages which are toplevel.
-       (when (toplevel-page? page)
-         ;; Add all objects from page.
-         (update-design *page))))
-   (active-pages))
+     (update-design (page->pointer page)))
+   ;; Only traverse pages which are toplevel.
+   (filter toplevel-page? (active-pages)))
 
   ;; Save all pages in design.
   (save-pages)
