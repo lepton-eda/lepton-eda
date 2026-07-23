@@ -2416,7 +2416,9 @@ Please check your design.")))
 
 ;;; Process OBJECTS and add attribs of net ones to the net table.
 (define (objects->net-table objects)
-  (define *net-table (net-table))
+  (define *net-table
+    (make-table (sheet-net-count)
+                (sheet-net-attrib-count)))
 
   ;; Iterate through all objects found on page.
   (for-each
@@ -2448,7 +2450,9 @@ Please check your design.")))
                                           (string->pointer netname)
                                           (string->pointer name)))))))
         (object-attribs object))))
-   objects))
+   objects)
+
+  *net-table)
 
 
 ;;; Process OBJECTS and add attribs of pin ones to the pin table.
@@ -2555,8 +2559,6 @@ Please check your design.")))
                 refdes<?))
 
     ;; Create and load the tables.
-    (set-net-table! (make-table (sheet-net-count)
-                                (sheet-net-attrib-count)))
     (set-pin-table! (make-table (sheet-pin-count)
                                 (sheet-pin-attrib-count)))
 
@@ -2571,7 +2573,7 @@ Please check your design.")))
     ;; connected!
 
     ;; Adds all nets from page to the net table.
-    (objects->net-table nets)
+    (set-net-table! (objects->net-table nets))
 
     ;; Adds all pins from page to the pin table.
     (objects->pin-table components))
