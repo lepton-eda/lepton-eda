@@ -2159,6 +2159,33 @@ failure."
                  show-mode))
 
 
+;;; Put values of COMPONENTS in the individual cells of the
+;;; component sheet.
+(define (component-list->sheet components *sheet)
+  (let loop-over-components ((cls components))
+    (unless (null? cls)
+      (let* ((component (car cls))
+             (row (string-list-id (sheet-component-list)
+                                  (component-refdes component)))
+             (attribs (sort-list
+                       (delete-duplicates
+                        (filter ordinary-attrib-name
+                                (object-attribs component))
+                        attrib-name=)
+                       attrib-name<)))
+        ;; For now, loop only over attached attribs, but it can
+        ;; change in future.
+        (let loop-over-attribs ((als attribs))
+          (unless (null? als)
+            (let* ((attrib (car als))
+                   (column (string-list-id (sheet-component-attrib-list)
+                                           (attrib-name attrib))))
+
+              (attrib->sheet-cell-item attrib *sheet row column)
+              (loop-over-attribs (cdr als)))))
+        (loop-over-components (cdr cls))))))
+
+
 ;;; Adds all items to the top level window.
 (define (add-items components)
   (define *window (window))
@@ -2235,28 +2262,7 @@ Please check your design.")))
                        (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
-  (let loop-over-components ((cls components))
-    (unless (null? cls)
-      (let* ((component (car cls))
-             (row (string-list-id (sheet-component-list)
-                                  (component-refdes component)))
-             (attribs (sort-list
-                       (delete-duplicates
-                        (filter ordinary-attrib-name
-                                (object-attribs component))
-                        attrib-name=)
-                       attrib-name<)))
-        ;; For now, loop only over attached attribs, but it can
-        ;; change in future.
-        (let loop-over-attribs ((als attribs))
-          (unless (null? als)
-            (let* ((attrib (car als))
-                   (column (string-list-id (sheet-component-attrib-list)
-                                           (attrib-name attrib))))
-
-              (attrib->sheet-cell-item attrib (component-sheet) row column)
-              (loop-over-attribs (cdr als)))))
-        (loop-over-components (cdr cls)))))
+  (component-list->sheet components (component-sheet))
 
   ;; Net sheet: put values in the individual cells
   (for-each
