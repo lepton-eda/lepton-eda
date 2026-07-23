@@ -1540,7 +1540,7 @@ failure."
 (define (delete-component-attrib-column *sheet num)
   ;; Get name (label) of the column to delete from the gtk sheet.
   (define *attrib-name
-    (g_strdup (gtk_sheet_column_button_get_label *sheet num)))
+    (gtk_sheet_column_button_get_label *sheet num))
 
   (if (null-pointer? *attrib-name)
       (begin
@@ -1568,8 +1568,6 @@ failure."
          (delete (pointer->string *attrib-name)
                  (sheet-component-attrib-list)
                  string=))
-
-        (g_free *attrib-name)
 
         ;; Use the copy made above as the current TABLE array.
         (set-component-table! *new-table)
