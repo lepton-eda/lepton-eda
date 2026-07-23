@@ -2219,16 +2219,16 @@ Please check your design.")))
     (unless (null? cls)
       (let* ((component (car cls))
              (row (string-list-id (sheet-component-list)
-                                  (component-refdes component))))
+                                  (component-refdes component)))
+             (attribs (sort-list
+                       (delete-duplicates
+                        (filter ordinary-attrib-name
+                                (object-attribs component))
+                        attrib-name=)
+                       attrib-name<)))
         ;; For now, loop only over attached attribs, but it can
         ;; change in future.
-        (let loop-over-attribs
-            ((als (sort-list
-                   (delete-duplicates
-                    (filter ordinary-attrib-name
-                            (object-attribs component))
-                    attrib-name=)
-                   attrib-name<)))
+        (let loop-over-attribs ((als attribs))
           (unless (null? als)
             (let* ((attrib (car als))
                    (column (string-list-id (sheet-component-attrib-list)
