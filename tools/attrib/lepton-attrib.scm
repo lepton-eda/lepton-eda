@@ -2457,7 +2457,9 @@ Please check your design.")))
 
 ;;; Process OBJECTS and add attribs of pin ones to the pin table.
 (define (objects->pin-table objects)
-  (define *pin-table (pin-table))
+  (define *pin-table
+    (make-table (sheet-pin-count)
+                (sheet-pin-attrib-count)))
 
   ;; Iterate through all objects found on page.
   (for-each
@@ -2517,7 +2519,9 @@ Please check your design.")))
                (object-attribs pin))))
 
           (filter pin? (component-contents object))))))
-   objects))
+   objects)
+
+  *pin-table)
 
 
 (define (activate *app *toplevel)
@@ -2558,11 +2562,6 @@ Please check your design.")))
      (sort-list (delete-duplicates (add-pin-attribs components))
                 refdes<?))
 
-    ;; Create and load the tables.
-    (set-pin-table! (make-table (sheet-pin-count)
-                                (sheet-pin-attrib-count)))
-
-    ;; Must iterate over all pages in design.
 
     ;; Adds all components from page to the component table.
     (set-component-table! (objects->component-table components))
@@ -2576,7 +2575,7 @@ Please check your design.")))
     (set-net-table! (objects->net-table nets))
 
     ;; Adds all pins from page to the pin table.
-    (objects->pin-table components))
+    (set-pin-table! (objects->pin-table components)))
 
   ;; Initialize GTK window.
   (init-window)
