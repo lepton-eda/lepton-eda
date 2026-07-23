@@ -2159,6 +2159,28 @@ failure."
                  show-mode))
 
 
+;;; The list of attribs and the list of attrib names are sorted
+;;; using the same sorting function which allows to simplify the
+;;; process loop.
+(define (attrib-list->table-row attribs)
+  (let loop ((name-ls (sheet-component-attrib-list))
+             (attrib-ls attribs)
+             (result-ls '()))
+    (if (null? name-ls)
+        (reverse result-ls)
+        (let ((names-match?
+               (and (not (null? attrib-ls))
+                    (string=? (car name-ls)
+                              (attrib-name (car attrib-ls))))))
+          (loop (cdr name-ls)
+                (if names-match?
+                    (cdr attrib-ls)
+                    attrib-ls)
+                (cons (and names-match?
+                           (car attrib-ls))
+                      result-ls))))))
+
+
 ;;; Put values of COMPONENTS in the individual cells of the
 ;;; component sheet.
 (define (component-list->sheet components *sheet)
@@ -2176,13 +2198,14 @@ failure."
         ;; For now, loop only over attached attribs, but it can
         ;; change in future.
         (let loop-over-attribs ((als attribs))
-          (unless (null? als)
-            (let* ((attrib (car als))
-                   (column (string-list-id (sheet-component-attrib-list)
-                                           (attrib-name attrib))))
+          (if (null? als)
+              (attrib-list->table-row attribs)
+              (let* ((attrib (car als))
+                     (column (string-list-id (sheet-component-attrib-list)
+                                             (attrib-name attrib))))
 
-              (attrib->sheet-cell-item attrib *sheet row column)
-              (loop-over-attribs (cdr als)))))
+                (attrib->sheet-cell-item attrib *sheet row column)
+                (loop-over-attribs (cdr als)))))
         (loop-over-components (cdr cls))))))
 
 
