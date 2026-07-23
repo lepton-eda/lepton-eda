@@ -1500,15 +1500,14 @@ failure."
 
       (set-sheet-component-attrib-list!
        (sort-list
-        (cons (pointer->string *name) (sheet-component-attrib-list))
+        (cons name (sheet-component-attrib-list))
         priority-or-refdes<?))
 
       ;; Now, determine what index the new attrib ended up at.
       ;; This is necessary to tell gtk_sheet_insert_columns
       ;; where the data should be shifted.
       (let ((new-index
-             (string-list-id (sheet-component-attrib-list)
-                             (pointer->string *name))))
+             (string-list-id (sheet-component-attrib-list) name)))
 
         ;; Resize table to accomodate new attrib column.
         (set-component-table!
