@@ -2139,6 +2139,26 @@ failure."
   (priority-or-refdes<? (attrib-name a) (attrib-name b)))
 
 
+(define (attrib->sheet-cell-item attrib *sheet row column)
+  (define text (attrib-value attrib))
+  (define visibility
+    (if (text-visible? attrib)
+        VISIBLE
+        INVISIBLE))
+  (define show-mode
+    (case (text-attribute-mode attrib)
+      ((name) SHOW_NAME)
+      ((value) SHOW_VALUE)
+      ((both) SHOW_NAME_VALUE)))
+
+  (add-cell-item *sheet
+                 row
+                 column
+                 (string->pointer text)
+                 visibility
+                 show-mode))
+
+
 ;;; Adds all items to the top level window.
 (define (add-items components)
   (define *window (window))
@@ -2232,24 +2252,9 @@ Please check your design.")))
           (unless (null? als)
             (let* ((attrib (car als))
                    (column (string-list-id (sheet-component-attrib-list)
-                                           (attrib-name attrib)))
-                   (text (attrib-value attrib))
-                   (visibility
-                    (if (text-visible? attrib)
-                        VISIBLE
-                        INVISIBLE))
-                   (show-mode
-                    (case (text-attribute-mode attrib)
-                      ((name) SHOW_NAME)
-                      ((value) SHOW_VALUE)
-                      ((both) SHOW_NAME_VALUE))))
+                                           (attrib-name attrib))))
 
-              (add-cell-item (component-sheet)
-                             row
-                             column
-                             (string->pointer text)
-                             visibility
-                             show-mode)
+              (attrib->sheet-cell-item attrib (component-sheet) row column)
               (loop-over-attribs (cdr als)))))
         (loop-over-components (cdr cls)))))
 
