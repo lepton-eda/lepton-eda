@@ -2197,15 +2197,13 @@ failure."
                        attrib-name<)))
         ;; For now, loop only over attached attribs, but it can
         ;; change in future.
-        (let loop-over-attribs ((als attribs))
-          (if (null? als)
-              (attrib-list->table-row attribs)
-              (let* ((attrib (car als))
-                     (column (string-list-id (sheet-component-attrib-list)
-                                             (attrib-name attrib))))
-
-                (attrib->sheet-cell-item attrib *sheet row column)
-                (loop-over-attribs (cdr als)))))
+        (let ((table-row-ls (attrib-list->table-row attribs)))
+          (do ((ls table-row-ls (cdr ls))
+               (column 0 (1+ column)))
+              ((null? ls) table-row-ls)
+            (let ((attrib (car ls)))
+              (when attrib
+                (attrib->sheet-cell-item attrib *sheet row column)))))
         (loop-over-components (cdr cls))))))
 
 
