@@ -2346,7 +2346,9 @@ Please check your design.")))
 ;;; Process OBJECTS and add attribs of component ones to the
 ;;; component table.
 (define (objects->component-table objects)
-  (define *component-table (component-table))
+  (define *component-table
+    (make-table (sheet-component-count)
+                (sheet-component-attrib-count)))
 
   ;; Iterate through all objects found on page.
   (for-each
@@ -2407,7 +2409,9 @@ Please check your design.")))
                                             #:visibility old-visibility
                                             #:show old-show-name-value))))))
           (object-attribs object)))))
-   objects))
+   objects)
+
+  *component-table)
 
 
 ;;; Process OBJECTS and add attribs of net ones to the net table.
@@ -2551,8 +2555,6 @@ Please check your design.")))
                 refdes<?))
 
     ;; Create and load the tables.
-    (set-component-table! (make-table (sheet-component-count)
-                                      (sheet-component-attrib-count)))
     (set-net-table! (make-table (sheet-net-count)
                                 (sheet-net-attrib-count)))
     (set-pin-table! (make-table (sheet-pin-count)
@@ -2561,7 +2563,7 @@ Please check your design.")))
     ;; Must iterate over all pages in design.
 
     ;; Adds all components from page to the component table.
-    (objects->component-table components)
+    (set-component-table! (objects->component-table components))
 
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets
