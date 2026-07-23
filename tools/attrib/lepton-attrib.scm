@@ -2471,19 +2471,17 @@ Please check your design.")))
              ;; Now iterate through lower level objects looking for
              ;; pins.
              (for-each
-              (lambda (child-object)
-                (let ((*child-object (object->pointer child-object)))
-                  ;; First get pin pinnumber.  Then get attribs
-                  ;; and loop on them.
-                  (let* ((pinnumber
-                          (find-object-attrib-value*
-                           (pointer->object *child-object)
-                           "pinnumber"))
-                         (*row-label
-                          (string->pointer
-                           (string-append refdes ":" pinnumber))))
-                    (for-each
-                     (lambda (*pin-attrib)
+              (lambda (pin)
+                ;; First get pin pinnumber.  Then get attribs
+                ;; and loop on them.
+                (let* ((pinnumber
+                        (find-object-attrib-value* pin "pinnumber"))
+                       (*row-label
+                        (string->pointer
+                         (string-append refdes ":" pinnumber))))
+                  (for-each
+                   (lambda (pin-attrib)
+                     (let ((*pin-attrib (object->pointer pin-attrib)))
                        (when (and (true? (lepton_object_is_text *pin-attrib))
                                   (not (null-pointer?
                                         (lepton_object_get_text *pin-attrib))))
@@ -2530,11 +2528,9 @@ Please check your design.")))
                                                              %null-pointer)
                                                          *row-label
                                                          (string->pointer name)))))
-                           (g_free *attrib-text))))
+                           (g_free *attrib-text)))))
 
-                     (glist->list (lepton_object_get_attribs
-                                   *child-object)
-                                  identity)))))
+                   (object-attribs pin))))
 
               (filter pin? (component-contents object))))))))
    objects))
