@@ -2539,8 +2539,7 @@ Please check your design.")))
     ;; treated properly since they may have the same default
     ;; refdes.
     (set-sheet-component-list!
-     (sort-list (delete-duplicates (filter-map component-refdes
-                                               components))
+     (sort-list (filter-map component-refdes components)
                 refdes<?))
 
     (set-sheet-component-attrib-list!
