@@ -2471,9 +2471,7 @@ Please check your design.")))
             ;; and loop on them.
             (let* ((pinnumber
                     (find-object-attrib-value* pin "pinnumber"))
-                   (*row-label
-                    (string->pointer
-                     (string-append refdes ":" pinnumber))))
+                   (row-label (string-append refdes ":" pinnumber)))
               (for-each
                (lambda (pin-attrib)
                  ;; Found an attribute.
@@ -2489,9 +2487,8 @@ Please check your design.")))
 
                      ;; Get row and column where to put this attrib.
                      (let ((row
-                            (string-list-id
-                             (sheet-pin-list)
-                             (pointer->string *row-label)))
+                            (string-list-id (sheet-pin-list)
+                                            row-label))
                            (column
                             (string-list-id
                              (sheet-pin-attrib-list)
@@ -2512,7 +2509,7 @@ Please check your design.")))
                                                  (if value
                                                      (string->pointer value)
                                                      %null-pointer)
-                                                 *row-label
+                                                 (string->pointer row-label)
                                                  (string->pointer name)))))))
 
                (object-attribs pin))))
