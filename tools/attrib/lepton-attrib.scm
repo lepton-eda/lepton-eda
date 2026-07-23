@@ -2524,6 +2524,10 @@ Please check your design.")))
   *pin-table)
 
 
+(define (component-refdes<? a b)
+  (refdes<? (component-refdes a) (component-refdes b)))
+
+
 (define (activate *app *toplevel)
   (define *window-widget (attrib_window_new *app))
 
@@ -2531,15 +2535,16 @@ Please check your design.")))
   (set-project-pages! (filter toplevel-page? (active-pages)))
 
   (let* ((objects (append-map page-contents (project-pages)))
-         (components (filter component-with-refdes? objects))
+         (components
+          (sort-list (filter component-with-refdes? objects)
+                     component-refdes<?))
          (nets (filter net? objects)))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
     ;; have the same refdes.  Unnamed components are also not
     ;; treated properly since they may have the same default
     ;; refdes.
-    (set-sheet-component-list!
-     (sort-list (map component-refdes components) refdes<?))
+    (set-sheet-component-list! (map component-refdes components))
 
     (set-sheet-component-attrib-list!
      (sort-list (add-component-attribs components)
