@@ -438,9 +438,9 @@ failure."
   (str-attrib-value (pointer->string *name-value)))
 
 
-(define (component-with-attribs? object)
+(define (component-with-refdes? object)
   (and (component? object)
-       (not (null? (object-attribs object)))))
+       (component-refdes object)))
 
 
 (define (find-attrib attribs name)
@@ -2531,7 +2531,7 @@ Please check your design.")))
   (set-project-pages! (filter toplevel-page? (active-pages)))
 
   (let* ((objects (append-map page-contents (project-pages)))
-         (components (filter component-with-attribs? objects))
+         (components (filter component-with-refdes? objects))
          (nets (filter net? objects)))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
@@ -2539,8 +2539,7 @@ Please check your design.")))
     ;; treated properly since they may have the same default
     ;; refdes.
     (set-sheet-component-list!
-     (sort-list (filter-map component-refdes components)
-                refdes<?))
+     (sort-list (map component-refdes components) refdes<?))
 
     (set-sheet-component-attrib-list!
      (sort-list (add-component-attribs components)
