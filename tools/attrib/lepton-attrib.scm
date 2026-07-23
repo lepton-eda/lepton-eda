@@ -2131,12 +2131,18 @@ failure."
                                        ((= show-name-value SHOW_NAME) 'red)
                                        ((= show-name-value SHOW_VALUE) 'black)))))
 
+(define (attrib-name= a b)
+  (string= (attrib-name a) (attrib-name b)))
+
+
+(define (attrib-name< a b)
+  (priority-or-refdes<? (attrib-name a) (attrib-name b)))
+
 
 ;;; Adds all items to the top level window.
-(define (add-items)
+(define (add-items components)
   (define *window (window))
 
-  (define *component-table (component-table))
   (define (component-sheet) (sheet 0))
   (define component-count (sheet-component-count))
   (define component-attrib-count (sheet-component-attrib-count))
@@ -2209,23 +2215,43 @@ Please check your design.")))
                        (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *component-table i j))
-              (visibility (cell-visibility *component-table i j))
-              (show-name-value (cell-show *component-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (component-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota component-attrib-count)))
-   (iota component-count))
+  (let loop-over-components ((cls components))
+    (unless (null? cls)
+      (let* ((component (car cls))
+             (row (string-list-id (sheet-component-list)
+                                  (component-refdes component))))
+        ;; For now, loop only over attached attribs, but it can
+        ;; change in future.
+        (let loop-over-attribs
+            ((als (sort-list
+                   (delete-duplicates
+                    (filter ordinary-attrib-name
+                            (object-attribs component))
+                    attrib-name=)
+                   attrib-name<)))
+          (unless (null? als)
+            (let* ((attrib (car als))
+                   (column (string-list-id (sheet-component-attrib-list)
+                                           (attrib-name attrib)))
+                   (text (attrib-value attrib))
+                   (visibility
+                    (if (text-visible? attrib)
+                        VISIBLE
+                        INVISIBLE))
+                   (show-mode
+                    (case (text-attribute-mode attrib)
+                      ((name) SHOW_NAME)
+                      ((value) SHOW_VALUE)
+                      ((both) SHOW_NAME_VALUE))))
+
+              (add-cell-item (component-sheet)
+                             row
+                             column
+                             (string->pointer text)
+                             visibility
+                             show-mode)
+              (loop-over-attribs (cdr als)))))
+        (loop-over-components (cdr cls)))))
 
   ;; Net sheet: put values in the individual cells
   (for-each
@@ -2578,20 +2604,20 @@ Please check your design.")))
     (set-net-table! (objects->net-table nets))
 
     ;; Adds all pins from page to the pin table.
-    (set-pin-table! (objects->pin-table components)))
+    (set-pin-table! (objects->pin-table components))
 
-  ;; Initialize GTK window.
-  (init-window)
+    ;; Initialize GTK window.
+    (init-window)
 
-  ;; Init menu functions.
-  (init-callbacks)
+    ;; Init menu functions.
+    (init-callbacks)
 
-  (init-window-widgets)
+    (init-window-widgets)
 
-  ;; Update windows.
-  ;; This updates the top level stuff, and then calls another
-  ;; function to update the GtkSheet itself.
-  (add-items)
+    ;; Update windows.
+    ;; This updates the top level stuff, and then calls another
+    ;; function to update the GtkSheet itself.
+    (add-items components))
   ;; Verify correctness of entire design.
   (when (design-has-missing-symbols?)
     ;; Dialog gives user option to quit.
