@@ -290,15 +290,15 @@
 
 
 ;;; 2d array of component attribs.
-(define %component-table %null-pointer)
+(define %component-**table %null-pointer)
 
 ;;; Returns the component table.
-(define (component-table)
-  %component-table)
+(define (component-**table)
+  %component-**table)
 
 ;;; Sets the component table to *TABLE.
-(define (set-component-table! *table)
-  (set! %component-table *table))
+(define (set-component-**table! *table)
+  (set! %component-**table *table))
 
 
 ;;; 2d array of net attribs.
@@ -718,11 +718,11 @@ failure."
              (visibility
               (if (not new-attrib-value)
                   0
-                  (cell-visibility (component-table) row column)))
+                  (cell-visibility (component-**table) row column)))
              (show-name-value
               (if (not new-attrib-value)
                   0
-                  (cell-show (component-table) row column))))
+                  (cell-show (component-**table) row column))))
 
         ;; Four cases to consider: Case 1.
         (if (and old-attrib-value
@@ -824,7 +824,7 @@ failure."
            (update-component-attribs
             object
             (table-row->attrib-pair-list
-             (component-table)
+             (component-**table)
              (string-list-id (sheet-component-list) refdes)
              (sheet-component-attrib-count)))
 
@@ -1065,7 +1065,7 @@ failure."
   (gtk-sheet->table (sheet 0)
                     (sheet-component-list)
                     (sheet-component-attrib-list)
-                    (component-table)
+                    (component-**table)
                     (sheet-component-count)
                     (sheet-component-attrib-count))
 
@@ -1195,7 +1195,7 @@ failure."
 (define (export-components)
   (define rows-number (sheet-component-count))
   (define columns-number (sheet-component-attrib-count))
-  (define *component-table (component-table))
+  (define *component-table (component-**table))
 
   (define (id->attrib-name id)
     (list-ref (sheet-component-attrib-list) id))
@@ -1507,8 +1507,8 @@ failure."
              (string-list-id (sheet-component-attrib-list) name)))
 
         ;; Resize table to accomodate new attrib column.
-        (set-component-table!
-         (resize-table (component-table)
+        (set-component-**table!
+         (resize-table (component-**table)
                        (sheet-component-count)
                        old-component-attrib-count
                        (sheet-component-attrib-count)))
@@ -1551,12 +1551,12 @@ failure."
       ;; Make a copy of the TABLE array, minus data in column to
       ;; delete.
       (let ((*new-table
-             (copy-table/delete-column (component-table)
+             (copy-table/delete-column (component-**table)
                                        num
                                        (sheet-component-count)
                                        (sheet-component-attrib-count))))
         ;; Destroy the current TABLE array:
-        (destroy-table (component-table)
+        (destroy-table (component-**table)
                        (sheet-component-count)
                        (sheet-component-attrib-count))
 
@@ -1566,7 +1566,7 @@ failure."
                  string=))
 
         ;; Use the copy made above as the current TABLE array.
-        (set-component-table! *new-table)
+        (set-component-**table! *new-table)
 
         ;; Delete column on gtksheet.
         (gtk_sheet_delete_columns *sheet num 1)
@@ -1653,7 +1653,7 @@ failure."
 (define (set-cell-attrib-visibility page-id row column visible show)
   (define *table
     (cond
-     ((= page-id 0) (component-table))
+     ((= page-id 0) (component-**table))
      ((= page-id 1) (net-table))
      ((= page-id 2) (pin-table))
      (else #f)))
@@ -2629,7 +2629,7 @@ Please check your design.")))
 
 
     ;; Adds all components from page to the component table.
-    (set-component-table! (objects->component-table components))
+    (set-component-**table! (objects->component-table components))
 
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets
