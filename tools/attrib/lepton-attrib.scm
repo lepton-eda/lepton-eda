@@ -2181,9 +2181,7 @@ failure."
                       result-ls))))))
 
 
-;;; Put values of COMPONENTS in the individual cells of the
-;;; component sheet.
-(define (component-list->sheet components *sheet)
+(define (component-list->table components)
   (define (make-component-row component)
     (cons component
           (attrib-list->table-row
@@ -2193,9 +2191,12 @@ failure."
              attrib-name=)
             attrib-name<))))
 
-  (define component-table
-    (map make-component-row components))
+  (map make-component-row components))
 
+
+;;; Put values of COMPONENT-TABLE in the individual cells of the
+;;; component *SHEET.
+(define (component-table->sheet component-table *sheet)
   (do ((cls (map cdr component-table) (cdr cls))
        (row 0 (1+ row)))
       ((null? cls) component-table)
@@ -2285,7 +2286,8 @@ Please check your design.")))
                        (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
-  (component-list->sheet components (component-sheet))
+  (component-table->sheet (component-list->table components)
+                          (component-sheet))
 
   ;; Net sheet: put values in the individual cells
   (for-each
