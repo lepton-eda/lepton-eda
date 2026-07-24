@@ -1574,6 +1574,22 @@ failure."
                        (sheet-component-count)
                        (sheet-component-attrib-count))
 
+        ;; Component row list is (component attrib1 ... attribN)
+        ;; so we add 1 here.
+        (set-component-table!
+         (let ((pos (1+ num)))
+           (map (lambda (cls)
+                  (let* ((head (list-head cls pos))
+                         (tail (list-tail cls pos))
+                         (attrib (car tail)))
+                    ;; Really remove the attribute.
+                    (when attrib
+                      (let ((page (object-page attrib))
+                            (component (attrib-attachment attrib)))
+                        (detach-attribs! component attrib)
+                        (page-remove! page attrib)))
+                    (append head (cdr tail))))
+                (component-table))))
         (set-sheet-component-attrib-list!
          (delete (pointer->string *attrib-name)
                  (sheet-component-attrib-list)
