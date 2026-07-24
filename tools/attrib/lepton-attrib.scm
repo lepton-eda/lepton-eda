@@ -2184,27 +2184,29 @@ failure."
 ;;; Put values of COMPONENTS in the individual cells of the
 ;;; component sheet.
 (define (component-list->sheet components *sheet)
-  (let loop-over-components ((cls components))
-    (unless (null? cls)
-      (let* ((component (car cls))
-             (row (string-list-id (sheet-component-list)
-                                  (component-refdes component)))
-             (attribs (sort-list
-                       (delete-duplicates
-                        (filter ordinary-attrib-name
-                                (object-attribs component))
-                        attrib-name=)
-                       attrib-name<)))
-        ;; For now, loop only over attached attribs, but it can
-        ;; change in future.
-        (let ((table-row-ls (attrib-list->table-row attribs)))
-          (do ((ls table-row-ls (cdr ls))
-               (column 0 (1+ column)))
-              ((null? ls) table-row-ls)
-            (let ((attrib (car ls)))
-              (when attrib
-                (attrib->sheet-cell-item attrib *sheet row column)))))
-        (loop-over-components (cdr cls))))))
+  (define (make-component-row component)
+    (cons component
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates
+             (filter ordinary-attrib-name (object-attribs component))
+             attrib-name=)
+            attrib-name<))))
+
+  (define component-table
+    (map make-component-row components))
+
+  (do ((cls (map cdr component-table) (cdr cls))
+       (row 0 (1+ row)))
+      ((null? cls) component-table)
+    ;; For now, loop only over attached attribs, but it can change
+    ;; in future.
+    (do ((ls (car cls) (cdr ls))
+         (column 0 (1+ column)))
+        ((null? ls))
+      (let ((attrib (car ls)))
+        (when attrib
+          (attrib->sheet-cell-item attrib *sheet row column))))))
 
 
 ;;; Adds all items to the top level window.
