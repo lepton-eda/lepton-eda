@@ -423,7 +423,7 @@ failure."
    ((= snv SHOW_NAME_VALUE) 'both)
    ((= snv SHOW_NAME) 'name)
    ((= snv SHOW_VALUE) 'value)
-   (else (error "Invalid text name/value visibility."))))
+   (else (error "Invalid show attribute mode."))))
 
 
 (define (int->visibility visible?)
