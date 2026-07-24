@@ -1525,6 +1525,8 @@ failure."
                        old-component-attrib-count
                        (sheet-component-attrib-count)))
 
+        (set-component-table!
+         (component-list->table (map car (component-table))))
         ;; Fill out new sheet with new stuff from gtksheet.
         (gtk_sheet_insert_columns (sheet 0) new-index 1)
         (add-column-labels
@@ -2298,8 +2300,9 @@ Please check your design.")))
                        (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
-  (component-table->sheet (component-list->table components)
-                          (component-sheet))
+  (let ((c-table (component-list->table components)))
+    (component-table->sheet c-table (component-sheet))
+    (set-component-table! c-table))
 
   ;; Net sheet: put values in the individual cells
   (for-each
