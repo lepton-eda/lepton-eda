@@ -299,15 +299,15 @@
 
 
 ;;; 2d array of net attribs.
-(define %net-table %null-pointer)
+(define %net-table '())
 
 ;;; Returns the net table.
 (define (net-table)
   %net-table)
 
-;;; Sets the net table to *TABLE.
-(define (set-net-table! *table)
-  (set! %net-table *table))
+;;; Sets the net table to TABLE.
+(define (set-net-table! table)
+  (set! %net-table table))
 
 
 ;;; 2d array of pin attribs.
@@ -857,14 +857,6 @@ failure."
 ;;; from the cells, and places them back into tables.  This is the
 ;;; first step in saving out a project.
 (define (spreadsheet-data->tables)
-  ;; Next handle net sheet.
-  (gtk-sheet->table (sheet 1)
-                    (sheet-net-list)
-                    (sheet-net-attrib-list)
-                    (net-table)
-                    (sheet-net-count)
-                    (sheet-net-attrib-count))
-
   ;; Finally handle component pin sheet.
   (gtk-sheet->table (sheet 2)
                     (sheet-pin-list)
@@ -1363,8 +1355,8 @@ failure."
   (when (and *table
              (not (= row -1))
              (not (= column -1)))
-    (if (= page-id 0)
-        (let ((attrib (list-ref (list-ref (component-table) row) (1+ column))))
+    (if (or (= page-id 0) (= page-id 1))
+        (let ((attrib (list-ref (list-ref *table row) (1+ column))))
           (when attrib
             (unless (eq? (text-visible? attrib)
                          (int->visibility visible))
@@ -1924,8 +1916,8 @@ failure."
 ;;; The list of attribs and the list of attrib names are sorted
 ;;; using the same sorting function which allows to simplify the
 ;;; process loop.
-(define (attrib-list->table-row attribs)
-  (let loop ((name-ls (sheet-component-attrib-list))
+(define (attrib-list->table-row attribs attrib-names)
+  (let loop ((name-ls attrib-names)
              (attrib-ls attribs)
              (result-ls '()))
     (if (null? name-ls)
@@ -1951,7 +1943,8 @@ failure."
             (delete-duplicates
              (filter ordinary-attrib-name (object-attribs component))
              attrib-name=)
-            attrib-name<))))
+            attrib-name<)
+           (sheet-component-attrib-list))))
 
   (map make-component-row components))
 
@@ -1970,8 +1963,20 @@ failure."
           (attrib->sheet-cell-item attrib *sheet row column))))))
 
 
+(define (net-list->table nets)
+  (define (make-net-row net)
+    (cons net
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates (object-attribs net) attrib-name=)
+            attrib-name<)
+           (sheet-net-attrib-list))))
+
+  (map make-net-row nets))
+
+
 ;;; Adds all items to the top level window.
-(define (add-items components)
+(define (add-items components nets)
   (define *window (window))
 
   (define (component-sheet) (sheet 0))
@@ -1981,7 +1986,6 @@ failure."
   (define (pin-sheet) (sheet 2))
   (define pin-count (sheet-pin-count))
   (define pin-attrib-count (sheet-pin-attrib-count))
-  (define *net-table (net-table))
   (define (net-sheet) (sheet 1))
   ;; Nets are not yet supported.
   ;; (define net-count (sheet-net-count))
@@ -2051,23 +2055,9 @@ Please check your design.")))
     (set-component-table! c-table))
 
   ;; Net sheet: put values in the individual cells
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *net-table i j))
-              (visibility (cell-visibility *net-table i j))
-              (show-name-value (cell-show *net-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (net-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota net-attrib-count)))
-   (iota net-count))
+  (let ((n-table (net-list->table nets)))
+    ;; (net-table->sheet n-table (net-sheet))
+    (set-net-table! n-table))
 
   ;; Pin sheet: put pin attribs in the individual cells.
   (for-each
@@ -2316,14 +2306,6 @@ Please check your design.")))
      (sort-list (delete-duplicates (add-pin-attribs components))
                 refdes<?))
 
-    ;; Note that this must be changed.  We need to input the
-    ;; entire project before doing anything with the nets
-    ;; because we need to first determine where they are all
-    ;; connected!
-
-    ;; Adds all nets from page to the net table.
-    (set-net-table! (objects->net-table nets))
-
     ;; Adds all pins from page to the pin table.
     (set-pin-table! (objects->pin-table components))
 
@@ -2338,7 +2320,7 @@ Please check your design.")))
     ;; Update windows.
     ;; This updates the top level stuff, and then calls another
     ;; function to update the GtkSheet itself.
-    (add-items components))
+    (add-items components nets))
   ;; Verify correctness of entire design.
   (when (design-has-missing-symbols?)
     ;; Dialog gives user option to quit.
