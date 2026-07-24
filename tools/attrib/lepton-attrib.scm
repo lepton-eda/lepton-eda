@@ -301,6 +301,18 @@
   (set! %component-**table *table))
 
 
+;;; 2d array of component attribs.
+(define %component-table '())
+
+;;; Returns the component table.
+(define (component-table)
+  %component-table)
+
+;;; Sets the component table to TABLE.
+(define (set-component-table! table)
+  (set! %component-table table))
+
+
 ;;; 2d array of net attribs.
 (define %net-table %null-pointer)
 
