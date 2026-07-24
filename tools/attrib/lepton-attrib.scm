@@ -1685,6 +1685,24 @@ failure."
 ;;; by VISIBLE and SHOW.  The cell is identified by the index of
 ;;; spreadsheet notebook tab PAGE-ID and (ROW, COLUMN).
 (define (set-cell-attrib-visibility page-id row column visible show)
+  (when (and (= page-id 0)
+             (not (= row -1))
+             (not (= column -1)))
+    (let ((attrib (list-ref (list-ref (component-table) row)
+                            (1+ column))))
+      (when attrib
+        (unless (eq? (text-visible? attrib)
+                     (int->visibility visible))
+          (set-text-visibility! attrib (int->visibility visible)))
+        (unless (eq? (text-attribute-mode attrib)
+                     (show-name-value->symbol show))
+          (unless (eq? (show-name-value->symbol show) 'same)
+            (set-text-attribute-mode!
+             attrib
+             (show-name-value->symbol show))))))))
+
+
+(define (set-cell-attrib-visibility-old page-id row column visible show)
   (define *table
     (cond
      ((= page-id 0) (component-**table))
@@ -1751,7 +1769,7 @@ failure."
             ((> j end-column))
 
           ;; Set visibility of cell in sheet data.
-          (set-cell-attrib-visibility current-page-id i j visible show)
+          (set-cell-attrib-visibility-old current-page-id i j visible show)
           ;; Set cell in gtksheet to desired color.
           (set-cell-text-color *sheet i j color))))))
 
