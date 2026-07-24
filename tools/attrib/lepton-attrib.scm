@@ -423,6 +423,8 @@ failure."
    ((= snv SHOW_NAME_VALUE) 'both)
    ((= snv SHOW_NAME) 'name)
    ((= snv SHOW_VALUE) 'value)
+   ;; 'same is non-standard value used only here.
+   ((= snv LEAVE_NAME_VALUE_ALONE) 'same)
    (else (error "Invalid show attribute mode."))))
 
 
