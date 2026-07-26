@@ -452,8 +452,23 @@ failure."
   (str-attrib-value (pointer->string *name-value)))
 
 
+(define (graphical-component? object)
+  (and (component? object)
+       (let ((graphical
+              (find-object-attrib-value* object "graphical")))
+         ;; Only 'graphical=1' means the component is graphical.
+         (and graphical
+              (string= graphical "1")))))
+
+
+(define (non-graphical-component? object)
+  (and (component? object)
+       (not (graphical-component? object))))
+
+
 (define (component-with-refdes? object)
   (and (component? object)
+       (non-graphical-component? object)
        (component-refdes object)))
 
 
@@ -806,20 +821,7 @@ failure."
                                 ls)))))))))
 
 
-(define (graphical-component? object)
-  (and (component? object)
-       (let ((graphical
-              (find-object-attrib-value* object "graphical")))
-         ;; Only 'graphical=1' means the component is graphical.
-         (and graphical
-              (string= graphical "1")))))
-
-
 (define (update-design-components page)
-  (define (non-graphical-component? object)
-    (and (component? object)
-         (not (graphical-component? object))))
-
   (define objects
     (filter non-graphical-component? (page-contents page)))
 
