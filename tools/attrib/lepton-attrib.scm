@@ -1971,6 +1971,63 @@ failure."
 
 
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
+  (define *cell-str
+    (gtk_sheet_cell_get_text *sheet row column))
+  (define cell-str
+    (and (not (null-pointer? *cell-str))
+         (pointer->string *cell-str)))
+  (define cell-position (cons row column))
+
+  (let* ((row (car cell-position))
+         (column (cdr cell-position))
+         (attrib (list-ref (list-ref (component-table) row)
+                           (1+ column))))
+    (if attrib
+        (if cell-str
+            ;; If attrib value and cell text are the same, do
+            ;; nothing.
+            (unless (string= (attrib-value attrib) cell-str)
+              ;; Attrib exists but the cell has different text.
+              ;; Replace attrib value with the text.
+              (let ((name (list-ref (sheet-component-attrib-list) column))
+                    (value cell-str))
+                (set-text-string! attrib (string-append name "=" value))))
+            ;; Attrib exists but the cell has no text.  Remove the
+            ;; attrib.
+            (let ((page (object-page attrib))
+                  (component (attrib-attachment attrib)))
+              (detach-attribs! component attrib)
+              (page-remove! page attrib)
+              ;; Update component table.
+              (set-component-table!
+               (component-list->table (map car (component-table))))))
+        ;; There is no attrib, but the cell text exists.  Create a
+        ;; new attrib with the text.  Do nothing, if there is no
+        ;; text in the cell.
+        (when cell-str
+          (let* ((component (car (list-ref (component-table) row)))
+                 (name (list-ref (sheet-component-attrib-list) column))
+                 (value cell-str)
+                 (attrib
+                  (make-text (component-position component)
+                             'lower-left
+                             0
+                             (string-append name "=" value)
+                             DEFAULT_TEXT_SIZE
+                             ;; Visibility.
+                             #t
+                             'value)))
+            (page-append! (object-page component) attrib)
+            ;; Attach the attribute to the object.
+            (attach-attribs! component attrib)
+            ;; Update component table.
+            (set-component-table!
+             (component-list->table (map car (component-table))))))))
+
+  ;; TRUE => allow deactivation.
+  TRUE)
+
+(define (callback-gtksheet-deactivate-old *sheet row column *user-data)
   (define *entry-str (gtk_sheet_get_entry_text *sheet))
   (define cell-str (current-cell-text))
 
@@ -1981,7 +2038,7 @@ failure."
   TRUE)
 
 (define *callback-gtksheet-deactivate
-  (procedure->pointer int callback-gtksheet-deactivate (list '* int int '*)))
+  (procedure->pointer int callback-gtksheet-deactivate-old (list '* int int '*)))
 
 
 ;;; Compare two C strings
