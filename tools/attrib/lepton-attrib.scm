@@ -1213,9 +1213,6 @@ failure."
   (define columns-number (sheet-component-attrib-count))
   (define *component-table (component-**table))
 
-  (define (id->attrib-name id)
-    (list-ref (sheet-component-attrib-list) id))
-
   (define (id->component-refdes id)
     (list-ref (sheet-component-list) id))
 
@@ -1244,8 +1241,7 @@ failure."
          (cons
           ;; Make a list of attribute names.  "refdes" is always
           ;; the first column.
-          (cons "refdes"
-                (map id->attrib-name (iota columns-number)))
+          (cons "refdes" (sheet-component-attrib-list))
           (map (lambda (i)
                  ;; Export the component refdes.
                  (cons (id->component-refdes i)
