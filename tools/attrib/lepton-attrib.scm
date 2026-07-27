@@ -237,9 +237,6 @@
 (define (set-table-row-contents! *table row *contents)
   (attrib_table_set_row_contents *table row *contents))
 
-(define (increase-table-row *row column-count)
-  (attrib_table_realloc_row *row column-count))
-
 (define (cell-attrib-value *table row column)
   (attrib_table_get_attrib_value *table row column))
 
