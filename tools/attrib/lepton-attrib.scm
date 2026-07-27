@@ -287,18 +287,6 @@
 
 
 ;;; 2d array of component attribs.
-(define %component-**table %null-pointer)
-
-;;; Returns the component table.
-(define (component-**table)
-  %component-**table)
-
-;;; Sets the component table to *TABLE.
-(define (set-component-**table! *table)
-  (set! %component-**table *table))
-
-
-;;; 2d array of component attribs.
 (define %component-table '())
 
 ;;; Returns the component table.
@@ -1367,7 +1355,7 @@ failure."
 (define (set-cell-attrib-visibility-old page-id row column visible show)
   (define *table
     (cond
-     ((= page-id 0) (component-**table))
+     ((= page-id 0) (component-table))
      ((= page-id 1) (net-table))
      ((= page-id 2) (pin-table))
      (else #f)))
