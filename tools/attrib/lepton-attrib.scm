@@ -2155,47 +2155,6 @@ Please check your design.")))
                                    (filter component-refdes objects))))))
 
 
-;;; Process OBJECTS and add attribs of net ones to the net table.
-(define (objects->net-table objects)
-  (define *net-table
-    (make-table (sheet-net-count)
-                (sheet-net-attrib-count)))
-
-  ;; Iterate through all objects found on page.
-  (for-each
-   (lambda (object)
-     (let ((netname (net-name object)))
-       ;; Having found a net, we stick it into the table.
-       (for-each
-        (lambda (attrib)
-          ;; Found an attribute.
-          (let ((name (attrib-name attrib))
-                (value (attrib-value attrib)))
-            ;; Include "netname" as well.
-            (when name
-              ;; Get row and column where to put this attrib.
-              (let ((row
-                     (string-list-id (sheet-net-list) netname))
-                    (column
-                     (string-list-id (sheet-net-attrib-list) name)))
-                (if (or (= row -1)
-                        (= column -1))
-                    (format (current-error-port)
-                            (G_ "We didn't find either row or column in the net lists!\n"))
-                    (set-table-cell-data! *net-table
-                                          row
-                                          column
-                                          (if value
-                                              (string->pointer value)
-                                              %null-pointer)
-                                          (string->pointer netname)
-                                          (string->pointer name)))))))
-        (object-attribs object))))
-   objects)
-
-  *net-table)
-
-
 ;;; Process OBJECTS and add attribs of pin ones to the pin table.
 (define (objects->pin-table objects)
   (define *pin-table
