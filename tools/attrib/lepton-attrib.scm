@@ -1224,25 +1224,6 @@ failure."
   *destination)
 
 
-;;; Destroys *TABLE having the size ROW-COUNT x COLUMN-COUNT
-;;; freeing all its data.
-(define (destroy-table *table row-count column-count)
-  (unless (null-pointer? *table)
-    (do ((i 0 (1+ i)))
-        ((>= i row-count))
-      (do ((j 0 (1+ j)))
-          ((>= j column-count))
-        (g_free (cell-attrib-value *table i j))
-        (g_free (cell-row-name *table i j))
-        (g_free (cell-column-name *table i j))))
-
-    (do ((i 0 (1+ i)))
-        ((>= i row-count))
-      (g_free (table-row-contents *table i)))
-
-    (g_free *table)))
-
-
 ;;; Adds a new attribute NAME to the component sheet.
 (define (add-attrib-column name)
   ;; Only component sheet is supported yet.
@@ -1291,23 +1272,7 @@ failure."
         (format (current-error-port) "delete-component-attrib-column: ")
         (format (current-error-port) (G_ "Can't get attrib name\n")))
 
-      ;; Eventually, I want to just resize the table after
-      ;; deleting the attrib.  However, that is difficult.
-      ;; Therefore, I will just destroy the old table and recreate
-      ;; it for now.
-
-      ;; Make a copy of the TABLE array, minus data in column to
-      ;; delete.
-      (let ((*new-table
-             (copy-table/delete-column (component-**table)
-                                       num
-                                       (sheet-component-count)
-                                       (sheet-component-attrib-count))))
-        ;; Destroy the current TABLE array:
-        (destroy-table (component-**table)
-                       (sheet-component-count)
-                       (sheet-component-attrib-count))
-
+      (begin
         ;; Component row list is (component attrib1 ... attribN)
         ;; so we add 1 here.
         (set-component-table!
@@ -1328,9 +1293,6 @@ failure."
          (delete (pointer->string *attrib-name)
                  (sheet-component-attrib-list)
                  string=))
-
-        ;; Use the copy made above as the current TABLE array.
-        (set-component-**table! *new-table)
 
         ;; Delete column on gtksheet.
         (gtk_sheet_delete_columns *sheet num 1)
