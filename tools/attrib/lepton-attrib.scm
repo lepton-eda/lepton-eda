@@ -1949,12 +1949,11 @@ failure."
   (map make-component-row components))
 
 
-;;; Put values of COMPONENT-TABLE in the individual cells of the
-;;; component *SHEET.
-(define (component-table->sheet component-table *sheet)
-  (do ((cls (map cdr component-table) (cdr cls))
+;;; Put values of TABLE in the individual cells of *SHEET.
+(define (table->sheet table *sheet)
+  (do ((cls (map cdr table) (cdr cls))
        (row 0 (1+ row)))
-      ((null? cls) component-table)
+      ((null? cls) table)
     (do ((ls (car cls) (cdr ls))
          (column 0 (1+ column)))
         ((null? ls))
@@ -2051,12 +2050,12 @@ Please check your design.")))
 
   ;; Component sheet: put values in the individual cells.
   (let ((c-table (component-list->table components)))
-    (component-table->sheet c-table (component-sheet))
+    (table->sheet c-table (component-sheet))
     (set-component-table! c-table))
 
   ;; Net sheet: put values in the individual cells
   (let ((n-table (net-list->table nets)))
-    ;; (net-table->sheet n-table (net-sheet))
+    (table->sheet n-table (net-sheet))
     (set-net-table! n-table))
 
   ;; Pin sheet: put pin attribs in the individual cells.
