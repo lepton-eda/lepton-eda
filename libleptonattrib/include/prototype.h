@@ -77,9 +77,6 @@ attrib_table_set_show_name_value (TABLE **table,
                                   int i,
                                   int j,
                                   int val);
-TABLE*
-attrib_table_realloc_row (TABLE *table_row,
-                          int columns);
 TABLE**
 attrib_table_new (int rows);
 
