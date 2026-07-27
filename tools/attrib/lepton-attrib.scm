@@ -2179,78 +2179,6 @@ Please check your design.")))
                                    (filter component-refdes objects))))))
 
 
-
-;;; Process OBJECTS and add attribs of component ones to the
-;;; component table.
-(define (objects->component-table objects)
-  (define *component-table
-    (make-table (sheet-component-count)
-                (sheet-component-attrib-count)))
-
-  ;; Iterate through all objects found on page.
-  (for-each
-   (lambda (object)
-     ;; Don't process part if it lacks a refdes.
-     (let ((refdes (component-refdes object)))
-       (when refdes
-         ;; Having found a component, we loop over all attribs
-         ;; in this component, and stick them into cells in the
-         ;; table.
-         (for-each
-          (lambda (attrib)
-            (let ((name (attrib-name attrib))
-                  (value (attrib-value attrib))
-                  (old-visibility
-                   (if (text-visible? attrib)
-                       VISIBLE
-                       INVISIBLE))
-                  (old-show-name-value
-                   (case (text-attribute-mode attrib)
-                     ((name) SHOW_NAME)
-                     ((value) SHOW_VALUE)
-                     ((both) SHOW_NAME_VALUE))))
-
-              ;; Don't include "refdes" or "slot" because they
-              ;; form the row name.  Also don't include "net"
-              ;; per bug found by Steve W.  4.3.2007 -- SDB.
-              (when (and (not (string= name "refdes"))
-                         (not (string= name "net"))
-                         (not (string= name "slot")))
-                ;; Get row and column where to put this
-                ;; attrib.
-
-                ;; Sanity check.
-                (let ((row
-                       (string-list-id (sheet-component-list)
-                                       refdes))
-                      (column
-                       (string-list-id (sheet-component-attrib-list)
-                                       name)))
-                  (if (or (= row -1)
-                          (= column -1))
-                      (begin
-                        ;; we didn't find the item in the
-                        ;; table.
-                        (format (current-error-port)
-                                "objects->component-table(): ")
-                        (format (current-error-port)
-                                (G_ "We didn't find either row or column in the lists!\n")))
-                      (set-table-cell-data! *component-table
-                                            row
-                                            column
-                                            (if value
-                                                (string->pointer value)
-                                                %null-pointer)
-                                            (string->pointer refdes)
-                                            (string->pointer name)
-                                            #:visibility old-visibility
-                                            #:show old-show-name-value))))))
-          (object-attribs object)))))
-   objects)
-
-  *component-table)
-
-
 ;;; Process OBJECTS and add attribs of net ones to the net table.
 (define (objects->net-table objects)
   (define *net-table
@@ -2401,10 +2329,6 @@ Please check your design.")))
     (set-sheet-pin-attrib-list!
      (sort-list (delete-duplicates (add-pin-attribs components))
                 refdes<?))
-
-
-    ;; Adds all components from page to the component table.
-    (set-component-**table! (objects->component-table components))
 
     ;; Note that this must be changed.  We need to input the
     ;; entire project before doing anything with the nets
