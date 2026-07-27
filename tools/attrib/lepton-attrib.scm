@@ -1962,8 +1962,6 @@ failure."
   (do ((cls (map cdr component-table) (cdr cls))
        (row 0 (1+ row)))
       ((null? cls) component-table)
-    ;; For now, loop only over attached attribs, but it can change
-    ;; in future.
     (do ((ls (car cls) (cdr ls))
          (column 0 (1+ column)))
         ((null? ls))
