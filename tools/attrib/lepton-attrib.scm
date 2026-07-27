@@ -1246,70 +1246,30 @@ failure."
     (g_free *table)))
 
 
-;;; Resizes *TABLE with the size ROW-COUNT x OLD-COLUMN-COUNT
-;;; increasing the number of columns up to NEW-COLUMN-COUNT.
-(define (resize-table *table row-count old-column-count new-column-count)
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (set-table-row-contents!
-     *table
-     i
-     (increase-table-row (table-row-contents *table i)
-                         new-column-count))
-    ;; Die if failed to realloc new memory.
-    (when (null-pointer? (table-row-contents *table i))
-      (exit -1)))
-
-  ;; Init new columns.
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (do ((j old-column-count (1+ j)))
-        ((>= j new-column-count))
-      (table-init-attrib-value *table i j)
-      (table-init-row-name *table i j)
-      (table-init-column-name *table i j)
-      (set-cell-visibility! *table i j VISIBLE)
-      (set-cell-show! *table i j SHOW_VALUE)))
-
-  *table)
-
-
 ;;; Adds a new attribute NAME to the component sheet.
 (define (add-attrib-column name)
   ;; Only component sheet is supported yet.
   (when (zero? (notebook-current-page-id))
-    ;; Eventually, I want to just resize the table to accomodate
-    ;; the new attrib.  However, that is difficult.  Therefore, I
-    ;; will just destroy the old table and recreate it for now.
-    (let ((old-component-attrib-count (sheet-component-attrib-count))
-          (*name (string->pointer name)))
+    (set-sheet-component-attrib-list!
+     (sort-list
+      (cons name (sheet-component-attrib-list))
+      priority-or-refdes<?))
 
-      (set-sheet-component-attrib-list!
-       (sort-list
-        (cons name (sheet-component-attrib-list))
-        priority-or-refdes<?))
+    ;; Determine what index the new attrib ended up at.  This is
+    ;; necessary to tell gtk_sheet_insert_columns where the data
+    ;; should be shifted.
+    (let ((new-index
+           (string-list-id (sheet-component-attrib-list) name)))
 
-      ;; Now, determine what index the new attrib ended up at.
-      ;; This is necessary to tell gtk_sheet_insert_columns
-      ;; where the data should be shifted.
-      (let ((new-index
-             (string-list-id (sheet-component-attrib-list) name)))
+      (set-component-table!
+       (component-list->table (map car (component-table))))
 
-        ;; Resize table to accomodate new attrib column.
-        (set-component-**table!
-         (resize-table (component-**table)
-                       (sheet-component-count)
-                       old-component-attrib-count
-                       (sheet-component-attrib-count)))
-
-        (set-component-table!
-         (component-list->table (map car (component-table))))
-        ;; Fill out new sheet with new stuff from gtksheet.
-        (gtk_sheet_insert_columns (sheet 0) new-index 1)
-        (add-column-labels
-         (sheet 0)
-         (sheet-component-attrib-count)
-         (sheet-component-attrib-list))))))
+      ;; Fill out new sheet with new stuff from gtksheet.
+      (gtk_sheet_insert_columns (sheet 0) new-index 1)
+      (add-column-labels
+       (sheet 0)
+       (sheet-component-attrib-count)
+       (sheet-component-attrib-list)))))
 
 
 (define (add-attrib)
