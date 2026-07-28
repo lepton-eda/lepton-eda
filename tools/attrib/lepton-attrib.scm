@@ -2114,14 +2114,6 @@ Please check your design.")))
                          (number->string (object-id pin)))))))
 
 
-;;; Processes OBJECTS and returns the list of pin labels of the
-;;; form "refdes:pinnumber".
-(define (add-pins objects)
-  ;; Make up a list of all pins.  Make sure every component object
-  ;; has a refdes.
-  (map pin-name
-       (filter pin? (append-map component-contents
-                                (filter component-refdes objects)))))
 
 
 ;;; Processes OBJECTS and adds the list of pin attributes.  It
@@ -2255,7 +2247,7 @@ Please check your design.")))
                                               (filter net? objects))))
                 refdes<?))
 
-    (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
+    (set-sheet-pin-list! (sort-list (map pin-name pins) refdes<?))
     (set-sheet-pin-attrib-list!
      (sort-list (delete-duplicates (add-pin-attribs pins))
                 refdes<?))
