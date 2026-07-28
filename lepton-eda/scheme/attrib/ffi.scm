@@ -30,6 +30,8 @@
             gtk_sheet_column_button_justify
             gtk_sheet_delete_columns
             gtk_sheet_get_active_cell
+            gtk_sheet_get_description
+            gtk_sheet_set_description
             gtk_sheet_get_entry
             gtk_sheet_get_entry_text
             gtk_sheet_get_selection
@@ -97,6 +99,8 @@
 (define-lff-lib gtk_sheet_column_button_justify void (list '* int int) libgtksheet)
 (define-lff-lib gtk_sheet_delete_columns void (list '* unsigned-int unsigned-int) libgtksheet)
 (define-lff-lib gtk_sheet_get_active_cell void '(* * *) libgtksheet)
+(define-lff-lib gtk_sheet_get_description '* '(* *) libgtksheet)
+(define-lff-lib gtk_sheet_set_description void '(* *) libgtksheet)
 (define-lff-lib gtk_sheet_get_entry '* '(*) libgtksheet)
 (define-lff-lib gtk_sheet_get_entry_text '* '(*) libgtksheet)
 (define-lff-lib gtk_sheet_get_selection int '(* * *) libgtksheet)

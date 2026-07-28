@@ -1538,6 +1538,10 @@ failure."
 
 
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
+  (define sheet-name
+    (string->symbol
+     (pointer->string
+      (gtk_sheet_get_description *sheet %null-pointer))))
   (define *cell-str
     (gtk_sheet_cell_get_text *sheet row column))
   (define cell-str
@@ -1545,9 +1549,45 @@ failure."
          (pointer->string *cell-str)))
   (define cell-position (cons row column))
 
+  (define table
+    (case sheet-name
+      ((components) (component-table))
+      ((nets) (net-table))
+      ((pins) (pin-table))
+      (else #f)))
+
+  (define attrib-name-list
+    (case sheet-name
+      ((components) (sheet-component-attrib-list))
+      ((nets) (sheet-net-attrib-list))
+      ((pins) (sheet-pin-attrib-list))
+      (else #f)))
+
+  (define table-constructor
+    (case sheet-name
+      ((components) component-list->table)
+      ((nets) net-list->table)
+      ((pins) pin-list->table)
+      (else #f)))
+
+  (define set-table!
+    (case sheet-name
+      ((components) set-component-table!)
+      ((nets) set-net-table!)
+      ((pins) set-pin-table!)
+      (else #f)))
+
+  (define object-position
+    (case sheet-name
+      ((components) component-position)
+      ((nets) line-start)
+      ((pins) line-start)
+      (else #f)))
+
+
   (let* ((row (car cell-position))
          (column (cdr cell-position))
-         (attrib (list-ref (list-ref (component-table) row)
+         (attrib (list-ref (list-ref table row)
                            (1+ column))))
     (if attrib
         (if cell-str
@@ -1556,27 +1596,27 @@ failure."
             (unless (string= (attrib-value attrib) cell-str)
               ;; Attrib exists but the cell has different text.
               ;; Replace attrib value with the text.
-              (let ((name (list-ref (sheet-component-attrib-list) column))
+              (let ((name (list-ref attrib-name-list column))
                     (value cell-str))
                 (set-text-string! attrib (string-append name "=" value))))
             ;; Attrib exists but the cell has no text.  Remove the
             ;; attrib.
             (let ((page (object-page attrib))
-                  (component (attrib-attachment attrib)))
-              (detach-attribs! component attrib)
+                  (object (attrib-attachment attrib)))
+              (detach-attribs! object attrib)
               (page-remove! page attrib)
-              ;; Update component table.
-              (set-component-table!
-               (component-list->table (map car (component-table))))))
+              ;; Update object table.
+              (set-table!
+               (table-constructor (map car table)))))
         ;; There is no attrib, but the cell text exists.  Create a
         ;; new attrib with the text.  Do nothing, if there is no
         ;; text in the cell.
         (when cell-str
-          (let* ((component (car (list-ref (component-table) row)))
-                 (name (list-ref (sheet-component-attrib-list) column))
+          (let* ((object (car (list-ref table row)))
+                 (name (list-ref attrib-name-list column))
                  (value cell-str)
                  (attrib
-                  (make-text (component-position component)
+                  (make-text (object-position object)
                              'lower-left
                              0
                              (string-append name "=" value)
@@ -1584,12 +1624,11 @@ failure."
                              ;; Visibility.
                              #t
                              'value)))
-            (page-append! (object-page component) attrib)
+            (page-append! (object-page object) attrib)
             ;; Attach the attribute to the object.
-            (attach-attribs! component attrib)
-            ;; Update component table.
-            (set-component-table!
-             (component-list->table (map car (component-table))))))))
+            (attach-attribs! object attrib)
+            ;; Update object table.
+            (set-table! (table-constructor (map car table)))))))
 
   ;; TRUE => allow deactivation.
   TRUE)
@@ -1651,6 +1690,8 @@ failure."
                (gtk_sheet_new component-count
                               component-attrib-count
                               (string->pointer (G_ "Components")))))
+          (gtk_sheet_set_description *component-sheet
+                                     (string->pointer "components"))
           (set! %component-sheet *component-sheet))
         (x_dialog_fatal_error
          (string->pointer
@@ -1666,6 +1707,8 @@ failure."
                (gtk_sheet_new net-count
                               net-attrib-count
                               (string->pointer (G_ "Nets")))))
+          (gtk_sheet_set_description *net-sheet
+                                     (string->pointer "nets"))
           (set! %net-sheet *net-sheet)
           ;; Disallow editing of attribs for now.
           (gtk_sheet_set_locked *net-sheet TRUE))
@@ -1695,6 +1738,8 @@ failure."
         (let ((*pin-sheet (gtk_sheet_new pin-count
                                          pin-attrib-count
                                          (string->pointer (G_ "Pins")))))
+          (gtk_sheet_set_description *pin-sheet
+                                     (string->pointer "pins"))
           (set! %pin-sheet *pin-sheet)
           ;; Disallow editing of attribs for now.
           (gtk_sheet_set_locked *pin-sheet TRUE))
