@@ -2114,13 +2114,15 @@ Please check your design.")))
             (format (current-error-port)
                     (G_ "Found component pin with no pinnumber: refdes = ~S\n")
                     (component-refdes component))
-            #f))))
+            (string-append (component-refdes component)
+                           ":pin-"
+                           (number->string (object-id pin)))))))
 
   ;; Make up a list of all pins.  Make sure every component object
   ;; has a refdes.
-  (filter-map pin-name
-              (filter pin? (append-map component-contents
-                                       (filter component-refdes objects)))))
+  (map pin-name
+       (filter pin? (append-map component-contents
+                                (filter component-refdes objects)))))
 
 
 ;;; Processes OBJECTS and adds the list of pin attributes.  It
@@ -2169,7 +2171,10 @@ Please check your design.")))
             ;; and loop on them.
             (let* ((pinnumber
                     (find-object-attrib-value* pin "pinnumber"))
-                   (row-label (string-append refdes ":" pinnumber)))
+                   (row-label (string-append refdes
+                                             ":"
+                                             (or pinnumber
+                                                 (string-append "pin-" (number->string (object-id pin)))))))
               (for-each
                (lambda (pin-attrib)
                  ;; Found an attribute.
