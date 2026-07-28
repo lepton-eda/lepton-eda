@@ -811,54 +811,6 @@ failure."
   (update-design-pins page))
 
 
-;;; Extracts attributes from *GTK-SHEET into *TABLE obtaining row
-;;; and column titles from *ROW-LIST and *COLUMN-LIST.
-;;; ROWS-NUMBER and COLUMNS-NUMBER are the number of rows and
-;;; columns in the table.
-;;;
-;;; This function does the actual heavy lifting of looping through
-;;; the spreadsheet, extracting the attribs from the cells, and
-;;; placing them back into *TABLE.  This is the first step in
-;;; saving out a project.
-(define (gtk-sheet->table *gtk-sheet
-                          row-ls
-                          column-ls
-                          *table
-                          rows-number
-                          columns-number)
-  (let loopr ((row 0)
-              (row-ls row-ls))
-    (when (< row rows-number)
-      (let ((*row-title (string->pointer (car row-ls))))
-        (let loopc ((column 0)
-                    (column-ls column-ls))
-          (when (< column columns-number)
-            (let ((*column-title (string->pointer (car column-ls)))
-                  ;; Get value of attrib in cell.
-                  (*attrib-value
-                   (gtk_sheet_cell_get_text *gtk-sheet row column)))
-              (set-table-cell-data! *table
-                                    row
-                                    column
-                                    *attrib-value
-                                    *row-title
-                                    *column-title)
-
-              ;; Get next column list item and then iterate.
-              (loopc (1+ column) (cdr column-ls)))))
-
-        (loopr (1+ row) (cdr row-ls))))))
-
-
-;;; Pushes spreadsheet data to tables.
-;;;
-;;; This function traverses the spreadsheet, extracts the attribs
-;;; from the cells, and places them back into tables.  This is the
-;;; first step in saving out a project.
-(define (spreadsheet-data->tables)
-  #f)
-
-
 (define %current-cell-text "")
 
 ;;; Returns stored text of the current cell.
@@ -945,10 +897,6 @@ failure."
 ;;; first places all data from gtksheet into SHEET_DATA.  Then it
 ;;; loops through all pages and saves them.
 (define (save-sheet)
-  ;; Extract the attribs from the gtksheet widget cells, and place
-  ;; them back into SHEET_DATA.
-  (spreadsheet-data->tables)
-
   ;; Iterate over all pages in design.
   ;; Only traverse pages which are toplevel.
   (for-each update-design (project-pages))
