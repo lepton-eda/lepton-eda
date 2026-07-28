@@ -2099,25 +2099,24 @@ Please check your design.")))
    string=))
 
 
+(define (pin-name pin)
+  (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
+        (component (object-component pin)))
+    (if pinnumber
+        (string-append (component-refdes component) ":" pinnumber)
+        (begin
+          ;; Didn't find pinnumber.  Report error to log.
+          (format (current-error-port)
+                  (G_ "Found component pin with no pinnumber: refdes = ~S\n")
+                  (component-refdes component))
+          (string-append (component-refdes component)
+                         ":pin-"
+                         (number->string (object-id pin)))))))
+
+
 ;;; Processes OBJECTS and returns the list of pin labels of the
 ;;; form "refdes:pinnumber".
 (define (add-pins objects)
-  (define (pin-name pin)
-    (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
-          (component (object-component pin)))
-      (if pinnumber
-          (string-append (component-refdes component) ":" pinnumber)
-          (begin
-            ;; Didn't find pinnumber.  Report error
-            ;; to log.
-            (format (current-error-port) "add-pins():")
-            (format (current-error-port)
-                    (G_ "Found component pin with no pinnumber: refdes = ~S\n")
-                    (component-refdes component))
-            (string-append (component-refdes component)
-                           ":pin-"
-                           (number->string (object-id pin)))))))
-
   ;; Make up a list of all pins.  Make sure every component object
   ;; has a refdes.
   (map pin-name
@@ -2169,12 +2168,7 @@ Please check your design.")))
           (lambda (pin)
             ;; First get pin pinnumber.  Then get attribs
             ;; and loop on them.
-            (let* ((pinnumber
-                    (find-object-attrib-value* pin "pinnumber"))
-                   (row-label (string-append refdes
-                                             ":"
-                                             (or pinnumber
-                                                 (string-append "pin-" (number->string (object-id pin)))))))
+            (let ((row-label (pin-name pin)))
               (for-each
                (lambda (pin-attrib)
                  ;; Found an attribute.
