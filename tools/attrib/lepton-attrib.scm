@@ -2147,12 +2147,7 @@ Please check your design.")))
   ;; Make sure every component object has a refdes.  Then iterate
   ;; through lower level objects looking for pins and their
   ;; attribs.
-  (filter-map
-   pin-attrib-name
-   (append-map object-attribs
-               (filter pin?
-                       (append-map component-contents
-                                   (filter component-refdes objects))))))
+  (filter-map pin-attrib-name (append-map object-attribs objects)))
 
 
 ;;; Process OBJECTS and add attribs of pin ones to the pin table.
@@ -2238,7 +2233,9 @@ Please check your design.")))
          (components
           (sort-list (filter component-with-refdes? objects)
                      component-refdes<?))
-         (nets (filter net? objects)))
+         (nets (filter net? objects))
+         (pins (filter pin?
+                       (append-map component-contents components))))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
     ;; have the same refdes.  Unnamed components are also not
@@ -2262,7 +2259,7 @@ Please check your design.")))
 
     (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
     (set-sheet-pin-attrib-list!
-     (sort-list (delete-duplicates (add-pin-attribs components))
+     (sort-list (delete-duplicates (add-pin-attribs pins))
                 refdes<?))
 
     ;; Adds all pins from page to the pin table.
