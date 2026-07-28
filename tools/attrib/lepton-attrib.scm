@@ -2114,32 +2114,12 @@ Please check your design.")))
                          (number->string (object-id pin)))))))
 
 
-
-
-;;; Processes OBJECTS and adds the list of pin attributes.  It
-;;; writes each attrib name into the global pin attrib list.
-;;;
-;;; Algorithm:
-;;; - Loop on objects, looking for components.
-;;; - When we find a component, save the refdes.
-;;; - Dive down to primitives of the component.
-;;; - Loop on the primitives looking for pins.
-;;; - When we find a pin, get its attribs.
-;;; - Loop on the attribs looking for non-NULL text.
-;;; - When we find a non-NULL text attrib, extract the attrib
-;;;   name, and stick it into the global pin attrib list.
-(define (add-pin-attribs objects)
-  (define (pin-attrib-name attrib)
-    (let ((name (attrib-name attrib)))
-      ;; Don't include "pinnumber" because it is already in the
-      ;; list of pin names.
-      (and (not (string= name "pinnumber"))
-           name)))
-
-  ;; Make sure every component object has a refdes.  Then iterate
-  ;; through lower level objects looking for pins and their
-  ;; attribs.
-  (filter-map pin-attrib-name (append-map object-attribs objects)))
+(define (pin-attrib-name attrib)
+  (let ((name (attrib-name attrib)))
+    ;; Don't include "pinnumber" because it is already in the
+    ;; list of pin names.
+    (and (not (string= name "pinnumber"))
+         name)))
 
 
 ;;; Process OBJECTS and add attribs of pin ones to the pin table.
@@ -2249,7 +2229,9 @@ Please check your design.")))
 
     (set-sheet-pin-list! (sort-list (map pin-name pins) refdes<?))
     (set-sheet-pin-attrib-list!
-     (sort-list (delete-duplicates (add-pin-attribs pins))
+     (sort-list (delete-duplicates
+                 (filter-map pin-attrib-name
+                             (append-map object-attribs pins)))
                 refdes<?))
 
     ;; Adds all pins from page to the pin table.
