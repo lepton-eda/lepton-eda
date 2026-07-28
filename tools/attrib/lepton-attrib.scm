@@ -311,15 +311,15 @@
 
 
 ;;; 2d array of pin attribs.
-(define %pin-table %null-pointer)
+(define %pin-table '())
 
 ;;; Returns the pin table.
 (define (pin-table)
   %pin-table)
 
-;;; Sets the pin table to *TABLE.
-(define (set-pin-table! *table)
-  (set! %pin-table *table))
+;;; Sets the pin table to TABLE.
+(define (set-pin-table! table)
+  (set! %pin-table table))
 
 
 ;;; Initialize liblepton library.
@@ -684,8 +684,7 @@ failure."
                   ;; Iterate over all possible attribs.  Take
                   ;; attrib name from column headings.
                   (let* ((new-attrib-name (car ls))
-                         (*table-value
-                          (cell-attrib-value (pin-table) row i))
+                         (*table-value %null-pointer)
                          (new-attrib-value
                           (if (not (null-pointer? *table-value))
                               (pointer->string *table-value)
@@ -857,13 +856,7 @@ failure."
 ;;; from the cells, and places them back into tables.  This is the
 ;;; first step in saving out a project.
 (define (spreadsheet-data->tables)
-  ;; Finally handle component pin sheet.
-  (gtk-sheet->table (sheet 2)
-                    (sheet-pin-list)
-                    (sheet-pin-attrib-list)
-                    (pin-table)
-                    (sheet-pin-count)
-                    (sheet-pin-attrib-count)))
+  #f)
 
 
 (define %current-cell-text "")
@@ -1327,11 +1320,17 @@ failure."
 ;;; by VISIBLE and SHOW.  The cell is identified by the index of
 ;;; spreadsheet notebook tab PAGE-ID and (ROW, COLUMN).
 (define (set-cell-attrib-visibility page-id row column visible show)
-  (when (and (= page-id 0)
+  (define table
+    (cond
+     ((= page-id 0) (component-table))
+     ((= page-id 1) (net-table))
+     ((= page-id 2) (pin-table))
+     (else #f)))
+
+  (when (and table
              (not (= row -1))
              (not (= column -1)))
-    (let ((attrib (list-ref (list-ref (component-table) row)
-                            (1+ column))))
+    (let ((attrib (list-ref (list-ref table row) (1+ column))))
       (when attrib
         (unless (eq? (text-visible? attrib)
                      (int->visibility visible))
@@ -1342,41 +1341,6 @@ failure."
             (set-text-attribute-mode!
              attrib
              (show-name-value->symbol show))))))))
-
-
-(define (set-cell-attrib-visibility-old page-id row column visible show)
-  (define *table
-    (cond
-     ((= page-id 0) (component-table))
-     ((= page-id 1) (net-table))
-     ((= page-id 2) (pin-table))
-     (else #f)))
-
-  (when (and *table
-             (not (= row -1))
-             (not (= column -1)))
-    (if (or (= page-id 0) (= page-id 1))
-        (let ((attrib (list-ref (list-ref *table row) (1+ column))))
-          (when attrib
-            (unless (eq? (text-visible? attrib)
-                         (int->visibility visible))
-              (set-text-visibility! attrib (int->visibility visible)))
-            (unless (eq? (text-attribute-mode attrib)
-                         (show-name-value->symbol show))
-              (unless (eq? (show-name-value->symbol show) 'same)
-                (set-text-attribute-mode!
-                 attrib
-                 (show-name-value->symbol show))))))
-        (begin
-          ;; Question:  how to sanity check (row, column) selection?
-          (set-cell-visibility! *table row column visible)
-          ;; Cell has been updated.
-          (set-sheet-data-changed #t)
-
-          (unless (= show LEAVE_NAME_VALUE_ALONE)
-            (set-cell-show! *table row column show)
-            ;; Cell has been updated.
-            (set-sheet-data-changed #t))))))
 
 
 (define (set-cell-text-color *sheet i j color)
@@ -1424,7 +1388,7 @@ failure."
             ((> j end-column))
 
           ;; Set visibility of cell in sheet data.
-          (set-cell-attrib-visibility-old current-page-id i j visible show)
+          (set-cell-attrib-visibility current-page-id i j visible show)
           ;; Set cell in gtksheet to desired color.
           (set-cell-text-color *sheet i j color))))))
 
@@ -1974,14 +1938,25 @@ failure."
   (map make-net-row nets))
 
 
+(define (pin-list->table pins)
+  (define (make-pin-row pin)
+    (cons pin
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates (object-attribs pin) attrib-name=)
+            attrib-name<)
+           (sheet-pin-attrib-list))))
+
+  (map make-pin-row pins))
+
+
 ;;; Adds all items to the top level window.
-(define (add-items components nets)
+(define (add-items components nets pins)
   (define *window (window))
 
   (define (component-sheet) (sheet 0))
   (define component-count (sheet-component-count))
   (define component-attrib-count (sheet-component-attrib-count))
-  (define *pin-table (pin-table))
   (define (pin-sheet) (sheet 2))
   (define pin-count (sheet-pin-count))
   (define pin-attrib-count (sheet-pin-attrib-count))
@@ -2058,24 +2033,10 @@ Please check your design.")))
     (table->sheet n-table (net-sheet))
     (set-net-table! n-table))
 
-  ;; Pin sheet: put pin attribs in the individual cells.
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *pin-table i j))
-              (visibility (cell-visibility *pin-table i j))
-              (show-name-value (cell-show *pin-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (pin-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota pin-attrib-count)))
-   (iota pin-count))
+  ;; Pin sheet: put values in the individual cells
+  (let ((p-table (pin-list->table pins)))
+    (table->sheet p-table (pin-sheet))
+    (set-pin-table! p-table))
 
   (gtk_widget_show_all *window))
 
@@ -2230,12 +2191,8 @@ Please check your design.")))
     (set-sheet-pin-list! (sort-list (map pin-name pins) refdes<?))
     (set-sheet-pin-attrib-list!
      (sort-list (delete-duplicates
-                 (filter-map pin-attrib-name
-                             (append-map object-attribs pins)))
+                 (map attrib-name (append-map object-attribs pins)))
                 refdes<?))
-
-    ;; Adds all pins from page to the pin table.
-    (set-pin-table! (objects->pin-table components))
 
     ;; Initialize GTK window.
     (init-window)
@@ -2248,7 +2205,7 @@ Please check your design.")))
     ;; Update windows.
     ;; This updates the top level stuff, and then calls another
     ;; function to update the GtkSheet itself.
-    (add-items components nets))
+    (add-items components nets pins))
   ;; Verify correctness of entire design.
   (when (design-has-missing-symbols?)
     ;; Dialog gives user option to quit.
