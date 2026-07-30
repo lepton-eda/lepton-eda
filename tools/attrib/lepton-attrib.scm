@@ -347,18 +347,6 @@ failure."
   (= visible? VISIBLE))
 
 
-(define (str-attrib-name name-value)
-  (false-if-exception
-   (string-trim (string-take name-value
-                             (string-index name-value #\=)))))
-
-
-(define (str-attrib-value name-value)
-  (false-if-exception
-   (string-trim (substring name-value
-                           (1+ (string-index name-value #\=))))))
-
-
 (define (graphical-component? object)
   (and (component? object)
        (let ((graphical
@@ -388,11 +376,6 @@ failure."
 ;;; Find an attached OBJECT attrib by NAME.
 (define (find-object-attrib object name)
   (find-attrib (object-attribs object) name))
-
-
-;;; Find an attached OBJECT attrib value by NAME.
-(define (find-object-attrib-value object name)
-  (and=> (find-object-attrib object name) attrib-value))
 
 
 ;;; Find an OBJECT attrib by NAME.  Both attached and inherited
@@ -562,177 +545,6 @@ failure."
        (format #f "net-~A" (object-id object))))
 
 
-;;; Returns a list of attributes attached to PIN of the component
-;;; with reference designator REFDES.  The returned list is a
-;;; GList where the data holds a name=value string.
-;;; The algorithm is as follows:
-;;; - Form refdes:pinnumber label for this pin.
-;;; - Get row number of this refdes:pinnumber
-;;; - Create a list of name=value pairs from entries in the
-;;;   pin table on this row.
-;;; - Return list of name=value pairs found.
-(define (pin->pin-attrib-list refdes pin)
-  (define pinnumber
-    (find-object-attrib-value* pin "pinnumber"))
-
-  ;; First find position of this pin in the master pin list.
-
-  ;; First convert refdes-pin pair to 'refdes:pinnumber' text
-  ;; string. Then call string-list-id().
-  (if pinnumber
-      (let* ((row-label (string-append refdes ":" pinnumber))
-             (row (string-list-id (sheet-pin-list) row-label)))
-
-        ;; Sanity check.
-        (if (= row -1)
-            (begin
-              ;; We didn't find the item in the list.
-              (format (current-error-port) "pin->pin-attrib-list(): ")
-              (format (current-error-port)
-                      (G_ "We didn't find the refdes:pin in the master list.\n"))
-              %null-pointer)
-
-            ;; Now get all attribs associated with this refdes
-            ;; (in TABLE, indexed by position), and insert them
-            ;; into new attrib list.
-
-            ;; Init the new attrib list.
-            (let loop ((new-ls '())
-                       (i 0)
-                       (ls (sheet-pin-attrib-list)))
-              (if (null? ls)
-                  new-ls
-
-                  ;; Iterate over all possible attribs.  Take
-                  ;; attrib name from column headings.
-                  (let* ((new-attrib-name (car ls))
-                         (*table-value %null-pointer)
-                         (new-attrib-value
-                          (if (not (null-pointer? *table-value))
-                              (pointer->string *table-value)
-                              ;; Empty attrib.
-                              ""))
-                         (name-value-pair
-                          (string-append new-attrib-name "=" new-attrib-value)))
-
-                    ;; Iterate.
-                    ;; Add name=value to the new list.
-                    (loop (cons name-value-pair new-ls)
-                          (1+ i)
-                          (cdr ls)))))))
-
-      (begin
-        (format (current-error-port) "pin->pin-attrib-list(): ")
-        (format (current-error-port)
-                (G_ "Pinnumber of object is missing.\n"))
-        %null-pointer)))
-
-
-;;; Updates attributes of PIN in *TOPLEVEL using new
-;;; PIN-ATTRIB-LIST.
-;;;
-;;; For each attrib string attached to the pin, the function
-;;; updates it using the value held in new_pin_attrib_list.
-;;; Algorithm:
-;;; - Loop over name=value pairs held in new *PIN-ATTRIB-LIST.
-;;; - For each name=value pair, look for corresponding attrib on
-;;;   *PIN.
-;;; - If the attrib exists on pin and in name=value pair, write
-;;;   the new value in.
-;;; - If the attrib exists on pin, but is NULL in name=value pair,
-;;;   delete the attrib.
-;;; - If the attrib doesn't exist on pin, but is non-NULL in the
-;;;   name=value pair, create an attrib object and add it to the
-;;;   pin.
-(define (update-pin-attribs pin pin-attrib-list)
-  ;; Loop on name=value pairs held in the pin attrib list.
-  (let loop ((ls pin-attrib-list))
-    (unless (null? ls)
-      (let* ((name-value-pair (car ls))
-             (new-attrib-name (str-attrib-name name-value-pair))
-             (new-attrib-value (str-attrib-value name-value-pair))
-             (old-attrib-value
-              (find-object-attrib-value pin
-                                        new-attrib-name)))
-        ;; Four cases to consider: Case 1: old and new attribs exist
-        (if (and old-attrib-value
-                 new-attrib-value
-                 (not (string-null? new-attrib-value)))
-            ;; Simply write new attrib into place of old one.
-            (replace-attrib pin new-attrib-name new-attrib-value)
-            ;; Four cases to consider: Case 2: old attrib exists, new one
-            ;; doesn't.
-            (if (and old-attrib-value
-                     (not new-attrib-value))
-                ;; Remove attrib from pin.
-                (remove-attrib pin new-attrib-name)
-                ;; Four cases to consider: Case 3: No old attrib, new one
-                ;; exists.
-                (if (and (not old-attrib-value)
-                         new-attrib-value
-                         ;; One last sanity check.
-                         (not (string-null? new-attrib-value)))
-                    ;; Add new attrib to pin.
-                    (add-object-attrib pin
-                                       new-attrib-name
-                                       new-attrib-value
-                                       INVISIBLE
-                                       SHOW_NAME_VALUE)
-                    ;; Four cases to consider: Case 4
-                    ;; Do nothing.
-                    #f)))
-
-        ;; Free everything and iterate.
-        (loop (cdr ls))))))
-
-
-(define (update-design-pins page)
-  ;; Work from a copy list in case objects are deleted from the
-  ;; list during its iteration.
-  (define objects (filter component? (page-contents page)))
-
-  (for-each
-   (lambda (object)
-     (let ((*object (object->pointer object)))
-       ;; Object is a component.  Handle pins by looking for all
-       ;; pins attached to a component.
-       ;;
-       ;;  Upon finding a component, here's what to do:
-       ;;  0.  Get refdes of component.
-       ;;  1.  Loop over primitive objects, looking for pins.
-       ;;  2.  When a pin is found, create refdes:pinnumber pair
-       ;;      used in searching TABLE.
-       ;;  3.  Search TABLE using refdes:pinnumber as key, and get
-       ;;      list of attribs corresponding to this
-       ;;      refdes:pinnumber
-       ;;  4.  Stick the attribs into the LeptonToplevel data
-       ;;      structure.
-       (let ((refdes (component-refdes object)))
-         ;; Make sure object component has a refdes.
-         (when refdes
-           (for-each
-            (lambda (pin)
-              (update-pin-attribs pin
-                                  (pin->pin-attrib-list refdes pin)))
-            (filter pin? (component-contents object)))))))
-   objects))
-
-
-;;; Copies sheet data content to PAGE.
-;;;
-;;; This function loops through all objects on *PAGE It takes the
-;;; updated sheet data table and then updates the objects with the
-;;; new attribs and attrib values.  For each component, it updates
-;;; the attached attrib values using the updated values held in
-;;; the sheet data table structure.  It does so in three steps:
-;;; - First find and update component attribs.
-;;; - Then find and update net attribs.
-;;; - Finally find and update pin attribs.
-(define (update-design page)
-  ;; Finally deal with all pins on the page.
-  (update-design-pins page))
-
-
 (define %current-cell-text "")
 
 ;;; Returns stored text of the current cell.
@@ -819,10 +631,6 @@ failure."
 ;;; first places all data from gtksheet into SHEET_DATA.  Then it
 ;;; loops through all pages and saves them.
 (define (save-sheet)
-  ;; Iterate over all pages in design.
-  ;; Only traverse pages which are toplevel.
-  (for-each update-design (project-pages))
-
   ;; Save all pages in design.
   (save-pages)
   (set-sheet-data-changed #f))
