@@ -373,11 +373,6 @@ failure."
   (find name-matches? attribs))
 
 
-;;; Find an attached OBJECT attrib by NAME.
-(define (find-object-attrib object name)
-  (find-attrib (object-attribs object) name))
-
-
 ;;; Find an OBJECT attrib by NAME.  Both attached and inherited
 ;;; attribs are processed.
 (define (find-object-attrib* object name)
@@ -390,96 +385,6 @@ failure."
 ;;; inherited attribs are processed.
 (define (find-object-attrib-value* object name)
   (and=> (find-object-attrib* object name) attrib-value))
-
-
-;;; Attaches an attribute produced from NAME-VALUE-PAIR to
-;;; OBJECT applying the properties VISIBILITY and SHOW-NAME-VALUE
-;;; to the attribute.
-(define (add-object-attrib object
-                           name
-                           value
-                           visibility
-                           show-name-value)
-  ;; Choose position for a new object attrib.
-  (define (attrib-position object)
-    (cond
-     ((component? object)
-      (component-position object))
-     ((or (net? object)
-          (pin? object))
-      (line-start object))
-     (else (error "Object type is not supported: ~A"
-                  (object-type object)))))
-
-  (if (or (component? object)
-          (net? object))
-      ;; Creating a toplevel or unattached attribute.
-      (let ((attrib
-             (make-text (attrib-position object)
-                        'lower-left
-                        0
-                        (string-append name "=" value)
-                        DEFAULT_TEXT_SIZE
-                        (int->visibility visibility)
-                        (show-name-value->symbol show-name-value))))
-        (page-append! (object-page object) attrib)
-        ;; Attach the attribute to the object.
-        (attach-attribs! object attrib)
-
-        attrib)
-      (error "Trying to add attrib to non-component or non-net.")))
-
-
-(define (error-attrib-not-found name)
-  (error "Failed to find the attrib ~S on the component." name))
-
-
-;;; Searches for the instance of NAME on OBJECT, and replaces its
-;;; value with VALUE.  The optional arguments VISIBILITY and SHOW
-;;; set the corresponding properties of the found attribute.
-(define* (replace-attrib object
-                         name
-                         value
-                         #:key
-                         (visibility 'same)
-                         (show 'same))
-  (define (update-attrib! attrib)
-    (set-attrib-value! attrib value)
-    (unless (eq? visibility 'same)
-      (set-text-visibility! attrib visibility))
-    (unless (eq? show 'same)
-      (set-text-attribute-mode!
-       attrib
-       (show-name-value->symbol show))))
-
-  (define attrib (find-object-attrib object name))
-
-  (if attrib
-      (update-attrib! attrib)
-      ;; Failed to find the attrib on the component.  This is an
-      ;; error condition.
-      (error-attrib-not-found name)))
-
-
-;; Remove an attribute with NAME from OBJECT.
-(define (remove-attrib object name)
-  (define (name-matches? attrib)
-    (string= (attrib-name attrib) name))
-
-  (define (remove-attrib! attrib)
-    (let ((page (object-page attrib))
-          (component (attrib-attachment attrib)))
-      (detach-attribs! component attrib)
-      (page-remove! page attrib)))
-
-  (define attrib (find-object-attrib object name))
-
-  (if attrib
-      ;; Found the attrib.  Delete it and then return.
-      (remove-attrib! attrib)
-      ;; Failed to find the attrib on the component.  This is an
-      ;; error condition.
-      (error-attrib-not-found name)))
 
 
 ;;; Returns the index of the string STR in the list LS.
