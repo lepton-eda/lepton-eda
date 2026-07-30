@@ -216,76 +216,6 @@
   (set! %sheet-changed state))
 
 
-(define (make-row-list row-count)
-  (attrib_table_new row-count))
-
-(define (table-init-attrib-value *table i j)
-  (attrib_table_init_attrib_value *table i j))
-
-(define (table-init-row-name *table i j)
-  (attrib_table_init_row_name *table i j))
-
-(define (table-init-column-name *table i j)
-  (attrib_table_init_column_name *table i j))
-
-(define (make-table-row column-count)
-  (attrib_table_row_new column-count))
-
-(define (table-row-contents *table row)
-  (attrib_table_get_row_contents *table row))
-
-(define (set-table-row-contents! *table row *contents)
-  (attrib_table_set_row_contents *table row *contents))
-
-(define (cell-attrib-value *table row column)
-  (attrib_table_get_attrib_value *table row column))
-
-(define (set-cell-attrib-value! *table row column *value)
-  (attrib_table_set_attrib_value *table row column *value))
-
-(define (cell-column-name *table row column)
-  (attrib_table_get_column_name *table row column))
-
-(define (set-cell-column-name! *table row column *value)
-  (attrib_table_set_column_name *table row column *value))
-
-(define (cell-row-name *table row column)
-  (attrib_table_get_row_name *table row column))
-
-(define (set-cell-row-name! *table row column *value)
-  (attrib_table_set_row_name *table row column *value))
-
-(define (cell-visibility *table row column)
-  (attrib_table_get_visibility *table row column))
-
-(define (set-cell-visibility! *table row column visibility)
-  (attrib_table_set_visibility *table row column visibility))
-
-(define (cell-show *table row column)
-  (attrib_table_get_show_name_value *table row column))
-
-(define (set-cell-show! *table row column show)
-  (attrib_table_set_show_name_value *table row column show))
-
-
-(define* (set-table-cell-data! *table
-                               row
-                               column
-                               *attrib-value
-                               *row-title
-                               *column-title
-                               #:key
-                               (visibility 'same)
-                               (show 'same))
-  (set-cell-attrib-value! *table row column *attrib-value)
-  (set-cell-row-name! *table row column *row-title)
-  (set-cell-column-name! *table row column *column-title)
-  (unless (eq? visibility 'same)
-    (set-cell-visibility! *table row column visibility))
-  (unless (eq? show 'same)
-    (set-cell-show! *table row column show)))
-
-
 ;;; 2d array of component attribs.
 (define %component-table '())
 
@@ -427,14 +357,6 @@ failure."
   (false-if-exception
    (string-trim (substring name-value
                            (1+ (string-index name-value #\=))))))
-
-
-(define (*str-attrib-name *name-value)
-  (str-attrib-name (pointer->string *name-value)))
-
-
-(define (*str-attrib-value *name-value)
-  (str-attrib-value (pointer->string *name-value)))
 
 
 (define (graphical-component? object)
@@ -1090,29 +1012,6 @@ failure."
         (gtk_sheet_column_button_justify *sheet j GTK_JUSTIFY_LEFT)
         ;; TODO: Need to resize the column width here.
         (loop (1+ j) (cdr ls))))))
-
-
-;;; Returns a new table of the size ROW-COUNT x COLUMN-COUNT.
-(define (make-table row-count column-count)
-  ;; Here I am trying to create a 2 dimensional array of structs.
-  (define *table (make-row-list row-count))
-
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (set-table-row-contents! *table i (make-table-row column-count)))
-
-  ;; Now pre-load the table with NULLs
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (do ((j 0 (1+ j)))
-        ((>= j column-count))
-      (table-init-attrib-value *table i j)
-      (table-init-row-name *table i j)
-      (table-init-column-name *table i j)
-      (set-cell-visibility! *table i j VISIBLE)
-      (set-cell-show! *table i j SHOW_VALUE)))
-
-  *table)
 
 
 ;;; Adds a new attribute NAME to the component sheet.
