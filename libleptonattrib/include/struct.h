@@ -45,28 +45,4 @@
 #include <gtkextra/gtksheet.h>
 #endif
 
-
-/* ========  Data structures used in processing below here  ========== */
-typedef struct st_table TABLE;
-
-
-/* -------------------------------------------------------------------- */
-/* \brief Table cell struct
- *
- * st_table defined what is held in a spreadsheet cell for both
- * comp and net spreadsheets.  Holds pointer to individual comp/net name, and
- * pointer to attrib list.  Ideally, the name pointer points to the
- * refdes/netname string held in the LeptonToplevel data structure, so that
- * when SHEET_DATA is manipulated, so is LeptonToplevel.
- */
-/* -------------------------------------------------------------------- */
-struct st_table {
-  gchar *row_name;               /*!< comp, net, or refdes:pin name */
-  gchar *col_name;               /*!< attrib name */
-  gchar *attrib_value;           /*!< attrib value */
-  gint visibility;
-  gint show_name_value;
-
-};
-
 #endif // #ifndef SHEET_DATA_STRUCT
