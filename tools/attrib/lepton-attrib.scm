@@ -1202,14 +1202,11 @@ failure."
                            (1+ column))))
     (if attrib
         (if cell-str
-            ;; If attrib value and cell text are the same, do
-            ;; nothing.
+            ;; Attrib exists.  If the attrib value and cell text
+            ;; are the same, do nothing.  If the cell has
+            ;; different text, set the attrib value to the text.
             (unless (string= (attrib-value attrib) cell-str)
-              ;; Attrib exists but the cell has different text.
-              ;; Replace attrib value with the text.
-              (let ((name (list-ref attrib-name-list column))
-                    (value cell-str))
-                (set-attrib-value! attrib value)))
+              (set-attrib-value! attrib cell-str))
             ;; Attrib exists but the cell has no text.  Remove the
             ;; attrib.
             (let ((page (object-page attrib))
