@@ -1148,6 +1148,14 @@ failure."
   (procedure->pointer int callback-gtksheet-activate (list '* int int '*)))
 
 
+;;; Remove ATTRIB from its page.
+(define (remove-attrib! attrib)
+  (let ((page (object-page attrib))
+        (object (attrib-attachment attrib)))
+    (detach-attribs! object attrib)
+    (page-remove! page attrib)))
+
+
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
   (define sheet-name
     (string->symbol
@@ -1209,10 +1217,8 @@ failure."
               (set-attrib-value! attrib cell-str))
             ;; Attrib exists but the cell has no text.  Remove the
             ;; attrib.
-            (let ((page (object-page attrib))
-                  (object (attrib-attachment attrib)))
-              (detach-attribs! object attrib)
-              (page-remove! page attrib)
+            (begin
+              (remove-attrib! attrib)
               ;; Update object table.
               (set-table!
                (table-constructor (map car table)))))
