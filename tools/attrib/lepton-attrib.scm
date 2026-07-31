@@ -1209,7 +1209,7 @@ failure."
               ;; Replace attrib value with the text.
               (let ((name (list-ref attrib-name-list column))
                     (value cell-str))
-                (set-text-string! attrib (string-append name "=" value))))
+                (set-attrib-value! attrib value)))
             ;; Attrib exists but the cell has no text.  Remove the
             ;; attrib.
             (let ((page (object-page attrib))
