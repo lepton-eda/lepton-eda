@@ -22,7 +22,6 @@
              (ice-9 receive)
              (rnrs bytevectors)
              (srfi srfi-1)
-             (srfi srfi-11)
              (system foreign)
 
              (lepton attrib)
