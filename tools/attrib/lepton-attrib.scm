@@ -502,7 +502,7 @@ failure."
 
 
 ;;; Indicate if document is flagged as changed in the title.
-(define (set-title-changed changed?)
+(define (update-window-title changed?)
   (define *window-widget (window))
   (define *title (gtk_window_get_title *window-widget))
   (define title
@@ -524,7 +524,7 @@ failure."
 (define (set-sheet-data-changed changed?)
   (set-sheet-changed! changed?)
 
-  (set-title-changed changed?)
+  (update-window-title changed?)
 
   (unless changed?
     (update-current-cell-text)))
