@@ -1156,6 +1156,27 @@ failure."
     (page-remove! page attrib)))
 
 
+(define (add-attrib! object name value)
+  (define anchor
+    (cond
+     ((component? object) (component-position object))
+     ((or (net? object) (pin? object)) (line-start object))
+     (else (error "Wrong object type."))))
+
+  (define attrib (make-text anchor
+                            'lower-left
+                            0
+                            (string-append name "=" value)
+                            DEFAULT_TEXT_SIZE
+                            ;; Visibility.
+                            #t
+                            'value))
+
+  (page-append! (object-page object) attrib)
+  ;; Attach the attribute to the object.
+  (attach-attribs! object attrib))
+
+
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
   (define sheet-name
     (string->symbol
@@ -1196,14 +1217,6 @@ failure."
       ((pins) set-pin-table!)
       (else #f)))
 
-  (define object-position
-    (case sheet-name
-      ((components) component-position)
-      ((nets) line-start)
-      ((pins) line-start)
-      (else #f)))
-
-
   (let* ((row (car cell-position))
          (column (cdr cell-position))
          (attrib (list-ref (list-ref table row)
@@ -1226,21 +1239,10 @@ failure."
         ;; new attrib with the text.  Do nothing, if there is no
         ;; text in the cell.
         (when cell-str
-          (let* ((object (car (list-ref table row)))
-                 (name (list-ref attrib-name-list column))
-                 (value cell-str)
-                 (attrib
-                  (make-text (object-position object)
-                             'lower-left
-                             0
-                             (string-append name "=" value)
-                             DEFAULT_TEXT_SIZE
-                             ;; Visibility.
-                             #t
-                             'value)))
-            (page-append! (object-page object) attrib)
-            ;; Attach the attribute to the object.
-            (attach-attribs! object attrib)
+          (let ((object (car (list-ref table row)))
+                (name (list-ref attrib-name-list column))
+                (value cell-str))
+            (add-attrib! object name value)
             ;; Update object table.
             (set-table! (table-constructor (map car table)))))))
 
