@@ -880,6 +880,12 @@ failure."
   (car (list-ref table (car position))))
 
 
+(define (table-attrib table position)
+  "Return the attrib of TABLE associated with sheet cell POSITION."
+  (list-ref (list-ref table (car position))
+            (1+ (cdr position))))
+
+
 ;;; Sets the visibility of an individual cell to a state defined
 ;;; by VISIBLE and SHOW.  The cell is identified by the index of
 ;;; spreadsheet notebook tab PAGE-ID and (ROW, COLUMN).
@@ -1224,8 +1230,7 @@ failure."
 
   (let* ((row (car cell-position))
          (column (cdr cell-position))
-         (attrib (list-ref (list-ref table row)
-                           (1+ column))))
+         (attrib (table-attrib table cell-position)))
     (if attrib
         (if cell-str
             ;; Attrib exists.  If the attrib value and cell text
