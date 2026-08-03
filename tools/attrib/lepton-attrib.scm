@@ -1230,11 +1230,8 @@ failure."
               (set-attrib-value! attrib cell-str))
             ;; Attrib exists but the cell has no text.  Remove the
             ;; attrib.
-            (begin
-              (remove-attrib! attrib)
-              ;; Update object table.
-              (set-table!
-               (table-constructor (map car table)))))
+            (remove-attrib! attrib))
+
         ;; There is no attrib, but the cell text exists.  Create a
         ;; new attrib with the text.  Do nothing, if there is no
         ;; text in the cell.
@@ -1242,9 +1239,11 @@ failure."
           (let ((object (car (list-ref table row)))
                 (name (list-ref attrib-name-list column))
                 (value cell-str))
-            (add-attrib! object name value)
-            ;; Update object table.
-            (set-table! (table-constructor (map car table))))))))
+            (add-attrib! object name value)))))
+
+  ;; Update object table.
+  (set-table!
+   (table-constructor (map car table))))
 
 
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
