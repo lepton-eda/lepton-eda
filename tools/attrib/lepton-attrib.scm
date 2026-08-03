@@ -875,6 +875,11 @@ failure."
   (procedure->pointer void callback-edit-delete-attrib '(* * *)))
 
 
+(define (table-object table position)
+  "Return the object of TABLE associated with sheet cell POSITION."
+  (car (list-ref table (car position))))
+
+
 ;;; Sets the visibility of an individual cell to a state defined
 ;;; by VISIBLE and SHOW.  The cell is identified by the index of
 ;;; spreadsheet notebook tab PAGE-ID and (ROW, COLUMN).
@@ -1236,7 +1241,7 @@ failure."
         ;; new attrib with the text.  Do nothing, if there is no
         ;; text in the cell.
         (when cell-str
-          (let ((object (car (list-ref table row)))
+          (let ((object (table-object table cell-position))
                 (name (list-ref attrib-name-list column))
                 (value cell-str))
             (add-attrib! object name value)))))
