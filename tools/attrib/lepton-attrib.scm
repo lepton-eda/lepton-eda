@@ -523,9 +523,6 @@ failure."
 
 (define (set-sheet-data-changed changed?)
   (set-sheet-changed! changed?)
-
-  (update-window-title changed?)
-
   (unless changed?
     (update-current-cell-text)))
 
@@ -537,7 +534,7 @@ failure."
 (define (save-sheet)
   ;; Save all pages in design.
   (save-pages)
-  (set-sheet-data-changed #f))
+  (update-window-title (any page-dirty? (project-pages))))
 
 
 (define (callback-file-save *action *parameter *data)
