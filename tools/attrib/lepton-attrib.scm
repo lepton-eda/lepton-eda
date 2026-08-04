@@ -527,6 +527,11 @@ failure."
     (update-current-cell-text)))
 
 
+;;; Returns #t if the design has been changed, #f otherwise.
+(define (project-changed?)
+  (any page-dirty? (project-pages)))
+
+
 ;;; Copies data from gtksheet into LeptonToplevel struct.  The
 ;;; function is called when the user invokes File -> Save.  It
 ;;; first places all data from gtksheet into SHEET_DATA.  Then it
@@ -648,7 +653,7 @@ failure."
          (gtk_sheet_set_active_cell *sheet -1 -1))))
    (iota %num-sheets))
 
-  (if (sheet-changed?)
+  (if (project-changed?)
       (case (unsaved-changes-dialog *window %program-basename)
         ((quit) (quit-program 0))
         ((save) (save-sheet) (quit-program 0))
