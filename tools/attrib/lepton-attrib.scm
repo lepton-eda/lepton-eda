@@ -1177,7 +1177,7 @@ failure."
   (attach-attribs! object attrib))
 
 
-(define (callback-gtksheet-deactivate *sheet row column *user-data)
+(define (update-cell-attrib! *sheet row column)
   (define sheet-name
     (string->symbol
      (pointer->string
@@ -1244,7 +1244,11 @@ failure."
                 (value cell-str))
             (add-attrib! object name value)
             ;; Update object table.
-            (set-table! (table-constructor (map car table)))))))
+            (set-table! (table-constructor (map car table))))))))
+
+
+(define (callback-gtksheet-deactivate *sheet row column *user-data)
+  (update-cell-attrib! *sheet row column)
 
   ;; TRUE => allow deactivation.
   TRUE)
