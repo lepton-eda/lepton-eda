@@ -797,10 +797,7 @@ failure."
                  string=))
 
         ;; Delete column on gtksheet.
-        (gtk_sheet_delete_columns *sheet num 1)
-
-        ;; Set changed flag so user is prompted when exiting.
-        (set-sheet-data-changed #t))))
+        (gtk_sheet_delete_columns *sheet num 1))))
 
 
 (define (current-sheet)
@@ -858,19 +855,17 @@ failure."
          ;; Net sheet.
          ((= current-page-id 1)
           ;; Delete column on gtksheet.
-          (gtk_sheet_delete_columns *sheet column 1)
-          ;; Set changed flag so user is prompted when exiting.
-          (set-sheet-data-changed #t))
+          (gtk_sheet_delete_columns *sheet column 1))
          ;; Pin sheet.
          ((= current-page-id 2)
           ;; Delete column on gtksheet.
-          (gtk_sheet_delete_columns *sheet column 1)
-          ;; Set changed flag so user is prompted when exiting.
-          (set-sheet-data-changed #t)))))))
+          (gtk_sheet_delete_columns *sheet column 1)))))))
 
 
 (define (callback-edit-delete-attrib *action *parameter *data)
-  (delete-attrib))
+  (delete-attrib)
+  (update-window-title (any page-dirty? (project-pages))))
+
 (define *callback-edit-delete-attrib
   (procedure->pointer void callback-edit-delete-attrib '(* * *)))
 
