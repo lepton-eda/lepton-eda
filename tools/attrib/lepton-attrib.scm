@@ -1259,6 +1259,8 @@ failure."
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
   (update-cell-attrib! *sheet row column)
 
+  (update-window-title (any page-dirty? (project-pages)))
+
   ;; TRUE => allow deactivation.
   TRUE)
 
