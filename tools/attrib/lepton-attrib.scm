@@ -562,7 +562,7 @@ failure."
                          (cdr cell-position)))
   ;; Save all pages in design.
   (save-pages)
-  (update-window-title (any page-dirty? (project-pages))))
+  (update-window-title (project-changed?)))
 
 
 (define (callback-file-save *action *parameter *data)
@@ -889,7 +889,7 @@ failure."
 
 (define (callback-edit-delete-attrib *action *parameter *data)
   (delete-attrib)
-  (update-window-title (any page-dirty? (project-pages))))
+  (update-window-title (project-changed?)))
 
 (define *callback-edit-delete-attrib
   (procedure->pointer void callback-edit-delete-attrib '(* * *)))
@@ -1279,7 +1279,7 @@ failure."
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
   (update-cell-attrib! *sheet row column)
 
-  (update-window-title (any page-dirty? (project-pages)))
+  (update-window-title (project-changed?))
 
   ;; TRUE => allow deactivation.
   TRUE)
@@ -1310,7 +1310,7 @@ failure."
 
   (when (true? (gtk_widget_has_focus *sheet-entry))
     (update-window-title (or (sheet-entry-changed? *sheet)
-                             (any page-dirty? (project-pages))))))
+                             (project-changed?)))))
 
 
 (define *callback-gtksheet-changed
