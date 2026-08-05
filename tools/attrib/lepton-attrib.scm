@@ -1326,7 +1326,8 @@ failure."
     (let ((*entry-text (gtk_entry_get_text *entry))
           (*sheet-entry-text (gtk_entry_get_text *sheet-entry)))
       (unless (*string= *entry-text *sheet-entry-text)
-        (gtk_sheet_set_entry_text *sheet *entry-text)))))
+        (gtk_sheet_set_entry_text *sheet *entry-text)
+        (update-window-title)))))
 
 (define *callback-entry-changed
   (procedure->pointer void callback-entry-changed '(* *)))
