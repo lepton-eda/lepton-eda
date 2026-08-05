@@ -472,15 +472,21 @@ failure."
   (set! %project-pages pages))
 
 
+;;; Returns #t if the design has been changed, #f otherwise.
+(define (project-changed?)
+  (any page-dirty? (project-pages)))
+
+
 ;;; Indicate if document is flagged as changed in the title.
-(define (update-window-title changed?)
+(define (update-window-title)
   (define *window-widget (window))
   (define *title (gtk_window_get_title *window-widget))
   (define title
     (if (null-pointer? *title) "" (pointer->string *title)))
   (define prefix "* ")
 
-  (if changed?
+  (if (or (sheet-entry-changed? (current-sheet))
+          (project-changed?))
       (unless (string-prefix? prefix title)
         (gtk_window_set_title
          *window-widget
@@ -490,11 +496,6 @@ failure."
          *window-widget
          (string->pointer
           (string-drop title (string-length prefix)))))))
-
-
-;;; Returns #t if the design has been changed, #f otherwise.
-(define (project-changed?)
-  (any page-dirty? (project-pages)))
 
 
 (define (selected-sheet-cell *sheet)
@@ -562,7 +563,7 @@ failure."
                          (cdr cell-position)))
   ;; Save all pages in design.
   (save-pages)
-  (update-window-title (project-changed?)))
+  (update-window-title))
 
 
 (define (callback-file-save *action *parameter *data)
@@ -889,7 +890,7 @@ failure."
 
 (define (callback-edit-delete-attrib *action *parameter *data)
   (delete-attrib)
-  (update-window-title (project-changed?)))
+  (update-window-title))
 
 (define *callback-edit-delete-attrib
   (procedure->pointer void callback-edit-delete-attrib '(* * *)))
@@ -1279,7 +1280,7 @@ failure."
 (define (callback-gtksheet-deactivate *sheet row column *user-data)
   (update-cell-attrib! *sheet row column)
 
-  (update-window-title (project-changed?))
+  (update-window-title)
 
   ;; TRUE => allow deactivation.
   TRUE)
@@ -1309,8 +1310,7 @@ failure."
         (gtk_entry_set_text *main-entry *sheet-entry-text))))
 
   (when (true? (gtk_widget_has_focus *sheet-entry))
-    (update-window-title (or (sheet-entry-changed? *sheet)
-                             (project-changed?)))))
+    (update-window-title)))
 
 
 (define *callback-gtksheet-changed
