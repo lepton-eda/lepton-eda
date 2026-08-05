@@ -449,18 +449,6 @@ failure."
        (format #f "net-~A" (object-id object))))
 
 
-(define %current-cell-text "")
-
-;;; Returns stored text of the current cell.
-(define (current-cell-text)
-  %current-cell-text)
-
-;;; Stores the current cell text *TEXT in an internal variable.
-(define (set-current-cell-text! *text)
-  (set! %current-cell-text
-        (if (null-pointer? *text) "" (pointer->string *text))))
-
-
 ;;; The program window.
 (define %window %null-pointer)
 
