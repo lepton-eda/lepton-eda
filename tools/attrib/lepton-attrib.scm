@@ -900,7 +900,7 @@ failure."
   (when (and table
              (not (= row -1))
              (not (= column -1)))
-    (let ((attrib (list-ref (list-ref table row) (1+ column))))
+    (let ((attrib (table-attrib table (cons row column))))
       (when attrib
         (unless (eq? (text-visible? attrib)
                      (int->visibility visible))
