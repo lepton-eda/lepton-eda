@@ -509,11 +509,69 @@ failure."
   (any page-dirty? (project-pages)))
 
 
+(define (selected-sheet-cell *sheet)
+  (define state-bv (make-bytevector (sizeof int) 0))
+  (define range-bv (make-bytevector (* 4 (sizeof int)) 0))
+
+  (let ((result (gtk_sheet_get_selection
+                 *sheet
+                 (bytevector->pointer state-bv)
+                 (bytevector->pointer range-bv))))
+    (when (false? result)
+      (error "Could not obtain sheet selection."))
+    (let* ((range-ls
+            (parse-c-struct (bytevector->pointer range-bv)
+                            (list int int int int)))
+           (start-row (first range-ls))
+           (start-column (second range-ls))
+           (end-row (third range-ls))
+           (end-column (fourth range-ls))
+           (selection-state (gtksheet-state->symbol
+                             (bytevector-sint-ref state-bv
+                                                  0
+                                                  (native-endianness)
+                                                  (sizeof int)))))
+      (and (eq? selection-state 'normal)
+           (= start-row end-row)
+           (= start-column end-column)
+           (not (= start-row -1))
+           (not (= start-column -1))
+           (cons start-row start-column)))))
+
+
+(define (sheet-entry-changed? *sheet)
+  (define *sheet-entry (gtk_sheet_get_entry *sheet))
+  (define *sheet-entry-text (gtk_entry_get_text *sheet-entry))
+  (define cell-text (and (not (null-pointer? *sheet-entry-text))
+                         (pointer->string *sheet-entry-text)))
+  (define sheet-name
+    (string->symbol
+     (pointer->string
+      (gtk_sheet_get_description *sheet %null-pointer))))
+  (define table
+    (case sheet-name
+      ((components) (component-table))
+      ((pins) (pin-table))
+      ((nets) (net-table))))
+  (define attrib-text
+    (and (selected-sheet-cell (current-sheet))
+         (and=> (table-attrib table (selected-sheet-cell (current-sheet)))
+                attrib-value)))
+
+  (not (equal? cell-text attrib-text)))
+
+
 ;;; Copies data from gtksheet into LeptonToplevel struct.  The
 ;;; function is called when the user invokes File -> Save.  It
 ;;; first places all data from gtksheet into SHEET_DATA.  Then it
 ;;; loops through all pages and saves them.
 (define (save-sheet)
+  (define cell-position (selected-sheet-cell (current-sheet)))
+  (when (and (sheet-entry-changed? (current-sheet))
+             cell-position)
+    (update-cell-attrib! (current-sheet)
+                         (car cell-position)
+                         (cdr cell-position)))
   ;; Save all pages in design.
   (save-pages)
   (update-window-title (any page-dirty? (project-pages))))
@@ -1260,7 +1318,12 @@ failure."
     (let ((*entry-text (gtk_entry_get_text *main-entry))
           (*sheet-entry-text (gtk_entry_get_text *sheet-entry)))
       (unless (*string= *entry-text *sheet-entry-text)
-        (gtk_entry_set_text *main-entry *sheet-entry-text)))))
+        (gtk_entry_set_text *main-entry *sheet-entry-text))))
+
+  (when (true? (gtk_widget_has_focus *sheet-entry))
+    (update-window-title (or (sheet-entry-changed? *sheet)
+                             (any page-dirty? (project-pages))))))
+
 
 (define *callback-gtksheet-changed
   (procedure->pointer void callback-gtksheet-changed (list '* int int '*)))
