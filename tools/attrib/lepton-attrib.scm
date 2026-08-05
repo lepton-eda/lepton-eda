@@ -1390,13 +1390,6 @@ failure."
           ;; Show updated notebook.
           (gtk_widget_show *notebook)
 
-
-          ;; The "changed" signal raised when user changes
-          ;; anything in entry cell.  Note that the entry cell is
-          ;; the text entry field at the top of the sheet's
-          ;; working area (like in MS E*cel).  This has been
-          ;; removed from the program, but the code is left in
-          ;; just in case we want to put it back.
           (g_signal_connect *current-sheet
                             (string->pointer "changed")
                             *callback-gtksheet-changed
