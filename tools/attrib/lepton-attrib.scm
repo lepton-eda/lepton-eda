@@ -461,23 +461,6 @@ failure."
         (if (null-pointer? *text) "" (pointer->string *text))))
 
 
-;;; Update the %current-cell-text global variable, so that
-;;; deactivate() handler won't mark the sheet as modified when the
-;;; current cell is deactivated.  Call it just after the sheet has
-;;; been saved.
-;;;
-;;; We need this to handle a particular use case: while editing
-;;; text in a cell, instead of pressing Enter to commit the
-;;; changes, the user presses Ctrl+S (Save).  If we do not update
-;;; %current-cell-text after that, the consequent cell deactivation
-;;; will mark the document as dirty, while it is, in fact, just
-;;; has been saved.
-(define (update-current-cell-text)
-  (define *entry-text (gtk_sheet_get_entry_text (current-sheet)))
-  (set-current-cell-text! *entry-text)
-  (g_free *entry-text))
-
-
 ;;; The program window.
 (define %window %null-pointer)
 
@@ -519,12 +502,6 @@ failure."
          *window-widget
          (string->pointer
           (string-drop title (string-length prefix)))))))
-
-
-(define (set-sheet-data-changed changed?)
-  (set-sheet-changed! changed?)
-  (unless changed?
-    (update-current-cell-text)))
 
 
 ;;; Returns #t if the design has been changed, #f otherwise.
