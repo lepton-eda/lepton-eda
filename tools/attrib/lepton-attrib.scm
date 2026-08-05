@@ -1000,7 +1000,9 @@ failure."
 
 
 (define (callback-visibility-invisible *action *parameter *data)
-  (set-cells-attribs-invisible))
+  (set-cells-attribs-invisible)
+  (update-window-title))
+
 (define *callback-visibility-invisible
   (procedure->pointer void callback-visibility-invisible '(* * *)))
 
@@ -1011,7 +1013,9 @@ failure."
 
 
 (define (callback-visibility-name-only *action *parameter *data)
-  (set-cells-attribs-visible-name))
+  (set-cells-attribs-visible-name)
+  (update-window-title))
+
 (define *callback-visibility-name-only
   (procedure->pointer void callback-visibility-name-only '(* * *)))
 
@@ -1022,7 +1026,9 @@ failure."
 
 
 (define (callback-visibility-value-only *action *parameter *data)
-  (set-cells-attribs-visible-value))
+  (set-cells-attribs-visible-value)
+  (update-window-title))
+
 (define *callback-visibility-value-only
   (procedure->pointer void callback-visibility-value-only '(* * *)))
 
@@ -1033,7 +1039,9 @@ failure."
 
 
 (define (callback-visibility-name-value *action *parameter *data)
-  (set-cells-attribs-visible-name-value))
+  (set-cells-attribs-visible-name-value)
+  (update-window-title))
+
 (define *callback-visibility-name-value
   (procedure->pointer void callback-visibility-name-value '(* * *)))
 
