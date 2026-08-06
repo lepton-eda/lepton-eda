@@ -19,9 +19,11 @@
 
 (use-modules (ice-9 format)
              (ice-9 getopt-long)
+             (ice-9 match)
              (ice-9 receive)
              (rnrs bytevectors)
              (srfi srfi-1)
+             (srfi srfi-11)
              (system foreign)
 
              (lepton attrib)
@@ -498,7 +500,11 @@ failure."
           (string-drop title (string-length prefix)))))))
 
 
-(define (selected-sheet-cell *sheet)
+(define (gtksheet-selection *sheet)
+  "Return selection of GtkSheet *SHEET as two values: selection state
+and range list.  The selection state can be one of 'normal, 'row,
+'column, or 'range.  The range list is a list of the form (x0 y0
+xi yi)."
   (define state-bv (make-bytevector (sizeof int) 0))
   (define range-bv (make-bytevector (* 4 (sizeof int)) 0))
 
@@ -508,24 +514,29 @@ failure."
                  (bytevector->pointer range-bv))))
     (when (false? result)
       (error "Could not obtain sheet selection."))
-    (let* ((range-ls
-            (parse-c-struct (bytevector->pointer range-bv)
-                            (list int int int int)))
-           (start-row (first range-ls))
-           (start-column (second range-ls))
-           (end-row (third range-ls))
-           (end-column (fourth range-ls))
-           (selection-state (gtksheet-state->symbol
-                             (bytevector-sint-ref state-bv
-                                                  0
-                                                  (native-endianness)
-                                                  (sizeof int)))))
-      (and (eq? selection-state 'normal)
-           (= start-row end-row)
-           (= start-column end-column)
-           (not (= start-row -1))
-           (not (= start-column -1))
-           (cons start-row start-column)))))
+
+    (let ((selection-state (gtksheet-state->symbol
+                            (bytevector-sint-ref state-bv
+                                                 0
+                                                 (native-endianness)
+                                                 (sizeof int))))
+          (range-ls
+           (parse-c-struct (bytevector->pointer range-bv)
+                           (list int int int int))))
+      (values selection-state range-ls))))
+
+
+(define (selected-sheet-cell *sheet)
+  (let-values (((selection-state range-ls) (gtksheet-selection *sheet)))
+    (match range-ls
+      ((start-row start-column end-row end-column)
+       (and (eq? selection-state 'normal)
+            (= start-row end-row)
+            (= start-column end-column)
+            (not (= start-row -1))
+            (not (= start-column -1))
+            (cons start-row start-column)))
+      (_ #f))))
 
 
 (define (sheet-entry-changed? *sheet)
