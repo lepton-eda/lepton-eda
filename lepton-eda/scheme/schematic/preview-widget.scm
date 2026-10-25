@@ -18,6 +18,7 @@
 
 
 (define-module (schematic preview-widget)
+  #:use-module (ice-9 format)
   #:use-module (rnrs bytevectors)
   #:use-module (srfi srfi-11)
   #:use-module (system foreign)
@@ -55,22 +56,25 @@
 filename or a buffer is associated with it.  The argument
 *USER-DATA is currently unused.  In case of an error, when a
 buffer should be displayed, the widget displays the error message."
+  (define (report-error message *page)
+    (log! 'warning (G_ "Preview error: ~A") message)
+    (lepton_page_append *page
+                        (object->pointer
+                         (make-text '(100 . 100)
+                                    'lower-center
+                                    0
+                                    message
+                                    10
+                                    #t
+                                    'both
+                                    2))))
+
   (define (report-gerror *error *page)
     (let ((*err (dereference-pointer *error)))
       (unless (null-pointer? *err)
         (let ((message (gerror-message *err)))
           (g_clear_error *error)
-          (log! 'warning (G_ "Preview error: ~A") message)
-          (lepton_page_append *page
-                              (object->pointer
-                               (make-text '(100 . 100)
-                                          'lower-center
-                                          0
-                                          message
-                                          10
-                                          #t
-                                          'both
-                                          2)))))))
+          (report-error message *page)))))
 
   (if (null-pointer? *preview)
       (log! 'warning "NULL preview widget")
@@ -91,11 +95,16 @@ buffer should be displayed, the widget displays the error message."
                 ;; Open up file in current page.
                 (let* ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0)))
                        (success?
-                        (load-schematic *toplevel
-                                        *page
-                                        *preview_filename
-                                        (logior F_OPEN_RC F_OPEN_RESTORE_CWD)
-                                        *error)))
+                        (catch #t
+                          (lambda ()
+                            (load-schematic *toplevel
+                                            *page
+                                            *preview_filename
+                                            (logior F_OPEN_RC F_OPEN_RESTORE_CWD)
+                                            *error))
+                          (lambda (key subr message args rest)
+                            (report-error (format #f "~?" message args)
+                                          *page)))))
                   (unless success?
                     (report-gerror *error *page))))
               (unless (null-pointer? *preview_buffer)
