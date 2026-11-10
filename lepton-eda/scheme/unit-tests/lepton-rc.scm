@@ -100,3 +100,19 @@
   (test-teardown))
 
 (test-end)
+
+
+(test-begin "parse-rc-file wrong toplevel")
+
+(test-eq 0
+  (parse-rc-file %null-pointer %null-pointer %null-pointer %null-pointer))
+
+(test-assert-thrown
+ 'wrong-type-arg
+ (parse-rc-file #f %null-pointer %null-pointer %null-pointer))
+
+(test-assert-thrown
+ 'wrong-type-arg
+ (parse-rc-file 'x %null-pointer %null-pointer %null-pointer))
+
+(test-end "parse-rc-file wrong toplevel")
