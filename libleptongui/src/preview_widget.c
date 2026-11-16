@@ -167,7 +167,7 @@ schematic_preview_init (SchematicPreview *preview)
   schematic_preview_set_window (preview, preview_w_current);
 
   schematic_preview_set_active (preview, FALSE);
-  preview->filename = NULL;
+  schematic_preview_init_filename (preview);
   schematic_preview_init_buffer (preview);
 
   LeptonToplevel *toplevel =
