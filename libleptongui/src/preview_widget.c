@@ -162,7 +162,7 @@ schematic_preview_init (SchematicPreview *preview)
   schematic_options_set_grid_mode (options, GRID_MODE_NONE);
 
   /* preview_w_current windows don't have toolbars */
-  preview_w_current->handleboxes = FALSE;
+  schematic_window_set_handleboxes (preview_w_current, FALSE);
   preview_w_current->toolbars    = FALSE;
 
   schematic_window_set_drawing_area (preview_w_current, GTK_WIDGET (preview));
