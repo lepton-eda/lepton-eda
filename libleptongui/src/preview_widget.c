@@ -163,7 +163,7 @@ schematic_preview_init (SchematicPreview *preview)
 
   /* preview_w_current windows don't have toolbars */
   schematic_window_set_handleboxes (preview_w_current, FALSE);
-  preview_w_current->toolbars    = FALSE;
+  schematic_window_set_toolbars (preview_w_current, FALSE);
 
   schematic_window_set_drawing_area (preview_w_current, GTK_WIDGET (preview));
   schematic_preview_set_window (preview, preview_w_current);
