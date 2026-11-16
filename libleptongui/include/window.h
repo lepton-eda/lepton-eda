@@ -328,6 +328,12 @@ void
 schematic_window_set_toolbar (SchematicWindow *w_current,
                               GtkWidget *toolbar);
 int
+schematic_window_get_toolbars (SchematicWindow *w_current);
+
+void
+schematic_window_set_toolbars (SchematicWindow *w_current,
+                               int val);
+int
 schematic_window_get_inside_action (SchematicWindow *w_current);
 
 void
