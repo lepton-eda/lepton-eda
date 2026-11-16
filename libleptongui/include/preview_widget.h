@@ -55,6 +55,9 @@ schematic_preview_init_buffer (SchematicPreview *preview);
 gchar*
 schematic_preview_get_filename (SchematicPreview *preview);
 
+void
+schematic_preview_init_filename (SchematicPreview *preview);
+
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview);
 

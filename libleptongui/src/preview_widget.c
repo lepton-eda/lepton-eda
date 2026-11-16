@@ -375,6 +375,25 @@ schematic_preview_get_filename (SchematicPreview *preview)
 }
 
 
+/*! \brief Init the field \c filename of a #SchematicPreview
+ *  instance.
+ *
+ *  \par Function Description
+ *
+ *  Init the field \c filename of the widget \p preview by setting
+ *  it to NULL.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ */
+void
+schematic_preview_init_filename (SchematicPreview *preview)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->filename = NULL;
+}
+
+
 /*! \brief Get the field \c window of a #SchematicPreview instance.
  *
  *  \par Function Description
