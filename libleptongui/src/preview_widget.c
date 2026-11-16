@@ -156,8 +156,10 @@ schematic_preview_init (SchematicPreview *preview)
   /* be sure to turn off scrollbars */
   schematic_window_set_scrollbars_flag (preview_w_current, FALSE);
 
+  SchematicOptions *options =
+    schematic_window_get_options (preview_w_current);
   /* be sure to turn off the grid */
-  schematic_options_set_grid_mode (preview_w_current->options, GRID_MODE_NONE);
+  schematic_options_set_grid_mode (options, GRID_MODE_NONE);
 
   /* preview_w_current windows don't have toolbars */
   preview_w_current->handleboxes = FALSE;
