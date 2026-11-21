@@ -175,6 +175,8 @@
             gtk_paned_new
             gtk_hpaned_new
             gtk_vpaned_new
+            gtk_paned_pack1
+            gtk_paned_pack2
 
             gtk_radio_button_get_group
             gtk_radio_button_new_with_label
@@ -458,6 +460,8 @@
 (define-lff-gtk3 gtk_paned_new '* (list int))
 (define-lff gtk_hpaned_new '* '())
 (define-lff gtk_vpaned_new '* '())
+(define-lff gtk_paned_pack1 void (list '* '* int int))
+(define-lff gtk_paned_pack2 void (list '* '* int int))
 
 (define-lff gtk_radio_button_get_group '* '(*))
 (define-lff gtk_radio_button_new_with_label '* '(* *))
