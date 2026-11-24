@@ -87,10 +87,12 @@ system file name separator string."
                                  (if (null-pointer? *rcname)
                                      "gafrc"
                                      (pointer->string *rcname))))
+  (define (build-system-rc-file-name path)
+    (build-filename path sysname))
 
   (let loop ((dirs (sys-config-dirs)))
     (and (not (null? dirs))
-         (let ((rcfile (build-filename (car dirs) sysname)))
+         (let ((rcfile (build-system-rc-file-name (car dirs))))
            (if (and (file-exists? rcfile)
                     (regular-file? rcfile))
                (begin
