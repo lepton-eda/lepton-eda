@@ -1,6 +1,6 @@
 ;;; Lepton EDA library - Scheme API
 ;;; Copyright (C) 2007-2016 gEDA Contributors
-;;; Copyright (C) 2017-2025 Lepton EDA Contributors
+;;; Copyright (C) 2017-2026 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -80,7 +80,8 @@ system file name separator string."
 ;;; with basename *RCNAME in *TOPLEVEL, reporting errors via
 ;;; **ERR.  The string "system-" is prefixed to *RCNAME.  If
 ;;; *RCNAME is NULL, the default value of "gafrc" is used.
-;;; Returns TRUE on success, FALSE on failure.
+;;; Returns the processed file name as a Scheme string on success,
+;;; #f on failure.
 (define (parse-system-rc *toplevel *rcname **err)
   (define sysname (string-append "system-"
                                  (if (null-pointer? *rcname)
@@ -88,16 +89,17 @@ system file name separator string."
                                      (pointer->string *rcname))))
 
   (let loop ((dirs (sys-config-dirs)))
-    (if (null? dirs)
-        TRUE
-        (let ((rcfile (build-filename (car dirs) sysname)))
-          (if (and (file-exists? rcfile)
-                   (regular-file? rcfile))
-              (g_rc_parse_file *toplevel
-                               (string->pointer rcfile)
-                               (eda_config_get_system_context)
-                               **err)
-              (loop (cdr dirs)))))))
+    (and (not (null? dirs))
+         (let ((rcfile (build-filename (car dirs) sysname)))
+           (if (and (file-exists? rcfile)
+                    (regular-file? rcfile))
+               (begin
+                 (g_rc_parse_file *toplevel
+                                  (string->pointer rcfile)
+                                  (eda_config_get_system_context)
+                                  **err)
+                 rcfile)
+               (loop (cdr dirs)))))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
