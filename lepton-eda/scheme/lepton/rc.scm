@@ -76,13 +76,11 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
-;;; Attempts to load and run the system Scheme initialisation file
-;;; with basename *RCNAME in *TOPLEVEL, reporting errors via
-;;; **ERR.  The string "system-" is prefixed to *RCNAME.  If
-;;; *RCNAME is NULL, the default value of "gafrc" is used.
-;;; Returns the processed file name as a Scheme string on success,
-;;; #f on failure.
-(define (parse-system-rc *toplevel *rcname **err)
+;;; Return a list of possible system RC file names for each of the
+;;; system config directories forming the file basename as *RCNAME
+;;; with the "system-" prefix.  If *RCNAME is NULL, the default
+;;; file name to search for is "system-gafrc".
+(define (system-rc-file-names *rcname)
   (define sysname (string-append "system-"
                                  (if (null-pointer? *rcname)
                                      "gafrc"
@@ -90,10 +88,17 @@ system file name separator string."
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
-  (define (system-rc-file-names)
-    (map build-system-rc-file-name (sys-config-dirs)))
+  (map build-system-rc-file-name (sys-config-dirs)))
 
-  (let loop ((rc-names (system-rc-file-names)))
+
+;;; Attempts to load and run the system Scheme initialisation file
+;;; with basename *RCNAME in *TOPLEVEL, reporting errors via
+;;; **ERR.  The string "system-" is prefixed to *RCNAME.  If
+;;; *RCNAME is NULL, the default value of "gafrc" is used.
+;;; Returns the processed file name as a Scheme string on success,
+;;; #f on failure.
+(define (parse-system-rc *toplevel *rcname **err)
+  (let loop ((rc-names (system-rc-file-names *rcname)))
     (and (not (null? rc-names))
          (let ((rcfile (car rc-names)))
            (if (and (file-exists? rcfile)
