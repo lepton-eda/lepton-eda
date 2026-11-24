@@ -150,19 +150,14 @@ g_rc_parse_file (LeptonToplevel *toplevel,
  *
  * \par Function Description
  *
- * Returns the user RC file name to load and run in \p toplevel
- * based on the provided file basename \p rcname.  Errors are
- * reported via \p err.
+ * Returns the full user RC file name to load and run based on the
+ * provided file basename \p rcname.
  *
- * \param toplevel  The current #LeptonToplevel structure.
  * \param rcname    The basename of the RC file to load, or NULL.
- * \param err       Return location for errors, or NULL.
  * \return The user RC file name.
  */
 char*
-g_rc_parse_user (LeptonToplevel *toplevel,
-                 const gchar *rcname,
-                 GError **err)
+g_rc_parse_user (const gchar *rcname)
 {
   gchar *rcfile = NULL;
 
