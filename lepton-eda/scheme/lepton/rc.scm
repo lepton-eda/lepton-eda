@@ -90,9 +90,12 @@ system file name separator string."
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
-  (let loop ((dirs (sys-config-dirs)))
-    (and (not (null? dirs))
-         (let ((rcfile (build-system-rc-file-name (car dirs))))
+  (define (system-rc-file-names)
+    (map build-system-rc-file-name (sys-config-dirs)))
+
+  (let loop ((rc-names (system-rc-file-names)))
+    (and (not (null? rc-names))
+         (let ((rcfile (car rc-names)))
            (if (and (file-exists? rcfile)
                     (regular-file? rcfile))
                (begin
@@ -101,7 +104,7 @@ system file name separator string."
                                   (eda_config_get_system_context)
                                   **err)
                  rcfile)
-               (loop (cdr dirs)))))))
+               (loop (cdr rc-names)))))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
