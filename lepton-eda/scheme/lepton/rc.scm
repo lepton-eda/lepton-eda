@@ -78,8 +78,20 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+;;; Attempts to load the user Scheme initialisation file with
+;;; basename *RCNAME in *TOPLEVEL.  If *RCNAME is NULL, the
+;;; default value of "gafrc" is used.  Errors, if any, are
+;;; reported via **ERR.  Returns TRUE on success, FALSE on
+;;; failure.
 (define (parse-user-rc *toplevel *rcname **err)
-  (g_rc_parse_user *toplevel *rcname **err))
+  (define *rcfile (g_rc_parse_user *toplevel *rcname **err))
+  (define status (g_rc_parse_file *toplevel
+                                  *rcfile
+                                  (eda_config_get_user_context)
+                                  **err))
+  (g_free *rcfile)
+
+  status)
 
 
 (define* (system-rc-file-names #:optional (file #f))
