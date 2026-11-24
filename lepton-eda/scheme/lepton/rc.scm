@@ -84,7 +84,7 @@ system file name separator string."
 ;;; reported via **ERR.  Returns TRUE on success, FALSE on
 ;;; failure.
 (define (parse-user-rc *toplevel *rcname **err)
-  (define *rcfile (g_rc_parse_user *toplevel *rcname **err))
+  (define *rcfile (g_rc_parse_user *rcname))
   (define status (g_rc_parse_file *toplevel
                                   *rcfile
                                   (eda_config_get_user_context)
