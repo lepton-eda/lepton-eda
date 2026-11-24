@@ -46,7 +46,7 @@ g_rc_parse_file (LeptonToplevel *toplevel,
                  const gchar *rcfile,
                  gpointer conf,
                  GError **err);
-gboolean
+char*
 g_rc_parse_user (LeptonToplevel *toplevel,
                  const gchar *rcname,
                  GError **err);

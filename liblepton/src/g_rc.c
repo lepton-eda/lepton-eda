@@ -146,33 +146,31 @@ g_rc_parse_file (LeptonToplevel *toplevel,
 }
 
 
-/*! \brief Load a user RC file.
+/*! \brief Form the user RC file name.
+ *
  * \par Function Description
- * Attempts to load the user Scheme initialisation file with basename
- * \a rcname.  If \a rcname is NULL, the default value of "gafrc" is
- * used.
+ *
+ * Returns the user RC file name to load and run in \p toplevel
+ * based on the provided file basename \p rcname.  Errors are
+ * reported via \p err.
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param rcname    The basename of the RC file to load, or NULL.
  * \param err       Return location for errors, or NULL.
- * \return TRUE on success, FALSE on failure.
+ * \return The user RC file name.
  */
-gboolean
+char*
 g_rc_parse_user (LeptonToplevel *toplevel,
                  const gchar *rcname,
                  GError **err)
 {
   gchar *rcfile = NULL;
-  gboolean status;
 
   /* Default to gafrc */
   rcname = (rcname != NULL) ? rcname : "gafrc";
 
   rcfile = g_build_filename (eda_get_user_config_dir (), rcname, NULL);
-  status = g_rc_parse_file (toplevel, rcfile,
-                            eda_config_get_user_context (), err);
-  g_free (rcfile);
-  return status;
+  return rcfile;
 }
 
 /*! \brief Load a local RC file.
