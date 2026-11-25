@@ -77,11 +77,11 @@ system file name separator string."
 
 
 ;;; Return a list of possible system RC file names for each of the
-;;; system config directories forming the file basename as RCNAME
-;;; with the "system-" prefix.  If RCNAME is #f, the default file
+;;; system config directories forming the file basename as FILE
+;;; with the "system-" prefix.  If FILE is #f, the default file
 ;;; name to search for is "system-gafrc".
-(define (system-rc-file-names rcname)
-  (define sysname (string-append "system-" (or rcname "gafrc")))
+(define* (system-rc-file-names #:optional (file #f))
+  (define sysname (string-append "system-" (or file "gafrc")))
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
