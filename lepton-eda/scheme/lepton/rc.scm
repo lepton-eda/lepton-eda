@@ -77,14 +77,11 @@ system file name separator string."
 
 
 ;;; Return a list of possible system RC file names for each of the
-;;; system config directories forming the file basename as *RCNAME
-;;; with the "system-" prefix.  If *RCNAME is NULL, the default
-;;; file name to search for is "system-gafrc".
-(define (system-rc-file-names *rcname)
-  (define sysname (string-append "system-"
-                                 (if (null-pointer? *rcname)
-                                     "gafrc"
-                                     (pointer->string *rcname))))
+;;; system config directories forming the file basename as RCNAME
+;;; with the "system-" prefix.  If RCNAME is #f, the default file
+;;; name to search for is "system-gafrc".
+(define (system-rc-file-names rcname)
+  (define sysname (string-append "system-" (or rcname "gafrc")))
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
@@ -98,7 +95,9 @@ system file name separator string."
 ;;; Returns the processed file name as a Scheme string on success,
 ;;; #f on failure.
 (define (parse-system-rc *toplevel *rcname **err)
-  (let loop ((rc-names (system-rc-file-names *rcname)))
+  (define rcname (and (not (null-pointer? *rcname))
+                      (pointer->string *rcname)))
+  (let loop ((rc-names (system-rc-file-names rcname)))
     (and (not (null? rc-names))
          (let ((rcfile (car rc-names)))
            (if (and (file-exists? rcfile)
