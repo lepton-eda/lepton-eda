@@ -25,6 +25,7 @@
 
   #:use-module (lepton eval)
   #:use-module (lepton ffi boolean)
+  #:use-module (lepton ffi check-args)
   #:use-module (lepton ffi glib)
   #:use-module (lepton ffi)
   #:use-module (lepton file-system)
@@ -81,7 +82,8 @@ system file name separator string."
 ;;; argument FILE is omitted or #f, the default file name,
 ;;; "system-gafrc", is used instead.
 (define* (system-rc-file-names #:optional (file #f))
-  (define sysname (or file "system-gafrc"))
+  (define sysname (or (and file (check-string file 1))
+                      "system-gafrc"))
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
