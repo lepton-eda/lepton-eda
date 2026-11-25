@@ -77,11 +77,11 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
-;;; Return a list of possible system RC file names in each of the
-;;; system config directories for a file named FILE.  If the
-;;; argument FILE is omitted or #f, the default file name,
-;;; "system-gafrc", is used instead.
 (define* (system-rc-file-names #:optional (file #f))
+  "Return a list of possible system RC file names in each of the
+system config directories for a file named FILE.  If the argument
+FILE is omitted or #f, the default file name, \"system-gafrc\", is
+used instead."
   (define sysname (or (and file (check-string file 1))
                       "system-gafrc"))
   (define (build-system-rc-file-name path)
