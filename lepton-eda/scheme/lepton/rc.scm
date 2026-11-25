@@ -76,12 +76,12 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
-;;; Return a list of possible system RC file names for each of the
-;;; system config directories forming the file basename as FILE
-;;; with the "system-" prefix.  If FILE is #f, the default file
-;;; name to search for is "system-gafrc".
+;;; Return a list of possible system RC file names in each of the
+;;; system config directories for a file named FILE.  If the
+;;; argument FILE is omitted or #f, the default file name,
+;;; "system-gafrc", is used instead.
 (define* (system-rc-file-names #:optional (file #f))
-  (define sysname (string-append "system-" (or file "gafrc")))
+  (define sysname (or file "system-gafrc"))
   (define (build-system-rc-file-name path)
     (build-filename path sysname))
 
@@ -149,6 +149,10 @@ path (rather than the regular Scheme load path)."
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
   (define *rcname (string->pointer rc-name))
+  ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
+  ;; are used only).
+  (define *system-rcname
+    (string->pointer (string-append "system-" rc-name)))
   (define *user-data (string->pointer program-name))
   (define (handler-dispatch *error)
     (unless (or (null-pointer? *error)
@@ -172,7 +176,7 @@ RC-NAME should be a basename of RC file, such as, for example,
     (handler-dispatch *error)
     ;; Next application-specific rcname.
     (unless (null-pointer? *rcname)
-      (parse-system-rc *toplevel *rcname *error)
+      (parse-system-rc *toplevel *system-rcname *error)
       (handler-dispatch *error)
       (g_rc_parse_user *toplevel *rcname *error)
       (handler-dispatch *error)
