@@ -97,11 +97,14 @@ system file name separator string."
 (define (parse-system-rc *toplevel *rcname **err)
   (define rcname (and (not (null-pointer? *rcname))
                       (pointer->string *rcname)))
+  (define (regular-existing-file? name)
+    (and (file-exists? name)
+         (regular-file? name)))
+
   (let loop ((rc-names (system-rc-file-names rcname)))
     (and (not (null? rc-names))
          (let ((rcfile (car rc-names)))
-           (if (and (file-exists? rcfile)
-                    (regular-file? rcfile))
+           (if (regular-existing-file? rcfile)
                (begin
                  (g_rc_parse_file *toplevel
                                   (string->pointer rcfile)
