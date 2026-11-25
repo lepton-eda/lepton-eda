@@ -101,17 +101,13 @@ system file name separator string."
     (and (file-exists? name)
          (regular-file? name)))
 
-  (let loop ((rc-names (system-rc-file-names rcname)))
-    (and (not (null? rc-names))
-         (let ((rcfile (car rc-names)))
-           (if (regular-existing-file? rcfile)
-               (begin
-                 (g_rc_parse_file *toplevel
-                                  (string->pointer rcfile)
-                                  (eda_config_get_system_context)
-                                  **err)
-                 rcfile)
-               (loop (cdr rc-names)))))))
+  (and=> (find regular-existing-file? (system-rc-file-names rcname))
+         (lambda (rcfile)
+           (g_rc_parse_file *toplevel
+                            (string->pointer rcfile)
+                            (eda_config_get_system_context)
+                            **err)
+           rcfile)))
 
 
 (define (load-rc-from-sys-config-dirs basename)
