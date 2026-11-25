@@ -42,7 +42,8 @@
             load-scheme-dir
             load-rc-from-sys-config-dirs
             parse-rc
-            process-gafrc))
+            process-gafrc
+            system-rc-file-names))
 
 (define path-sep file-name-separator-string)
 
