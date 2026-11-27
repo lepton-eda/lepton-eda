@@ -43,7 +43,8 @@
             load-rc-from-sys-config-dirs
             parse-rc
             process-gafrc
-            system-rc-file-names))
+            system-rc-file-names
+            user-rc-file-name))
 
 (define path-sep file-name-separator-string)
 
@@ -78,13 +79,17 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+(define (user-rc-file-name *rcname)
+  (g_rc_parse_user *rcname))
+
+
 ;;; Attempts to load the user Scheme initialisation file with
 ;;; basename *RCNAME in *TOPLEVEL.  If *RCNAME is NULL, the
 ;;; default value of "gafrc" is used.  Errors, if any, are
 ;;; reported via **ERR.  Returns TRUE on success, FALSE on
 ;;; failure.
 (define (parse-user-rc *toplevel *rcname **err)
-  (define *rcfile (g_rc_parse_user *rcname))
+  (define *rcfile (user-rc-file-name *rcname))
   (define status (g_rc_parse_file *toplevel
                                   *rcfile
                                   (eda_config_get_user_context)
