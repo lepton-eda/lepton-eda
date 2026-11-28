@@ -151,20 +151,17 @@ g_rc_parse_file (LeptonToplevel *toplevel,
  * \par Function Description
  *
  * Returns the local RC file name to load and run in \p toplevel
- * based on the provided file basename \p rcname.  Errors are
- * reported via \p err.
+ * based on the provided file basename \p rcname.
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param rcname    The basename of the RC file to load, or NULL.
  * \param path      The path to load a RC file for, or NULL.
- * \param err       Return location for errors, or NULL.
  * \return The name of the local RC file.
  */
 char*
 g_rc_parse_local (LeptonToplevel *toplevel,
                   const gchar *rcname,
-                  const gchar *path,
-                  GError **err)
+                  const gchar *path)
 {
   gchar *dir = NULL;
   gchar *rcfile = NULL;

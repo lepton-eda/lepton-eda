@@ -465,7 +465,7 @@
 (define-lff g_rc_parse__process_error void '(* *))
 (define-lff g_rc_load_cache_config int '(* *))
 (define-lff g_rc_parse_file int '(* * * *))
-(define-lff g_rc_parse_local '* '(* * * *))
+(define-lff g_rc_parse_local '* '(* * *))
 
 ;;; s_attrib.c
 (define-lff s_attrib_free void '())
