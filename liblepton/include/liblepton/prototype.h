@@ -47,8 +47,7 @@ g_rc_parse_file (LeptonToplevel *toplevel,
                  gpointer conf,
                  GError **err);
 char*
-g_rc_parse_local (LeptonToplevel *toplevel,
-                  const gchar *rcname,
+g_rc_parse_local (const gchar *rcname,
                   const gchar *path);
 gboolean
 g_rc_load_cache_config (LeptonToplevel* toplevel,

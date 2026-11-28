@@ -150,22 +150,19 @@ g_rc_parse_file (LeptonToplevel *toplevel,
  *
  * \par Function Description
  *
- * Returns the local RC file name to load and run in \p toplevel
- * based on the provided file basename \p rcname.
+ * Returns the local RC file name to load and run based on the
+ * provided file basename \p rcname.
  *
- * \param toplevel  The current #LeptonToplevel structure.
  * \param rcname    The basename of the RC file to load, or NULL.
  * \param path      The path to load a RC file for, or NULL.
  * \return The name of the local RC file.
  */
 char*
-g_rc_parse_local (LeptonToplevel *toplevel,
-                  const gchar *rcname,
+g_rc_parse_local (const gchar *rcname,
                   const gchar *path)
 {
   gchar *dir = NULL;
   gchar *rcfile = NULL;
-  g_return_val_if_fail ((toplevel != NULL), FALSE);
 
   /* Default to gafrc */
   rcname = (rcname != NULL) ? rcname : "gafrc";

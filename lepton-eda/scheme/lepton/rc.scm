@@ -88,9 +88,13 @@ system file name separator string."
 ;;; current directory. If *RCNAME is NULL, the default value of
 ;;; "gafrc" is used.
 (define (parse-local-rc *toplevel *rcname *path **err)
-  (define *rcfile (g_rc_parse_local *toplevel *rcname *path))
+  (define *_toplevel
+    (if (null-pointer? *toplevel)
+        (error "NULL toplevel")
+        *toplevel))
+  (define *rcfile (g_rc_parse_local *rcname *path))
   (define status
-    (g_rc_parse_file *toplevel *rcfile %null-pointer **err))
+    (g_rc_parse_file *_toplevel *rcfile %null-pointer **err))
 
   (g_free *rcfile)
 
