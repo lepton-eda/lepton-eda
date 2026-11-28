@@ -80,8 +80,21 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+;;; Attempts to load the Scheme initialisation file with basename
+;;; *RCNAME corresponding to *PATH, reporting errors via **ERR.
+;;; If *PATH is a directory, looks for a file named *RCNAME in
+;;; that directory. Otherwise, looks for a file named *RCNAME in
+;;; the same directory as *PATH. If *PATH is NULL, looks in the
+;;; current directory. If *RCNAME is NULL, the default value of
+;;; "gafrc" is used.
 (define (parse-local-rc *toplevel *rcname *path **err)
-  (g_rc_parse_local *toplevel *rcname *path **err))
+  (define *rcfile (g_rc_parse_local *toplevel *rcname *path **err))
+  (define status
+    (g_rc_parse_file *toplevel *rcfile %null-pointer **err))
+
+  (g_free *rcfile)
+
+  status)
 
 
 (define (user-rc-file-name *rcname)
