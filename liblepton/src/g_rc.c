@@ -2,7 +2,7 @@
  * Copyright (C) 1998-2010 Ales Hvezda
  * Copyright (C) 1998-2016 gEDA Contributors
  * Copyright (C) 2016 Peter Brett <peter@peter-b.co.uk>
- * Copyright (C) 2017-2025 Lepton EDA Contributors
+ * Copyright (C) 2017-2026 Lepton EDA Contributors
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -146,23 +146,21 @@ g_rc_parse_file (LeptonToplevel *toplevel,
 }
 
 
-/*! \brief Load a local RC file.
+/*! \brief Form the local RC file name.
+ *
  * \par Function Description
- * Attempts to load the Scheme initialisation file with basename \a
- * rcname corresponding to \a path, reporting errors via \a err.  If
- * \a path is a directory, looks for a file named \a rcname in that
- * directory. Otherwise, looks for a file named \a rcname in the same
- * directory as \a path. If \a path is NULL, looks in the current
- * directory. If \a rcname is NULL, the default value of "gafrc" is
- * used.
+ *
+ * Returns the local RC file name to load and run in \p toplevel
+ * based on the provided file basename \p rcname.  Errors are
+ * reported via \p err.
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param rcname    The basename of the RC file to load, or NULL.
  * \param path      The path to load a RC file for, or NULL.
  * \param err       Return location for errors, or NULL.
- * \return TRUE on success, FALSE on failure.
+ * \return The name of the local RC file.
  */
-gboolean
+char*
 g_rc_parse_local (LeptonToplevel *toplevel,
                   const gchar *rcname,
                   const gchar *path,
@@ -170,7 +168,6 @@ g_rc_parse_local (LeptonToplevel *toplevel,
 {
   gchar *dir = NULL;
   gchar *rcfile = NULL;
-  gboolean status;
   g_return_val_if_fail ((toplevel != NULL), FALSE);
 
   /* Default to gafrc */
@@ -186,11 +183,10 @@ g_rc_parse_local (LeptonToplevel *toplevel,
   }
 
   rcfile = g_build_filename (dir, rcname, NULL);
-  status = g_rc_parse_file (toplevel, rcfile, NULL, err);
 
   g_free (dir);
-  g_free (rcfile);
-  return status;
+
+  return rcfile;
 }
 
 
