@@ -1,4 +1,6 @@
-(use-modules (lepton rc))
+(use-modules (lepton rc)
+
+             (system foreign))
 
 (test-begin "system-rc-file-names")
 
@@ -13,4 +15,15 @@
     (apply string=?
            (cons "foo"
                  (map basename (system-rc-file-names "foo")))))
+(test-end)
+
+
+(test-begin "user-rc-file-name")
+
+(test-assert (not (null-pointer? (user-rc-file-name %null-pointer))))
+(test-assert (not (null-pointer? (user-rc-file-name (string->pointer "x")))))
+(test-assert-thrown 'wrong-type-arg (user-rc-file-name 'x))
+(test-equal "gafrc" (basename (pointer->string (user-rc-file-name %null-pointer))))
+(test-equal "foo" (basename (pointer->string (user-rc-file-name (string->pointer "foo")))))
+
 (test-end)
