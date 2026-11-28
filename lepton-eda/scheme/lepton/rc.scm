@@ -80,6 +80,10 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+(define (local-rc-file-name *rcname *path)
+  (g_rc_parse_local *rcname *path))
+
+
 ;;; Attempts to load the Scheme initialisation file with basename
 ;;; *RCNAME corresponding to *PATH, reporting errors via **ERR.
 ;;; If *PATH is a directory, looks for a file named *RCNAME in
@@ -92,7 +96,7 @@ system file name separator string."
     (if (null-pointer? *toplevel)
         (error "NULL toplevel")
         *toplevel))
-  (define *rcfile (g_rc_parse_local *rcname *path))
+  (define *rcfile (local-rc-file-name *rcname *path))
   (define status
     (g_rc_parse_file *_toplevel *rcfile %null-pointer **err))
 
