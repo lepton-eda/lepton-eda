@@ -316,7 +316,6 @@
             g_rc_load_cache_config
             g_rc_parse__process_error
             g_rc_parse_file
-            g_rc_parse_local
             lepton_colormap_color_by_id
             lepton_colormap_disable_color
             lepton_colormap_set_color
@@ -465,7 +464,6 @@
 (define-lff g_rc_parse__process_error void '(* *))
 (define-lff g_rc_load_cache_config int '(* *))
 (define-lff g_rc_parse_file int '(* * * *))
-(define-lff g_rc_parse_local '* '(* *))
 
 ;;; s_attrib.c
 (define-lff s_attrib_free void '())
