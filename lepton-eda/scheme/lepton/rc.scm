@@ -107,15 +107,13 @@ Otherwise, looks for a file named *RCNAME in the same directory as
 *PATH.  If *PATH is NULL, looks in the current directory.  If
 *RCNAME is NULL, the default value of \"gafrc\" is used.  Returns
 TRUE on success, FALSE on failure."
-  (define *_toplevel
-    (if (null-pointer? *toplevel)
-        (error "NULL toplevel")
-        *toplevel))
-  (define *rcfile (local-rc-file-name *rcname *path))
-  (define status
-    (g_rc_parse_file *_toplevel *rcfile %null-pointer **err))
+  (when (null-pointer? *toplevel)
+    (error "NULL toplevel"))
 
-  status)
+  (g_rc_parse_file *toplevel
+                   (local-rc-file-name *rcname *path)
+                   %null-pointer
+                   **err))
 
 
 (define (user-rc-file-name *rcname)
