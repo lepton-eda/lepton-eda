@@ -45,7 +45,8 @@
             parse-rc
             process-gafrc
             system-rc-file-names
-            user-rc-file-name))
+            user-rc-file-name
+            local-rc-file-name))
 
 (define path-sep file-name-separator-string)
 
@@ -81,7 +82,20 @@ system file name separator string."
 
 
 (define (local-rc-file-name *rcname *path)
-  (g_rc_parse_local *rcname *path))
+  "Return the local RC file name for provided file basename *RCNAME
+and *PATH.  *PATH can be a file or a directory.  The resulting file
+name is combined from *PATH if it is a directory, or its parent
+directory if it is a file, and the basename *RCNAME."
+  ;; Default to gafrc.
+  (define rc-name
+    (if (null-pointer? *rcname) "gafrc" (pointer->string *rcname)))
+  ;; Default to cwd.
+  (define path
+    (if (null-pointer? *path) "." (pointer->string *path)))
+  ;; If path isn't a directory, get the dirname.
+  (define dir (if (directory? path) path (dirname path)))
+
+  (string->pointer (build-filename dir rc-name)))
 
 
 ;;; Attempts to load the Scheme initialisation file with basename
@@ -99,8 +113,6 @@ system file name separator string."
   (define *rcfile (local-rc-file-name *rcname *path))
   (define status
     (g_rc_parse_file *_toplevel *rcfile %null-pointer **err))
-
-  (g_free *rcfile)
 
   status)
 
