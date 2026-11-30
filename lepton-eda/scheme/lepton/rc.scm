@@ -231,7 +231,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (let ((*error (bytevector->pointer (make-bytevector (sizeof '*) 0))))
 
     ;; Load cache configuration:
-    (g_rc_load_cache_config *toplevel *error)
+    (g_rc_load_cache_config *error)
     (handler-dispatch *error)
 
     ;; Load RC files in order.
