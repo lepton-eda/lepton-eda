@@ -183,16 +183,12 @@ g_rc_parse__process_error (GError **err,
 
 /*! \brief Load cache configuration data.
  *
- * \param toplevel  The current #LeptonToplevel structure.
  * \param err       Return location for errors, or NULL.
  * \return TRUE on success, FALSE on failure.
  */
 gboolean
-g_rc_load_cache_config (LeptonToplevel* toplevel,
-                        GError** err)
+g_rc_load_cache_config (GError** err)
 {
-  g_return_val_if_fail (toplevel != NULL, FALSE);
-
   EdaConfig* cfg = eda_config_get_cache_context();
 
   gboolean status = FALSE;
