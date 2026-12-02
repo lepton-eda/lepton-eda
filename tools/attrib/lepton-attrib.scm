@@ -623,9 +623,7 @@ failure."
        ;; Find out if this is a multislotted component.
        (let ((numslots-value
               (find-object-attrib-value* object "numslots")))
-         (if (not numslots-value)
-             ;; Return refdes as is.
-             refdes
+         (if numslots-value
              ;; Append slot number to refdes if part is slotted,
              ;; that is, it has a "slot" attribute.
              (let ((slot-value
@@ -634,7 +632,9 @@ failure."
                    ;; Mark component as slotted.
                    (format #f (G_ "~A (slot ~A)") refdes slot-value)
                    ;; Return refdes as is.
-                   refdes))))))
+                   refdes))
+             ;; Return refdes as is.
+             refdes))))
 
 
 ;;; Adds the item *DATA to GList *LS.  It first passes through the
