@@ -1997,8 +1997,9 @@ failure."
           (G_ "No components found in design.  Please check your schematic and try again!\n"))
          1)))
 
-  ;; Nets.
-  (let ((net-count (sheet-net-count))
+  ;; Nets (not supported yet).
+  ;;   (net-count (sheet-net-count))
+  (let ((net-count 0)
         (net-attrib-count (sheet-net-attrib-count)))
     (if (and (> net-count 0) (> net-attrib-count 0))
         (let ((*net-sheet
@@ -2151,7 +2152,9 @@ failure."
   (define pin-attrib-count (sheet-pin-attrib-count))
   (define *net-table (net-table))
   (define (net-sheet) (sheet 1))
-  (define net-count (sheet-net-count))
+  ;; Nets are not yet supported.
+  ;; (define net-count (sheet-net-count))
+  (define net-count 0)
   (define net-attrib-count (sheet-net-attrib-count))
 
   ;; Do sanity checks.
