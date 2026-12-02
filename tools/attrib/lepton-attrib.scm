@@ -620,22 +620,21 @@ failure."
   (define refdes (object-refdes object))
 
   (and refdes
-      ;; Now append .slot to refdes if part is slotted.  Find out
-      ;; if this is a multislotted component.
-      (let ((numslots-value
-             (find-object-attrib-value* object "numslots")))
-        (if (not numslots-value)
-            ;; Return refdes as is.
-            refdes
-            (let ((slot-value
-                   (find-object-attrib-value* object "slot")))
-              ;; This is a slotted component.  Append slot number
-              ;; to refdes.  Mark component as slotted only if it
-              ;; has a "slot" attribute.
-              (if slot-value
-                  (format #f (G_ "~A (slot ~A)") refdes slot-value)
-                  ;; Return refdes as is.
-                  refdes))))))
+       ;; Find out if this is a multislotted component.
+       (let ((numslots-value
+              (find-object-attrib-value* object "numslots")))
+         (if (not numslots-value)
+             ;; Return refdes as is.
+             refdes
+             ;; Append slot number to refdes if part is slotted,
+             ;; that is, it has a "slot" attribute.
+             (let ((slot-value
+                    (find-object-attrib-value* object "slot")))
+               (if slot-value
+                   ;; Mark component as slotted.
+                   (format #f (G_ "~A (slot ~A)") refdes slot-value)
+                   ;; Return refdes as is.
+                   refdes))))))
 
 
 ;;; Adds the item *DATA to GList *LS.  It first passes through the
