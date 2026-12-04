@@ -334,10 +334,14 @@ schematic_preview_get_filename (GtkWidget *preview)
 }
 
 
-/*! \brief Get the field \a preview_w_current of this preview.
+/*! \brief Get the field \c window of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The field.
+ *  \par Function Description
+ *
+ *  Returns the field \c window of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The value of the field.
  */
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview)
