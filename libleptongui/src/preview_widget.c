@@ -352,10 +352,15 @@ schematic_preview_get_window (SchematicPreview *preview)
 }
 
 
-/*! \brief Set the field \a preview_w_current of this preview
+/*! \brief Set the field \c window of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \param [in] window The new value.
+ *  \par Function Description
+ *
+ *  Sets the field \c window of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] window The new value of the \c window field.
  */
 void
 schematic_preview_set_window (SchematicPreview *preview,
