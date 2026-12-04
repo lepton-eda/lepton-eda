@@ -315,10 +315,15 @@ schematic_preview_get_buffer (GtkWidget *preview)
 }
 
 
-/*! \brief Get the field \a filename of this preview.
+/*! \brief Get the field \c filename of a #SchematicPreview
+ *  instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a filename field.
+ *  \par Function Description
+ *
+ *  Returns the field \c filename of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c filename field value.
  */
 gchar*
 schematic_preview_get_filename (GtkWidget *preview)
