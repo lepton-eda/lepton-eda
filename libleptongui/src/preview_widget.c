@@ -279,10 +279,14 @@ schematic_preview_finalize (GObject *self)
 }
 
 
-/*! \brief Get the field \a active of this preview.
+/*! \brief Get the field \c active of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a active field.
+ *  \par Function Description
+ *
+ *  Returns the field \c active of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c active field value.
  */
 gboolean
 schematic_preview_get_active (SchematicPreview *preview)
