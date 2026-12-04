@@ -297,10 +297,14 @@ schematic_preview_get_active (SchematicPreview *preview)
 }
 
 
-/*! \brief Get the field \a buffer of this preview.
+/*! \brief Get the field \c buffer of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a buffer field.
+ *  \par Function Description
+ *
+ *  Returns the field \c buffer of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c buffer field value.
  */
 gchar*
 schematic_preview_get_buffer (GtkWidget *preview)
