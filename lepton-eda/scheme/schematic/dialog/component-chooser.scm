@@ -33,6 +33,13 @@
   #:export (make-component-chooser-dialog))
 
 
+;;; CompselectResponseType enum values (defined in
+;;; component_chooser.h).
+(define COMPSELECT_RESPONSE_PLACE 1)
+(define COMPSELECT_RESPONSE_HIDE 2)
+(define COMPSELECT_RESPONSE_REFRESH 3)
+
+
 (define (make-component-chooser-dialog window)
   "Create and return a new component selection dialog in WINDOW."
   (define *window (check-window window 1))
@@ -140,7 +147,7 @@
                          (symbol->gtk-response 'close))
   (gtk_dialog_add_button *widget
                          (string->pointer (G_ "_OK"))
-                         (symbol->gtk-response 'hide))
+                         COMPSELECT_RESPONSE_HIDE)
 
   (gtk_window_set_transient_for *widget *main-window)
 
