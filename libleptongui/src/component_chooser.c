@@ -795,7 +795,7 @@ compselect_callback_tree_selection_changed (GtkTreeSelection *selection,
   }
 
   /* update the preview with new symbol data */
-  g_object_set (compselect->preview,
+  g_object_set (G_OBJECT (compselect->preview),
                 "buffer", buffer,
                 "active", (buffer != NULL),
                 NULL);

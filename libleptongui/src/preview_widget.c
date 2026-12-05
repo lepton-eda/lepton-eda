@@ -156,22 +156,24 @@ schematic_preview_init (SchematicPreview *preview)
   /* be sure to turn off scrollbars */
   schematic_window_set_scrollbars_flag (preview_w_current, FALSE);
 
+  SchematicOptions *options =
+    schematic_window_get_options (preview_w_current);
   /* be sure to turn off the grid */
-  schematic_options_set_grid_mode (preview_w_current->options, GRID_MODE_NONE);
+  schematic_options_set_grid_mode (options, GRID_MODE_NONE);
 
   /* preview_w_current windows don't have toolbars */
-  preview_w_current->handleboxes = FALSE;
-  preview_w_current->toolbars    = FALSE;
+  schematic_window_set_handleboxes (preview_w_current, FALSE);
+  schematic_window_set_toolbars (preview_w_current, FALSE);
 
   schematic_window_set_drawing_area (preview_w_current, GTK_WIDGET (preview));
-  preview->window = preview_w_current;
+  schematic_preview_set_window (preview, preview_w_current);
 
-  preview->active   = FALSE;
-  preview->filename = NULL;
-  preview->buffer   = NULL;
+  schematic_preview_set_active (preview, FALSE);
+  schematic_preview_init_filename (preview);
+  schematic_preview_init_buffer (preview);
 
   LeptonToplevel *toplevel =
-    schematic_window_get_toplevel (preview->window);
+    schematic_window_get_toplevel (preview_w_current);
 
   schematic_canvas_set_page (SCHEMATIC_CANVAS (preview),
                              lepton_page_new (toplevel, "preview"));
@@ -193,33 +195,35 @@ schematic_preview_set_property (GObject *object,
                                 GParamSpec *pspec)
 {
   SchematicPreview *preview = SCHEMATIC_PREVIEW (object);
-  SchematicWindow *preview_w_current = preview->window;
+  SchematicWindow *preview_w_current =
+    schematic_preview_get_window (preview);
 
   g_assert (preview_w_current != NULL);
 
   switch(property_id) {
       case PROP_FILENAME:
-        if (preview->buffer != NULL) {
-          g_free (preview->buffer);
-          preview->buffer = NULL;
+        if (schematic_preview_get_buffer (preview) != NULL)
+        {
+          schematic_preview_set_buffer (preview, NULL);
           g_object_notify (object, "buffer");
         }
-        g_free (preview->filename);
-        preview->filename = g_strdup (g_value_get_string (value));
+        schematic_preview_set_filename (preview,
+                                        (gchar *) g_value_get_string (value));
         break;
 
       case PROP_BUFFER:
-        if (preview->filename != NULL) {
-          g_free (preview->filename);
-          preview->filename = NULL;
+        if (schematic_preview_get_filename (preview) != NULL)
+        {
+          schematic_preview_set_filename (preview, NULL);
           g_object_notify (object, "filename");
         }
-        g_free (preview->buffer);
-        preview->buffer = g_strdup (g_value_get_string (value));
+        schematic_preview_set_buffer (preview,
+                                      (gchar *) g_value_get_string (value));
         break;
 
       case PROP_ACTIVE:
-        preview->active = g_value_get_boolean (value);
+        schematic_preview_set_active (preview,
+                                      g_value_get_boolean (value));
         g_signal_emit_by_name (preview, "update-preview");
         break;
       default:
@@ -242,7 +246,7 @@ schematic_preview_get_property (GObject *object,
         break;
 
       case PROP_ACTIVE:
-        g_value_set_boolean (value, preview->active);
+        g_value_set_boolean (value, schematic_preview_get_active (preview));
         break;
 
       default:
@@ -254,14 +258,15 @@ static void
 schematic_preview_dispose (GObject *self)
 {
   SchematicPreview *preview = SCHEMATIC_PREVIEW (self);
-  SchematicWindow *preview_w_current = preview->window;
+  SchematicWindow *preview_w_current =
+    schematic_preview_get_window (preview);
 
   if (preview_w_current != NULL) {
     schematic_window_set_drawing_area (preview_w_current, NULL);
 
     schematic_window_free (preview_w_current);
 
-    preview->window = NULL;
+    schematic_preview_set_window (preview, NULL);
   }
 
   G_OBJECT_CLASS (schematic_preview_parent_class)->dispose (self);
@@ -272,17 +277,21 @@ schematic_preview_finalize (GObject *self)
 {
   SchematicPreview *preview = SCHEMATIC_PREVIEW (self);
 
-  g_free (preview->filename);
-  g_free (preview->buffer);
+  schematic_preview_set_filename (preview, NULL);
+  schematic_preview_set_buffer (preview, NULL);
 
   G_OBJECT_CLASS (schematic_preview_parent_class)->finalize (self);
 }
 
 
-/*! \brief Get the field \a active of this preview.
+/*! \brief Get the field \c active of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a active field.
+ *  \par Function Description
+ *
+ *  Returns the field \c active of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c active field value.
  */
 gboolean
 schematic_preview_get_active (SchematicPreview *preview)
@@ -293,38 +302,167 @@ schematic_preview_get_active (SchematicPreview *preview)
 }
 
 
-/*! \brief Get the field \a buffer of this preview.
+/*! \brief Set the field \c active of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a buffer field.
+ *  \par Function Description
+ *
+ *  Sets the field \c active of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] val The new value of the field.
  */
-gchar*
-schematic_preview_get_buffer (GtkWidget *preview)
+void
+schematic_preview_set_active (SchematicPreview *preview,
+                              gboolean val)
 {
-  g_return_val_if_fail (preview != NULL, NULL);
+  g_return_if_fail (preview != NULL);
 
-  return SCHEMATIC_PREVIEW (preview)->buffer;
+  preview->active = val;
 }
 
 
-/*! \brief Get the field \a filename of this preview.
+/*! \brief Get the field \c buffer of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The \a filename field.
+ *  \par Function Description
+ *
+ *  Returns the field \c buffer of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c buffer field value.
  */
 gchar*
-schematic_preview_get_filename (GtkWidget *preview)
+schematic_preview_get_buffer (SchematicPreview *preview)
 {
   g_return_val_if_fail (preview != NULL, NULL);
 
-  return SCHEMATIC_PREVIEW (preview)->filename;
+  return preview->buffer;
 }
 
 
-/*! \brief Get the field \a preview_w_current of this preview.
+/*! \brief Init the field \c buffer of a #SchematicPreview instance.
  *
- *  \param [in] preview The preview.
- *  \return The field.
+ *  \par Function Description
+ *
+ *  Init the field \c buffer of the widget \p preview by setting
+ *  it to NULL.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ */
+void
+schematic_preview_init_buffer (SchematicPreview *preview)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->buffer = NULL;
+}
+
+
+/*! \brief Set the field \c buffer of a #SchematicPreview instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c buffer of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] buffer The new value of the \c buffer field.
+ */
+void
+schematic_preview_set_buffer (SchematicPreview *preview,
+                              gchar *buffer)
+{
+  g_return_if_fail (preview != NULL);
+
+  g_free (preview->buffer);
+
+  if (buffer == NULL)
+  {
+    preview->buffer = NULL;
+  }
+  else
+  {
+    preview->buffer = g_strdup (buffer);
+  }
+}
+
+
+/*! \brief Get the field \c filename of a #SchematicPreview
+ *  instance.
+ *
+ *  \par Function Description
+ *
+ *  Returns the field \c filename of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The \c filename field value.
+ */
+gchar*
+schematic_preview_get_filename (SchematicPreview *preview)
+{
+  g_return_val_if_fail (preview != NULL, NULL);
+
+  return preview->filename;
+}
+
+
+/*! \brief Init the field \c filename of a #SchematicPreview
+ *  instance.
+ *
+ *  \par Function Description
+ *
+ *  Init the field \c filename of the widget \p preview by setting
+ *  it to NULL.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ */
+void
+schematic_preview_init_filename (SchematicPreview *preview)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->filename = NULL;
+}
+
+
+/*! \brief Set the field \c filename of a #SchematicPreview
+ *  instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c filename of a #SchematicPreview instance to
+ *  the given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] filename The new value of the \c filename field.
+ */
+void
+schematic_preview_set_filename (SchematicPreview *preview,
+                                gchar *filename)
+{
+  g_return_if_fail (preview != NULL);
+
+  g_free (preview->filename);
+
+  if (filename == NULL)
+  {
+    preview->filename = NULL;
+  }
+  else
+  {
+    preview->filename = g_strdup (filename);
+  }
+}
+
+
+/*! \brief Get the field \c window of a #SchematicPreview instance.
+ *
+ *  \par Function Description
+ *
+ *  Returns the field \c window of a #SchematicPreview instance.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \return The value of the field.
  */
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview)
@@ -332,4 +470,24 @@ schematic_preview_get_window (SchematicPreview *preview)
   g_return_val_if_fail (preview != NULL, NULL);
 
   return preview->window;
+}
+
+
+/*! \brief Set the field \c window of a #SchematicPreview instance.
+ *
+ *  \par Function Description
+ *
+ *  Sets the field \c window of a #SchematicPreview instance to the
+ *  given value.
+ *
+ *  \param [in] preview The #SchematicPreview instance.
+ *  \param [in] window The new value of the \c window field.
+ */
+void
+schematic_preview_set_window (SchematicPreview *preview,
+                              SchematicWindow* window)
+{
+  g_return_if_fail (preview != NULL);
+
+  preview->window = window;
 }

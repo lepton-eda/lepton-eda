@@ -43,13 +43,31 @@ schematic_preview_new ();
 gboolean
 schematic_preview_get_active (SchematicPreview *preview);
 
+void
+schematic_preview_set_active (SchematicPreview *preview,
+                              gboolean val);
 gchar*
-schematic_preview_get_buffer (GtkWidget *preview);
+schematic_preview_get_buffer (SchematicPreview *preview);
 
+void
+schematic_preview_init_buffer (SchematicPreview *preview);
+
+void
+schematic_preview_set_buffer (SchematicPreview *preview,
+                              gchar *buffer);
 gchar*
-schematic_preview_get_filename (GtkWidget *preview);
+schematic_preview_get_filename (SchematicPreview *preview);
 
+void
+schematic_preview_init_filename (SchematicPreview *preview);
+
+void
+schematic_preview_set_filename (SchematicPreview *preview,
+                                gchar *filename);
 SchematicWindow*
 schematic_preview_get_window (SchematicPreview *preview);
 
+void
+schematic_preview_set_window (SchematicPreview *preview,
+                              SchematicWindow* window);
 G_END_DECLS

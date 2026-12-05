@@ -1029,6 +1029,45 @@ schematic_window_set_toolbar (SchematicWindow *w_current,
 }
 
 
+/*! \brief Get schematic window's field \c toolbars.
+ *
+ *  \par Function Description
+ *
+ *  Returns the value of the \c toolbars field of a
+ *  #SchematicWindow instance.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \return The value of the field.
+ */
+int
+schematic_window_get_toolbars (SchematicWindow *w_current)
+{
+  g_return_val_if_fail (w_current != NULL, 0);
+
+  return w_current->toolbars;
+}
+
+
+/*! \brief Set schematic window's field \a toolbars.
+ *
+ *  \par Function Description
+ *
+ *  Sets the \c toolbars field of a #SchematicWindow instance to
+ *  the given value.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \param [in] val The new value of the field.
+ */
+void
+schematic_window_set_toolbars (SchematicWindow *w_current,
+                               int val)
+{
+  g_return_if_fail (w_current != NULL);
+
+  w_current->toolbars = val;
+}
+
+
 /*! \brief Get the 'inside_action' field of a schematic window structure.
  *
  * \param [in] w_current The #SchematicWindow instance.
