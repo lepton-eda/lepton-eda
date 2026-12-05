@@ -91,8 +91,7 @@ GType compselect_get_type (void);
    here for our custom IDs.  */
 typedef enum {
   COMPSELECT_RESPONSE_PLACE = 1,
-  COMPSELECT_RESPONSE_HIDE = 2,
-  COMPSELECT_RESPONSE_REFRESH = 3
+  COMPSELECT_RESPONSE_HIDE = 2
 } CompselectResponseType;
 
 
