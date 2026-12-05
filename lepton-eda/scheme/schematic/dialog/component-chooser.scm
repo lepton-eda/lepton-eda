@@ -30,7 +30,8 @@
   #:use-module (schematic gtk helper)
   #:use-module (schematic window foreign)
 
-  #:export (make-component-chooser-dialog))
+  #:export (make-component-chooser-dialog
+            component-chooser-response->symbol))
 
 
 ;;; CompselectResponseType enum values (defined in
@@ -38,6 +39,17 @@
 (define COMPSELECT_RESPONSE_PLACE 1)
 (define COMPSELECT_RESPONSE_HIDE 2)
 (define COMPSELECT_RESPONSE_REFRESH 3)
+
+
+;;; Return a symbol corresponding to response ID.  The ID can be
+;;; either a custom one defined for the Component chooser dialog,
+;;; or a GtkResponse enum value.
+(define (component-chooser-response->symbol id)
+  (cond
+   ((= id COMPSELECT_RESPONSE_PLACE) 'compselect-place)
+   ((= id COMPSELECT_RESPONSE_HIDE) 'compselect-hide)
+   ((= id COMPSELECT_RESPONSE_REFRESH) 'compselect-refresh)
+   (else (gtk-response->symbol id))))
 
 
 (define (make-component-chooser-dialog window)
