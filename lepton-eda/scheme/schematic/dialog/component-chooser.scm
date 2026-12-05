@@ -18,20 +18,23 @@
 
 
 (define-module (schematic dialog component-chooser)
+  #:use-module (ice-9 match)
   #:use-module (system foreign)
 
   #:use-module (lepton ffi boolean)
   #:use-module (lepton ffi gobject)
+  #:use-module (lepton ffi)
   #:use-module (lepton gettext)
   #:use-module (lepton m4)
 
+  #:use-module (schematic action-mode)
   #:use-module (schematic ffi gtk)
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
   #:use-module (schematic window foreign)
 
   #:export (make-component-chooser-dialog
-            component-chooser-response->symbol))
+            compselect-response))
 
 
 ;;; CompselectResponseType enum values (defined in
@@ -48,6 +51,95 @@
    ((= id COMPSELECT_RESPONSE_PLACE) 'compselect-place)
    ((= id COMPSELECT_RESPONSE_HIDE) 'compselect-hide)
    (else (gtk-response->symbol id))))
+
+
+(define (close-component-selection-dialog! *dialog *window action-mode)
+  (define *chooser (schematic_window_get_compselect_widget *window))
+
+  (unless (= (pointer-address *dialog) (pointer-address *chooser))
+    (error "Wrong dialog pointer"))
+
+  (gtk_widget_destroy *dialog)
+  (schematic_window_set_compselect_widget *window %null-pointer)
+
+  (when (eq? (action-mode->symbol action-mode) 'component-mode)
+    ;; Cancel the place operation currently in progress.
+    (schematic_draw_clear *window)
+
+    ;; Return to the default state.
+    (i_set_state *window (symbol->action-mode 'select-mode))
+    (i_action_stop *window)))
+
+
+(define (hide-component-selection-dialog *dialog *window)
+  (define COMPSELECT_RESPONSE_PLACE 1)
+  ;; Response when clicking on the "OK" button.
+
+  ;; If there is no component in the place list set the current
+  ;; one.
+  (when (null-pointer? (schematic_window_get_place_list *window))
+    (gtk_dialog_response *dialog COMPSELECT_RESPONSE_PLACE))
+
+  ;; Hide the component selector.
+  (gtk_widget_set_visible *dialog FALSE))
+
+
+(define (place-component *dialog *window action-mode)
+  (define *symbol (schematic_component_chooser_get_symbol *dialog))
+  (define behavior (schematic_component_chooser_get_behavior *dialog))
+  (define *enum-value
+    (schematic_component_chooser_behavior_get_value behavior))
+
+  (define nick
+    (match (parse-c-struct *enum-value (list int '* '*))
+      ((value *name *nick)
+       (string->symbol (pointer->string *nick)))
+      (_ #f)))
+
+  (schematic_window_set_embed_component *window 0)
+  (schematic_window_set_include_component *window 0)
+  (case nick
+    ((reference) 'do-nothing)
+    ((embed)
+     (schematic_window_set_embed_component *window 1))
+    ((include)
+     (schematic_window_set_include_component *window 1))
+    (else (error "Should not be reached")))
+  (if (eq? (action-mode->symbol action-mode) 'component-mode)
+      (begin
+        ;; Delete the component which was being placed.
+        (when (schematic_window_get_rubber_visible *window)
+          (o_place_invalidate_rubber *window FALSE))
+        (schematic_window_set_rubber_visible *window 0)
+        (lepton_object_list_delete (schematic_window_get_place_list *window))
+        (schematic_window_set_place_list *window %null-pointer))
+      ;; Cancel whatever other action is currently in progress.
+      (schematic_draw_clear *window))
+  (if (null-pointer? *symbol)
+      ;; If there is no symbol selected, switch to SELECT mode.
+      (begin
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+      ;; Otherwise set the new symbol to place.
+      (o_component_prepare_place *window *symbol)))
+
+
+;;; Process the response RESPONSE-ID returned by the component
+;;; selection dialog *DIALOG in *WINDOW.
+(define (compselect-response *dialog response-id *window)
+  (define action-mode
+    (schematic_window_get_action_mode *window))
+
+  (case (component-chooser-response->symbol response-id)
+    ((compselect-place)
+     (place-component *dialog *window action-mode))
+    ((compselect-hide)
+     (hide-component-selection-dialog *dialog *window))
+    ((close delete-event)
+     (close-component-selection-dialog! *dialog *window action-mode))
+    ;; Do nothing, in case there's another handler function which
+    ;; can handle the response ID received.
+    (else #f)))
 
 
 (define (make-component-chooser-dialog window)
