@@ -317,117 +317,26 @@ compselect_get_view (Compselect *compselect)
 }
 
 
-/*! \brief Process the response returned by the component selection dialog.
- *  \par Function Description
- *  This function handles the response <B>arg1</B> of the component
- *  selection dialog <B>dialog</B>.
- *
- *  Parameter <B>user_data</B> is a pointer on the relevant toplevel
- *  structure.
- *
- *  \param [in] dialog    The component selection dialog.
- *  \param [in] arg1      The response ID.
- *  \param [in] user_data A pointer on the SchematicWindow environment.
- */
-void
-x_compselect_callback_response (GtkDialog *dialog,
-                                gint arg1,
-                                gpointer user_data)
+CompselectBehavior
+schematic_component_chooser_get_behavior (Compselect *compselect)
 {
-  Compselect *compselect = (Compselect*)dialog;
-  SchematicWindow *w_current = (SchematicWindow *)user_data;
-  LeptonToplevel *toplevel = schematic_window_get_toplevel (w_current);
-  GtkWidget *compselect_widget;
+  CompselectBehavior behavior;
+  g_object_get (compselect,
+                "behavior", &behavior,
+                NULL);
+  return behavior;
+}
 
-  SchematicActionMode action_mode =
-    schematic_window_get_action_mode (w_current);
 
-  switch (arg1) {
-      case COMPSELECT_RESPONSE_PLACE: {
-        CLibSymbol *symbol = NULL;
-        CompselectBehavior behavior;
+CLibSymbol*
+schematic_component_chooser_get_symbol (Compselect *compselect)
+{
+  CLibSymbol *symbol = NULL;
 
-        g_object_get (compselect,
-                      "symbol", &symbol,
-                      "behavior", &behavior,
-                      NULL);
-
-        w_current->include_component = w_current->embed_component = 0;
-        switch (behavior) {
-            case COMPSELECT_BEHAVIOR_REFERENCE:
-              break;
-            case COMPSELECT_BEHAVIOR_EMBED:
-              w_current->embed_component = 1;
-              break;
-            case COMPSELECT_BEHAVIOR_INCLUDE:
-              w_current->include_component = 1;
-              break;
-            default:
-              g_assert_not_reached ();
-        }
-
-        if (action_mode == COMPMODE)
-        {
-          /* Delete the component which was being placed */
-          if (schematic_window_get_rubber_visible (w_current))
-            o_place_invalidate_rubber (w_current, FALSE);
-          schematic_window_set_rubber_visible (w_current, 0);
-          lepton_object_list_delete (toplevel->page_current->place_list);
-          toplevel->page_current->place_list = NULL;
-        } else {
-          /* Cancel whatever other action is currently in progress */
-          schematic_draw_clear (w_current);
-        }
-
-        if (symbol == NULL) {
-          /* If there is no symbol selected, switch to SELECT mode */
-          i_set_state (w_current, SELECT);
-          i_action_stop (w_current);
-        } else {
-          /* Otherwise set the new symbol to place */
-          o_component_prepare_place (w_current, symbol);
-        }
-        break;
-      }
-
-      case COMPSELECT_RESPONSE_HIDE:
-        /* Response when clicking on the "hide" button */
-
-        /* If there is no component in the place list, set the current one */
-        if (toplevel->page_current->place_list == NULL) {
-          gtk_dialog_response (GTK_DIALOG (compselect),
-                               COMPSELECT_RESPONSE_PLACE);
-        }
-
-        /* Hide the component selector */
-        gtk_widget_set_visible (GTK_WIDGET (compselect), FALSE);
-        break;
-
-      case GTK_RESPONSE_CLOSE:
-      case GTK_RESPONSE_DELETE_EVENT:
-        compselect_widget =
-          schematic_window_get_compselect_widget (w_current);
-        g_assert (GTK_WIDGET (dialog) == compselect_widget);
-        gtk_widget_destroy (GTK_WIDGET (dialog));
-        schematic_window_set_compselect_widget (w_current, NULL);
-
-        if (action_mode == COMPMODE)
-        {
-          /* Cancel the place operation currently in progress */
-          schematic_draw_clear (w_current);
-
-          /* return to the default state */
-          i_set_state (w_current, SELECT);
-          i_action_stop (w_current);
-        }
-        break;
-
-      default:
-        /* Do nothing, in case there's another handler function which
-           can handle the response ID received. */
-        break;
-  }
-
+  g_object_get (compselect,
+                "symbol", &symbol,
+                NULL);
+  return symbol;
 }
 
 
@@ -1787,4 +1696,19 @@ compselect_behavior_get_type (void)
   }
 
   return etype;
+}
+
+
+GEnumValue*
+schematic_component_chooser_behavior_get_value (CompselectBehavior behavior)
+{
+  GEnumClass *enum_class;
+  GEnumValue *enum_value;
+
+  enum_class = (GEnumClass *) g_type_class_ref (COMPSELECT_TYPE_BEHAVIOR);
+  enum_value = g_enum_get_value (enum_class, behavior);
+
+  g_type_class_unref (enum_class);
+
+  return enum_value;
 }

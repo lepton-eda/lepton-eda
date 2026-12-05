@@ -132,6 +132,7 @@
             o_circle_start
 
             o_component_place_changed_run_hook
+            o_component_prepare_place
             o_component_translate_all
 
             schematic_delete
@@ -315,7 +316,6 @@
             slot_edit_dialog_get_text
             slot_edit_dialog_quit
 
-            *x_compselect_callback_response
             x_compselect_deselect
             x_compselect_open
             schematic_compselect_new
@@ -331,6 +331,9 @@
             schematic_component_chooser_create_inuse_treeview
             schematic_component_chooser_create_lib_treeview
             *schematic_component_chooser_callback_behavior_changed
+            schematic_component_chooser_behavior_get_value
+            schematic_component_chooser_get_behavior
+            schematic_component_chooser_get_symbol
 
             recent_manager_add
             x_window_untitled_page
@@ -594,6 +597,8 @@
             schematic_window_get_net_selection_mode
             schematic_window_get_net_selection_state
             schematic_window_set_net_selection_state
+            schematic_window_set_embed_component
+            schematic_window_set_include_component
 
             font_select_widget_new
 
@@ -836,7 +841,6 @@
 (define-lff x_colorcb_update_colors void '())
 
 ;;; component_chooser.c
-(define-lfc *x_compselect_callback_response)
 (define-lff x_compselect_deselect void '(*))
 (define-lff x_compselect_open void '(*))
 (define-lff schematic_compselect_new '* '(*))
@@ -852,6 +856,9 @@
 (define-lff schematic_component_chooser_create_inuse_treeview '* '(*))
 (define-lff schematic_component_chooser_create_lib_treeview '* '(*))
 (define-lfc *schematic_component_chooser_callback_behavior_changed)
+(define-lff schematic_component_chooser_behavior_get_value '* (list int))
+(define-lff schematic_component_chooser_get_behavior int '(*))
+(define-lff schematic_component_chooser_get_symbol '* '(*))
 
 ;;; action_mode.c
 (define-lff schematic_action_mode_from_string int '(*))
@@ -1094,6 +1101,8 @@
 (define-lff schematic_window_get_net_selection_mode int '(*))
 (define-lff schematic_window_get_net_selection_state int '(*))
 (define-lff schematic_window_set_net_selection_state void (list '* int))
+(define-lff schematic_window_set_embed_component void (list '* int))
+(define-lff schematic_window_set_include_component void (list '* int))
 
 ;;; font_select_widget.c
 (define-lff font_select_widget_new '* '(*))
@@ -1296,6 +1305,7 @@
 
 ;;; o_component.c
 (define-lff o_component_place_changed_run_hook void '(*))
+(define-lff o_component_prepare_place void '(* *))
 (define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c

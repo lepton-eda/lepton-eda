@@ -3386,3 +3386,81 @@ schematic_window_set_net_selection_state (SchematicWindow *w_current,
 
   w_current->net_selection_state = state;
 }
+
+
+/*! \brief Get schematic window's field \c embed_component.
+ *
+ *  \par Function Description
+ *
+ *  Returns the \c embed_component field value of a
+ *  #SchematicWindow instance.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \return The value of the \c embed_component field.
+ */
+int
+schematic_window_get_embed_component (SchematicWindow *w_current)
+{
+  g_return_val_if_fail (w_current != NULL, 0);
+
+  return w_current->embed_component;
+}
+
+
+/*! \brief Set schematic window's field \c embed_component.
+ *
+ *  \par Function Description
+ *
+ *  Sets the value of the \c embed_component field of a
+ *  #SchematicWindow instance.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \param [in] val The new value of the field.
+ */
+void
+schematic_window_set_embed_component (SchematicWindow *w_current,
+                                      int val)
+{
+  g_return_if_fail (w_current != NULL);
+
+  w_current->embed_component = val;
+}
+
+
+/*! \brief Get schematic window's field \c include_component.
+ *
+ *  \par Function Description
+ *
+ *  Returns the \c include_component field value of a
+ *  #SchematicWindow instance.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \return The value of the \c include_component field.
+ */
+int
+schematic_window_get_include_component (SchematicWindow *w_current)
+{
+  g_return_val_if_fail (w_current != NULL, 0);
+
+  return w_current->include_component;
+}
+
+
+/*! \brief Set schematic window's field \c include_component.
+ *
+ *  \par Function Description
+ *
+ *  Sets the value of the \c include_component field of a
+ *  #SchematicWindow instance.
+ *
+ *  \param [in] w_current The #SchematicWindow instance.
+ *  \param [in] val The new value of the field.
+ */
+void
+schematic_window_set_include_component (SchematicWindow *w_current,
+                                        int val)
+{
+  g_return_if_fail (w_current != NULL);
+
+  w_current->include_component = val;
+}
