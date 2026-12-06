@@ -85,18 +85,18 @@ system file name separator string."
   (g_rc_parse_file *toplevel *rcfile *conf **err))
 
 
-(define (local-rc-file-name rc-name rc-path)
-  "Return the local RC file name for provided file basename RC-NAME
+(define (local-rc-file-name file rc-path)
+  "Return the local RC file name for provided file basename FILE
 and RC-PATH.  RC-PATH can be a file or a directory.  The resulting
 file name is combined from RC-PATH if it is a directory, or its
 parent directory if it is a file, and the basename RC-NAME.  If
-RC-NAME is #f, the default value of \"gafrc\" is used."
+FILE is #f, the default value of \"gafrc\" is used."
   ;; Path defaults to cwd.
   (define path (or rc-path "."))
   ;; If given path isn't a directory, get the dirname.
   (define dir (if (directory? path) path (dirname path)))
 
-  (build-filename dir (or rc-name "gafrc")))
+  (build-filename dir (or file "gafrc")))
 
 
 (define (parse-local-rc toplevel rc-name rc-path **err)
