@@ -119,10 +119,10 @@ TRUE on success, FALSE on failure."
                  **err))
 
 
-(define (user-rc-file-name file)
+(define* (user-rc-file-name #:optional (file #f))
   "Return the full name of an RC file in the user config directory
-for a file named FILE.  If the argument FILE is #f, the default
-file name, \"gafrc\", is used instead."
+for a file named FILE.  If the argument FILE is omitted or #f, the
+default file name, \"gafrc\", is used instead."
   (build-filename (user-config-dir) (or file "gafrc")))
 
 
