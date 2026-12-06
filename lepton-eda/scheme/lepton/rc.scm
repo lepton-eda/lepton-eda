@@ -96,7 +96,7 @@ RC-NAME is #f, the default value of \"gafrc\" is used."
   ;; If given path isn't a directory, get the dirname.
   (define dir (if (directory? path) path (dirname path)))
 
-  (string->pointer (build-filename dir (or rc-name "gafrc"))))
+  (build-filename dir (or rc-name "gafrc")))
 
 
 (define (parse-local-rc toplevel rc-name rc-path **err)
@@ -111,7 +111,8 @@ TRUE on success, FALSE on failure."
   (define *toplevel (check-toplevel toplevel 1))
 
   (parse-rc-file *toplevel
-                 (local-rc-file-name rc-name rc-path)
+                 (string->pointer
+                  (local-rc-file-name rc-name rc-path))
                  %null-pointer
                  **err))
 

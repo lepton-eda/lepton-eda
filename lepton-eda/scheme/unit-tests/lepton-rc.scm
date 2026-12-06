@@ -52,47 +52,41 @@
 
   ;; RC name and path are both NULLs.
   (let ((rc-name (local-rc-file-name #f #f)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "gafrc" (basename (pointer->string rc-name)))
-    (test-equal (getcwd) (canonicalize-path (dirname (pointer->string rc-name)))))
+    (test-equal "gafrc" (basename rc-name))
+    (test-equal (getcwd) (canonicalize-path (dirname rc-name))))
 
   ;; RC name is NULL, path is a file name.
   (let ((rc-name (local-rc-file-name #f localrc)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "gafrc" (basename (pointer->string rc-name)))
+    (test-equal "gafrc" (basename rc-name))
     (test-equal
         (string-append (getcwd) file-name-separator-string *testdir*)
-      (canonicalize-path (dirname (pointer->string rc-name)))))
+      (canonicalize-path (dirname rc-name))))
 
   ;; RC name is NULL, path is a directory name.
   (let ((rc-name (local-rc-file-name #f *testdir*)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "gafrc" (basename (pointer->string rc-name)))
+    (test-equal "gafrc" (basename rc-name))
     (test-equal
         (string-append (getcwd) file-name-separator-string *testdir*)
-      (canonicalize-path (dirname (pointer->string rc-name)))))
+      (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is NULL.
   (let ((rc-name (local-rc-file-name "foo" #f)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "foo" (basename (pointer->string rc-name)))
-    (test-equal (getcwd) (canonicalize-path (dirname (pointer->string rc-name)))))
+    (test-equal "foo" (basename rc-name))
+    (test-equal (getcwd) (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is a file name.
   (let ((rc-name (local-rc-file-name "foo" localrc)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "foo" (basename (pointer->string rc-name)))
+    (test-equal "foo" (basename rc-name))
     (test-equal
         (string-append (getcwd) file-name-separator-string *testdir*)
-      (canonicalize-path (dirname (pointer->string rc-name)))))
+      (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is a directory name.
   (let ((rc-name (local-rc-file-name "foo" *testdir*)))
-    (test-assert (not (null-pointer? rc-name)))
-    (test-equal "foo" (basename (pointer->string rc-name)))
+    (test-equal "foo" (basename rc-name))
     (test-equal
         (string-append (getcwd) file-name-separator-string *testdir*)
-      (canonicalize-path (dirname (pointer->string rc-name)))))
+      (canonicalize-path (dirname rc-name))))
 
   ;; Wrong type RC name.
   (test-assert-thrown 'wrong-type-arg (local-rc-file-name 'x #f))
