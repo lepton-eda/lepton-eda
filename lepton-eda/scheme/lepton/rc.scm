@@ -123,8 +123,7 @@ TRUE on success, FALSE on failure."
   "Return the full name of an RC file in the user config directory
 for a file named FILE.  If the argument FILE is #f, the default
 file name, \"gafrc\", is used instead."
-  (string->pointer
-   (build-filename (user-config-dir) (or file "gafrc"))))
+  (build-filename (user-config-dir) (or file "gafrc")))
 
 
 ;;; Attempts to load the user Scheme initialisation file with
@@ -134,7 +133,7 @@ file name, \"gafrc\", is used instead."
 (define (parse-user-rc toplevel rc-name **err)
   (define *toplevel (check-toplevel toplevel 1))
   (parse-rc-file *toplevel
-                 (user-rc-file-name rc-name)
+                 (string->pointer (user-rc-file-name rc-name))
                  (eda_config_get_user_context)
                  **err))
 
