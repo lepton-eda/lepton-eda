@@ -1,5 +1,5 @@
 ;;; Lepton EDA library - Scheme API
-;;; Copyright (C) 2020-2022 Lepton EDA Contributors
+;;; Copyright (C) 2020-2026 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -51,33 +51,39 @@
 
 
 (define-syntax-rule (check-integer val pos)
-  (unless (integer? val)
-    (error-wrong-type-arg pos 'integer val)))
+  (if (integer? val)
+      val
+      (error-wrong-type-arg pos 'integer val)))
 
 
 (define-syntax-rule (check-coord val pos)
-  (unless (and (pair? val)
+  (if (and (pair? val)
                (integer? (car val))
                (integer? (cdr val)))
-    (error-wrong-type-arg pos "a pair of integers" val)))
+      val
+      (error-wrong-type-arg pos "a pair of integers" val)))
 
 
 (define-syntax-rule (check-string val pos)
-  (unless (string? val)
-    (error-wrong-type-arg pos 'string val)))
+  (if (string? val)
+      val
+      (error-wrong-type-arg pos 'string val)))
 
 
 (define-syntax-rule (check-symbol val pos)
-  (unless (symbol? val)
-    (error-wrong-type-arg pos 'symbol val)))
+  (if (symbol? val)
+      val
+      (error-wrong-type-arg pos 'symbol val)))
 
 
 (define-syntax-rule (check-vector val pos)
-  (unless (and (list? val)
-               (every integer? val))
-    (error-wrong-type-arg pos "list of integers" val)))
+  (if (and (list? val)
+           (every integer? val))
+      val
+      (error-wrong-type-arg pos "list of integers" val)))
 
 
 (define-syntax-rule (check-procedure val pos)
-  (unless (procedure? val)
-    (error-wrong-type-arg pos 'procedure val)))
+  (if (procedure? val)
+      val
+      (error-wrong-type-arg pos 'procedure val)))

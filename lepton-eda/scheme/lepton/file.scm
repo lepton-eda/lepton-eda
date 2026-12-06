@@ -26,6 +26,9 @@
   #:use-module (lepton gerror)
   #:use-module (lepton gettext)
   #:use-module (lepton log)
+  #:use-module (lepton page foreign)
+  #:use-module (lepton rc)
+  #:use-module (lepton toplevel foreign)
 
   #:export (load-schematic
             backup-message
@@ -87,9 +90,9 @@
           (G_ "\nRun lepton-schematic and correct the situation.\n"))))
 
 
-(define (load-schematic *toplevel *page *filename flags **gerror)
-  "Loads the schematic file *FILENAME to *PAGE in the toplevel
-environment *TOPLEVEL.  The file is loaded with fine-grained
+(define (load-schematic toplevel page *filename flags **gerror)
+  "Loads the schematic file *FILENAME to PAGE in the toplevel
+environment TOPLEVEL.  The file is loaded with fine-grained
 control over behaviour.  The function carries out a number of
 actions depending on the FLAGS set.  If F_OPEN_RC is set, executes
 RC files found in the target directory.  If F_OPEN_CHECK_BACKUP is
@@ -109,9 +112,10 @@ success."
   (define *full-filename (string->pointer full-filename))
 
   (define file-directory (and=> full-filename dirname))
-  (define *file-directory (if file-directory
-                              (string->pointer file-directory)
-                              %null-pointer))
+
+  (define *toplevel (check-toplevel toplevel 1))
+  (define *page (check-page page 2))
+
   (define (open-file)
     ;; Set page filename to the absolute path to the file.
     (lepton_page_set_filename *page *full-filename)
@@ -127,10 +131,10 @@ success."
     ;; Now open RC and process file.
     (when (logtest flags F_OPEN_RC)
       (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (g_rc_parse_local *toplevel
-                          (string->pointer "gafrc")
-                          *file-directory
-                          **err)
+        (parse-local-rc toplevel
+                        "gafrc"
+                        file-directory
+                        **err)
         (f_process_error (dereference-pointer **err))
         (g_clear_error **err)))
 

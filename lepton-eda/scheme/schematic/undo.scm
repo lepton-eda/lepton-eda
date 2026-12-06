@@ -30,6 +30,8 @@
   #:use-module (lepton gettext)
   #:use-module (lepton file)
   #:use-module (lepton log)
+  #:use-module (lepton page foreign)
+  #:use-module (lepton toplevel foreign)
 
   #:use-module (schematic action-mode)
   #:use-module (schematic callback cancel)
@@ -252,8 +254,8 @@ success, #f on failure."
               ;; F_OPEN_RESTORE_CWD: go back from temporary
               ;; directory, so that local config files can be
               ;; read.
-              (load-schematic (schematic_window_get_toplevel *window)
-                              *page
+              (load-schematic (pointer->toplevel (schematic_window_get_toplevel *window))
+                              (pointer->page *page)
                               (lepton_undo_get_filename *undo-to-do)
                               F_OPEN_RESTORE_CWD
                               %null-pointer)

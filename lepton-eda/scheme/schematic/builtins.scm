@@ -38,6 +38,7 @@
   #:use-module (lepton page)
   #:use-module (lepton rc)
   #:use-module (lepton repl)
+  #:use-module (lepton toplevel)
 
   #:use-module (schematic action copy)
   #:use-module (schematic action delete)
@@ -190,7 +191,7 @@
 (define-action-public (&file-new-window #:label (G_ "New Window") #:icon "window-new")
   (window-open-page!
    (make-schematic-window (lepton_schematic_app)
-                          (lepton_toplevel_new))
+                          (make-toplevel))
    #f))
 
 (define-action-public (&file-close-window #:label (G_ "Close Window") #:icon "gtk-close")

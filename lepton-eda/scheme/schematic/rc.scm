@@ -25,6 +25,7 @@
   #:use-module (lepton gettext)
   #:use-module (lepton log)
   #:use-module (lepton rc)
+  #:use-module (lepton toplevel foreign)
 
   #:use-module (schematic dialog)
   #:use-module (schematic ffi)
@@ -75,16 +76,14 @@
 
 (define toplevel-initialized? #f)
 
-(define (parse-gschemrc *toplevel)
+(define (parse-gschemrc toplevel)
   "Loads old (system, user, etc.) \"gschemrc\" files and new
-configuration \".conf\" files.  Saves the values in the foreign
-LeptonToplevel structure *TOPLEVEL and returns it.  Instead of
-exiting on error as CLI tools do, displays error dialogs with
-explanatory messages."
+configuration \".conf\" files.  Saves the values in the TOPLEVEL
+argument and returns it.  Instead of exiting on error as CLI tools
+do, displays error dialogs with explanatory messages."
   (unless toplevel-initialized?
-    (parse-rc "lepton-schematic"
-              "gschemrc"
+    (parse-rc "gschemrc"
               #:handler parse-error
-              #:*toplevel *toplevel)
+              #:toplevel toplevel)
     (set! toplevel-initialized? #t))
-  *toplevel)
+  toplevel)

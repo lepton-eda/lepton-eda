@@ -2,7 +2,7 @@
  * Copyright (C) 1998-2010 Ales Hvezda
  * Copyright (C) 1998-2016 gEDA Contributors
  * Copyright (C) 2016 Peter Brett <peter@peter-b.co.uk>
- * Copyright (C) 2017-2025 Lepton EDA Contributors
+ * Copyright (C) 2017-2026 Lepton EDA Contributors
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -76,7 +76,7 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
     return FALSE;
   }
 
-  toplevel->RC_list = g_list_append (toplevel->RC_list, filename);
+  toplevel->RC_list = g_list_append (toplevel->RC_list, g_strdup (filename));
   /* N.b. don't free name_norm here; it's stored in the LeptonToplevel. */
   return TRUE;
 }
@@ -140,85 +140,9 @@ g_rc_parse_file (LeptonToplevel *toplevel,
     g_propagate_prefixed_error (err, tmp_err,
                                 _("Failed to load RC file [%1$s]: "),
                                 name_norm);
-    g_free (name_norm);
   }
-  return status;
-}
+  g_free (name_norm);
 
-
-/*! \brief Load a user RC file.
- * \par Function Description
- * Attempts to load the user Scheme initialisation file with basename
- * \a rcname.  If \a rcname is NULL, the default value of "gafrc" is
- * used.
- *
- * \param toplevel  The current #LeptonToplevel structure.
- * \param rcname    The basename of the RC file to load, or NULL.
- * \param err       Return location for errors, or NULL.
- * \return TRUE on success, FALSE on failure.
- */
-gboolean
-g_rc_parse_user (LeptonToplevel *toplevel,
-                 const gchar *rcname,
-                 GError **err)
-{
-  gchar *rcfile = NULL;
-  gboolean status;
-
-  /* Default to gafrc */
-  rcname = (rcname != NULL) ? rcname : "gafrc";
-
-  rcfile = g_build_filename (eda_get_user_config_dir (), rcname, NULL);
-  status = g_rc_parse_file (toplevel, rcfile,
-                            eda_config_get_user_context (), err);
-  g_free (rcfile);
-  return status;
-}
-
-/*! \brief Load a local RC file.
- * \par Function Description
- * Attempts to load the Scheme initialisation file with basename \a
- * rcname corresponding to \a path, reporting errors via \a err.  If
- * \a path is a directory, looks for a file named \a rcname in that
- * directory. Otherwise, looks for a file named \a rcname in the same
- * directory as \a path. If \a path is NULL, looks in the current
- * directory. If \a rcname is NULL, the default value of "gafrc" is
- * used.
- *
- * \param toplevel  The current #LeptonToplevel structure.
- * \param rcname    The basename of the RC file to load, or NULL.
- * \param path      The path to load a RC file for, or NULL.
- * \param err       Return location for errors, or NULL.
- * \return TRUE on success, FALSE on failure.
- */
-gboolean
-g_rc_parse_local (LeptonToplevel *toplevel,
-                  const gchar *rcname,
-                  const gchar *path,
-                  GError **err)
-{
-  gchar *dir = NULL;
-  gchar *rcfile = NULL;
-  gboolean status;
-  g_return_val_if_fail ((toplevel != NULL), FALSE);
-
-  /* Default to gafrc */
-  rcname = (rcname != NULL) ? rcname : "gafrc";
-  /* Default to cwd */
-  path = (path != NULL) ? path : ".";
-
-  /* If path isn't a directory, get the dirname. */
-  if (g_file_test (path, G_FILE_TEST_IS_DIR)) {
-    dir = g_strdup (path);
-  } else {
-    dir = g_path_get_dirname (path);
-  }
-
-  rcfile = g_build_filename (dir, rcname, NULL);
-  status = g_rc_parse_file (toplevel, rcfile, NULL, err);
-
-  g_free (dir);
-  g_free (rcfile);
   return status;
 }
 
@@ -259,16 +183,12 @@ g_rc_parse__process_error (GError **err,
 
 /*! \brief Load cache configuration data.
  *
- * \param toplevel  The current #LeptonToplevel structure.
  * \param err       Return location for errors, or NULL.
  * \return TRUE on success, FALSE on failure.
  */
 gboolean
-g_rc_load_cache_config (LeptonToplevel* toplevel,
-                        GError** err)
+g_rc_load_cache_config (GError** err)
 {
-  g_return_val_if_fail (toplevel != NULL, FALSE);
-
   EdaConfig* cfg = eda_config_get_cache_context();
 
   gboolean status = FALSE;

@@ -317,6 +317,7 @@ TESTS = \
 	unit-tests/lepton-pin-whichend.scm \
 	unit-tests/lepton-promotable-attribs.scm \
 	unit-tests/lepton-rc-build-path.scm \
+	unit-tests/lepton-rc.scm \
 	unit-tests/lepton-toplevel-basic.scm \
 	unit-tests/lepton-toplevel-pointer.scm \
 	unit-tests/lepton-version.scm \

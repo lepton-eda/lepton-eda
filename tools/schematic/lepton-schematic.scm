@@ -31,6 +31,7 @@
              (lepton object foreign)
              (lepton page foreign)
              (lepton srfi-37)
+             (lepton toplevel)
              (lepton version)
 
              (schematic dialog log)
@@ -245,7 +246,7 @@ Run `~A --help' for more information.\n")
 
 (define (main app)
   ;; Create a new window and associated LeptonToplevel object.
-  (define window (make-schematic-window app (lepton_toplevel_new)))
+  (define window (make-schematic-window app (make-toplevel)))
 
   (define *window (window->pointer window))
 

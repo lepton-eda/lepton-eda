@@ -2090,10 +2090,10 @@ for *PAGE page will be created and set active."
   *notebook)
 
 
-(define (make-schematic-window *app *toplevel)
+(define (make-schematic-window *app toplevel)
   "Creates a new lepton-schematic window.  APP is a pointer to the
 GtkApplication structure of the program (when compiled with
---with-gtk3).  TOPLEVEL is a foreign LeptonToplevel structure."
+--with-gtk3).  TOPLEVEL is a <toplevel> structure."
   (define (setup-window *window)
     (let ((*toplevel (schematic_window_get_toplevel *window)))
       ;; Immediately setup user params.
@@ -2112,7 +2112,9 @@ GtkApplication structure of the program (when compiled with
       *window))
 
   (define *window
-    (setup-window (make-window (parse-gschemrc *toplevel))))
+    (setup-window
+     (make-window
+      (toplevel->pointer (parse-gschemrc toplevel)))))
 
   (let ((*main-window (schematic_window_create_app_window *app)))
     (g_signal_connect *main-window
