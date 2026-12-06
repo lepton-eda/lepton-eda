@@ -85,7 +85,7 @@ system file name separator string."
   (g_rc_parse_file *toplevel *rcfile *conf **err))
 
 
-(define (local-rc-file-name file rc-path)
+(define* (local-rc-file-name #:optional (file #f) (rc-path #f))
   "Return the local RC file name for provided file basename FILE
 and RC-PATH.  RC-PATH can be a file or a directory.  The resulting
 file name is combined from RC-PATH if it is a directory, or its
