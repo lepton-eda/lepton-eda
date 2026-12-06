@@ -50,8 +50,11 @@
 (test-group-with-cleanup "local-rc-file-name"
   (test-setup)
 
+  ;; Test optional arguments.
+  (test-equal (local-rc-file-name) (local-rc-file-name #f #f))
+
   ;; RC name and path are both NULLs.
-  (let ((rc-name (local-rc-file-name #f #f)))
+  (let ((rc-name (local-rc-file-name)))
     (test-equal "gafrc" (basename rc-name))
     (test-equal (getcwd) (canonicalize-path (dirname rc-name))))
 
@@ -70,7 +73,7 @@
       (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is NULL.
-  (let ((rc-name (local-rc-file-name "foo" #f)))
+  (let ((rc-name (local-rc-file-name "foo")))
     (test-equal "foo" (basename rc-name))
     (test-equal (getcwd) (canonicalize-path (dirname rc-name))))
 
@@ -89,7 +92,7 @@
       (canonicalize-path (dirname rc-name))))
 
   ;; Wrong type RC name.
-  (test-assert-thrown 'wrong-type-arg (local-rc-file-name 'x #f))
+  (test-assert-thrown 'wrong-type-arg (local-rc-file-name 'x))
 
   ;; Wrong type path.
   (test-assert-thrown 'wrong-type-arg (local-rc-file-name #f 'x))
