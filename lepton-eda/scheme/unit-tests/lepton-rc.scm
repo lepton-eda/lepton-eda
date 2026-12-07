@@ -527,3 +527,35 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file symlink to non-existing file")
+(test-group-with-cleanup "parse-rc-file symlink to non-existing file"
+  (test-setup)
+
+  (symlink "non-existing-file" "localrc")
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err)))
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "localrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err))
+           (localrc-path (string-append (getcwd)
+                                        file-name-separator-string
+                                        "localrc")))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg localrc-path))
+      (test-assert (string-contains error-msg "No such file or directory"))
+
+      (test-equal (list localrc-path)
+        (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                     pointer->string)))
+    (g_clear_error **err))
+
+  ;; Clean up.
+  (test-teardown))
+(test-end)
