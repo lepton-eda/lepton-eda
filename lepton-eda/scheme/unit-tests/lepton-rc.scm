@@ -559,3 +559,41 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file file name is a directory name")
+(test-group-with-cleanup "parse-rc-file file name is a directory name"
+  (test-setup)
+
+  (mkdir "localrc")
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err))
+        (localrc
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "localrc")
+                        file-name-separator-string)))))
+
+    (test-eq 0
+      (parse-rc-file *toplevel
+                     (string->pointer "localrc")
+                     %null-pointer
+                     **err))
+
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg localrc))
+      (test-assert
+          (string-contains error-msg "Is a directory")))
+
+    (g_clear_error **err)
+
+    (test-equal (list localrc)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string)))
+  ;; Clean up.
+  (test-teardown))
+(test-end)
