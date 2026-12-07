@@ -1,6 +1,13 @@
 (use-modules (lepton rc)
 
-             (system foreign))
+             (rnrs bytevectors)
+             (system foreign)
+
+             (lepton ffi glib)
+             (lepton ffi)
+             (lepton gerror)
+             (lepton toplevel)
+             (lepton toplevel foreign))
 
 (define (touch file)
   (with-output-to-file file (lambda () (display ""))))
@@ -116,3 +123,37 @@
  (parse-rc-file 'x %null-pointer %null-pointer %null-pointer))
 
 (test-end "parse-rc-file wrong toplevel")
+
+
+(test-begin "parse-rc-file without file name")
+
+;;; Use only toplevel without any other arguments.
+(test-eq 0 (parse-rc-file (toplevel->pointer (make-toplevel))
+                          %null-pointer
+                          %null-pointer
+                          %null-pointer))
+
+(test-end "parse-rc-file without file name")
+
+
+(test-begin "parse-rc-file missing file")
+
+(let ((*toplevel (toplevel->pointer (make-toplevel)))
+      (**err (bytevector->pointer (make-bytevector (sizeof '*) 0) 0))
+      (rc-file "some-missing-file"))
+  (test-assert (not (file-exists? rc-file)))
+  (test-eq 0 (parse-rc-file *toplevel
+                            (string->pointer rc-file)
+                            %null-pointer
+                            **err))
+  (let ((*err (dereference-pointer **err)))
+    (test-assert (not (null-pointer? *err)))
+    (test-equal "No such file or directory" (gerror-message *err)))
+
+  (g_clear_error **err)
+
+  (test-eq '()
+    (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                 pointer->string)))
+
+(test-end "parse-rc-file missing file")
