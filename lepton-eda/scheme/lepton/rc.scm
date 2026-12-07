@@ -43,6 +43,7 @@
             load-rc-from-sys-config-dirs
             parse-local-rc
             parse-rc
+            parse-rc-file
             process-gafrc
             system-rc-file-names
             user-rc-file-name
