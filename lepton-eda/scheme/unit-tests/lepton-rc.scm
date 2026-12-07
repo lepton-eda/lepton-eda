@@ -250,3 +250,48 @@
   (test-teardown))
 
 (test-end "parse-rc-file missing file or config path")
+
+
+(test-begin "parse-rc-file existing file missing config path")
+(test-group-with-cleanup "parse-rc-file existing file missing config path"
+  (test-setup)
+
+  (let* ((*toplevel (make-*toplevel))
+         (rc-file "localrc")
+         (**err (make-**err))
+         (missing-config-dir (tmpnam))
+         (*cfg (eda_config_get_context_for_path
+                (string->pointer missing-config-dir))))
+    (touch rc-file)
+
+    (test-eq 1 (parse-rc-file *toplevel
+                              (string->pointer rc-file)
+                              *cfg
+                              **err))
+
+    (test-assert (null-pointer? (dereference-pointer **err)))
+
+    ;; The second time, after the RC file has been already
+    ;; processed, the function with the same arguments exits with
+    ;; error.
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer rc-file)
+                              *cfg
+                              **err))
+    (let ((*err (dereference-pointer **err))
+          (rc-path (canonicalize-path rc-file)))
+      (test-assert (not (null-pointer? *err)))
+      (test-equal (string-append (getcwd)
+                                 file-name-separator-string
+                                 rc-file)
+        rc-path)
+      (test-equal (string-append "Failed to load RC file ["
+                                 rc-path
+                                 "]: RC file already loaded")
+        (gerror-message *err)))
+
+    (g_clear_error **err))
+
+  ;; Clean up.
+  (test-teardown))
+(test-end)
