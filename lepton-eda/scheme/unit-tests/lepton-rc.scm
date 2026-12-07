@@ -295,3 +295,46 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file two RC files")
+(test-group-with-cleanup "parse-rc-file two RC files"
+  (test-setup)
+
+  ;; Create "gafrc" in the local directory.
+  (touch "gafrc")
+  ;; Create another file in the local directory.
+  (touch "localrc")
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err))
+        (local-gafrc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "gafrc")
+                        file-name-separator-string))))
+        (local-rc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "localrc")
+                        file-name-separator-string)))))
+
+    ;; Both files exist.
+    (test-assert local-gafrc-name)
+    (test-assert local-rc-name)
+
+    (test-eq 1 (parse-rc-file *toplevel
+                              (string->pointer "gafrc")
+                              %null-pointer
+                              **err))
+    (test-eq 1 (parse-rc-file *toplevel
+                              (string->pointer "localrc")
+                              %null-pointer
+                              **err))
+    ;; Both files have been processed.
+    (test-equal (list local-gafrc-name local-rc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string)))
+  ;; Clean up.
+  (test-teardown))
+(test-end)
