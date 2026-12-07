@@ -12,6 +12,21 @@
 (define (make-**err)
   (bytevector->pointer (make-bytevector (sizeof '*) 0) 0))
 
+(define cwd (getcwd))
+(define *testdir*
+  (string-append (getcwd)
+                 file-name-separator-string
+                 "lepton-rc-parse-tmp"))
+
+;;; Setup/teardown directories/files needed by tests.
+(define (test-setup)
+  (mkdir *testdir*)
+  (chdir *testdir*))
+
+(define (test-teardown)
+  (chdir cwd)
+  (system* "rm" "-rf" *testdir*))
+
 
 (define (touch file)
   (with-output-to-file file (lambda () (display ""))))
@@ -43,23 +58,19 @@
 (test-end)
 
 
-(define *testdir* "tmp-local-rc")
-(define localrc
-  (string-append *testdir* file-name-separator-string "localrc"))
-
-;;; Setup/teardown of directories / files needed by tests.
-(define (test-setup)
-  (mkdir *testdir*)
-  (touch localrc))
-
-(define (test-teardown)
-  (delete-file localrc)
-  (rmdir *testdir*))
-
-
 (test-begin "local-rc-file-name")
+
+(define *local-testdir* "tmp-local-rc")
+(define localrc
+  (string-append *local-testdir*
+                 file-name-separator-string
+                 "localrc"))
+
 (test-group-with-cleanup "local-rc-file-name"
   (test-setup)
+
+  (mkdir *local-testdir*)
+  (touch localrc)
 
   ;; Test optional arguments.
   (test-equal (local-rc-file-name) (local-rc-file-name #f #f))
@@ -73,14 +84,18 @@
   (let ((rc-name (local-rc-file-name #f localrc)))
     (test-equal "gafrc" (basename rc-name))
     (test-equal
-        (string-append (getcwd) file-name-separator-string *testdir*)
+        (string-append (getcwd)
+                       file-name-separator-string
+                       *local-testdir*)
       (canonicalize-path (dirname rc-name))))
 
   ;; RC name is NULL, path is a directory name.
-  (let ((rc-name (local-rc-file-name #f *testdir*)))
+  (let ((rc-name (local-rc-file-name #f *local-testdir*)))
     (test-equal "gafrc" (basename rc-name))
     (test-equal
-        (string-append (getcwd) file-name-separator-string *testdir*)
+        (string-append (getcwd)
+                       file-name-separator-string
+                       *local-testdir*)
       (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is NULL.
@@ -92,14 +107,18 @@
   (let ((rc-name (local-rc-file-name "foo" localrc)))
     (test-equal "foo" (basename rc-name))
     (test-equal
-        (string-append (getcwd) file-name-separator-string *testdir*)
+        (string-append (getcwd)
+                       file-name-separator-string
+                       *local-testdir*)
       (canonicalize-path (dirname rc-name))))
 
   ;; RC name is defined, path is a directory name.
-  (let ((rc-name (local-rc-file-name "foo" *testdir*)))
+  (let ((rc-name (local-rc-file-name "foo" *local-testdir*)))
     (test-equal "foo" (basename rc-name))
     (test-equal
-        (string-append (getcwd) file-name-separator-string *testdir*)
+        (string-append (getcwd)
+                       file-name-separator-string
+                       *local-testdir*)
       (canonicalize-path (dirname rc-name))))
 
   ;; Wrong type RC name.
@@ -108,6 +127,7 @@
   ;; Wrong type path.
   (test-assert-thrown 'wrong-type-arg (local-rc-file-name #f 'x))
 
+  ;; Clean up.
   (test-teardown))
 
 (test-end)
@@ -150,77 +170,80 @@
 
 
 (test-begin "parse-rc-file missing file or config path")
+(test-group-with-cleanup "parse-rc-file missing file or config path"
+  (test-setup)
 
-(let* ((*toplevel (toplevel->pointer (make-toplevel)))
-       (**err (make-**err))
-       (rc-file "lepton-rc")
-       (missing-rc-file "some-missing-file")
-       (missing-rc-dir "some-missing-dir")
-       (*cfg (eda_config_get_context_for_path
-              (string->pointer missing-rc-dir))))
-  (test-assert (not (file-exists? missing-rc-file)))
+  (let* ((*toplevel (toplevel->pointer (make-toplevel)))
+         (**err (make-**err))
+         (rc-file "lepton-rc")
+         (missing-rc-file "some-missing-file")
+         (missing-rc-dir "some-missing-dir")
+         (*cfg (eda_config_get_context_for_path
+                (string->pointer missing-rc-dir))))
+    (test-assert (not (file-exists? missing-rc-file)))
 
-  ;; Missing RC file and NULL config path without error reporting.
-  (test-eq 0 (parse-rc-file *toplevel
-                            (string->pointer missing-rc-file)
-                            %null-pointer
-                            %null-pointer))
+    ;; Missing RC file and NULL config path without error reporting.
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer missing-rc-file)
+                              %null-pointer
+                              %null-pointer))
 
-  ;; Missing RC file and NULL config path with error reporting.
-  (test-eq 0 (parse-rc-file *toplevel
-                            (string->pointer missing-rc-file)
-                            %null-pointer
-                            **err))
-  (let ((*err (dereference-pointer **err)))
-    (test-assert (not (null-pointer? *err)))
-    (test-equal "No such file or directory" (gerror-message *err)))
+    ;; Missing RC file and NULL config path with error reporting.
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer missing-rc-file)
+                              %null-pointer
+                              **err))
+    (let ((*err (dereference-pointer **err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-equal "No such file or directory" (gerror-message *err)))
 
-  (g_clear_error **err)
+    (g_clear_error **err)
 
-  (test-eq '()
-    (glist->list (lepton_toplevel_get_rc_list *toplevel)
-                 pointer->string))
+    (test-eq '()
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
 
-  (test-assert (not (file-exists? missing-rc-dir)))
+    (test-assert (not (file-exists? missing-rc-dir)))
 
-  ;; Missing RC file and config path without error reporting.
-  (test-eq 0 (parse-rc-file *toplevel
-                            (string->pointer missing-rc-file)
-                            *cfg
-                            %null-pointer))
+    ;; Missing RC file and config path without error reporting.
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer missing-rc-file)
+                              *cfg
+                              %null-pointer))
 
-  ;; Missing RC file and config path with error reporting.
-  (test-eq 0 (parse-rc-file *toplevel
-                            (string->pointer missing-rc-file)
-                            *cfg
-                            **err))
+    ;; Missing RC file and config path with error reporting.
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer missing-rc-file)
+                              *cfg
+                              **err))
 
-  (let ((*err (dereference-pointer **err)))
-    (test-assert (not (null-pointer? *err)))
-    (test-equal "No such file or directory" (gerror-message *err)))
+    (let ((*err (dereference-pointer **err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-equal "No such file or directory" (gerror-message *err)))
 
-  (g_clear_error **err)
+    (g_clear_error **err)
 
-  (touch rc-file)
+    (touch rc-file)
 
-  ;; Existing RC file and missing config path without error
-  ;; reporting.
-  (test-eq 1 (parse-rc-file *toplevel
-                            (string->pointer rc-file)
-                            *cfg
-                            %null-pointer))
-  (test-equal (list (string-append (getcwd)
-                                   file-name-separator-string
-                                   rc-file))
-    (glist->list (lepton_toplevel_get_rc_list *toplevel)
-                 pointer->string))
+    ;; Existing RC file and missing config path without error
+    ;; reporting.
+    (test-eq 1 (parse-rc-file *toplevel
+                              (string->pointer rc-file)
+                              *cfg
+                              %null-pointer))
+    (test-equal (list (string-append (getcwd)
+                                     file-name-separator-string
+                                     rc-file))
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
 
-  ;; Existing RC file and missing config path with error reporting.
-  ;; Use fresh toplevel to avoid errors about already loaded files.
-  (test-eq 1 (parse-rc-file (toplevel->pointer (make-toplevel))
-                            (string->pointer rc-file)
-                            *cfg
-                            **err))
-  (delete-file rc-file))
+    ;; Existing RC file and missing config path with error reporting.
+    ;; Use fresh toplevel to avoid errors about already loaded files.
+    (test-eq 1 (parse-rc-file (toplevel->pointer (make-toplevel))
+                              (string->pointer rc-file)
+                              *cfg
+                              **err)))
+  ;; Clean up.
+  (test-teardown))
 
 (test-end "parse-rc-file missing file or config path")
