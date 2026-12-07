@@ -454,3 +454,76 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file corrupted file")
+(test-group-with-cleanup "parse-rc-file corrupted file"
+  (test-setup)
+
+  (mkdir "dir")
+  ;; Create "gafrc" in the local directory.
+  (with-output-to-file "./dir/gafrc"
+    (lambda () (display "(corrupted-contents")))
+  ;; Create another file in the local directory.
+  (with-output-to-file "./dir/localrc"
+    (lambda () (display "(corrupted-contents")))
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err))
+        (local-dir-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir")
+                        file-name-separator-string))))
+        (local-gafrc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir" "gafrc")
+                        file-name-separator-string))))
+        (local-rc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir" "localrc")
+                        file-name-separator-string)))))
+
+    (test-assert local-dir-name)
+    (test-assert local-gafrc-name)
+    (test-assert local-rc-name)
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/gafrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg local-gafrc-name)))
+
+    (g_clear_error **err)
+
+    ;; The list of processed RC files is still empty.
+    (test-equal (list local-gafrc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/localrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg local-rc-name)))
+
+    (g_clear_error **err)
+
+    ;; Test the contents of the list of processed RC files.
+    (test-equal (list local-gafrc-name local-rc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string)))
+
+  ;; Clean up.
+  (test-teardown))
+(test-end)
