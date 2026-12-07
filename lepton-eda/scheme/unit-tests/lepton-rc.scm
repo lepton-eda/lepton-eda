@@ -338,3 +338,74 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file readable files in unreadable directory")
+(test-group-with-cleanup "parse-rc-file readable files in unreadable directory"
+  (test-setup)
+
+  (mkdir "dir")
+  ;; Create "gafrc" in the local directory.
+  (touch "./dir/gafrc")
+  ;; Create another file in the local directory.
+  (touch "./dir/localrc")
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err))
+        (local-dir-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir")
+                        file-name-separator-string))))
+        (local-gafrc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir" "gafrc")
+                        file-name-separator-string))))
+        (local-rc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "dir" "localrc")
+                        file-name-separator-string)))))
+
+    (test-assert local-dir-name)
+    (test-assert local-gafrc-name)
+    (test-assert local-rc-name)
+
+    ;; Make the directory unreadable.
+    (chmod local-dir-name #o000)
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/gafrc")
+                              %null-pointer
+                              **err))
+
+    (let ((*err (dereference-pointer **err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-equal "No such file or directory"
+        (gerror-message *err)))
+
+    (g_clear_error **err)
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/localrc")
+                              %null-pointer
+                              **err))
+    (let ((*err (dereference-pointer **err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-equal "No such file or directory"
+        (gerror-message *err)))
+
+    (g_clear_error **err)
+
+    ;; Both files have been processed.
+    (test-equal '()
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
+
+    ;; Restore directory permissions.
+    (chmod local-dir-name #o755))
+
+  ;; Clean up.
+  (test-teardown))
+(test-end)
