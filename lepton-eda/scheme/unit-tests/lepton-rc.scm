@@ -9,6 +9,10 @@
              (lepton toplevel)
              (lepton toplevel foreign))
 
+(define (make-**err)
+  (bytevector->pointer (make-bytevector (sizeof '*) 0) 0))
+
+
 (define (touch file)
   (with-output-to-file file (lambda () (display ""))))
 
@@ -139,7 +143,7 @@
 (test-begin "parse-rc-file missing file")
 
 (let ((*toplevel (toplevel->pointer (make-toplevel)))
-      (**err (bytevector->pointer (make-bytevector (sizeof '*) 0) 0))
+      (**err (make-**err))
       (rc-file "some-missing-file"))
   (test-assert (not (file-exists? rc-file)))
   (test-eq 0 (parse-rc-file *toplevel
