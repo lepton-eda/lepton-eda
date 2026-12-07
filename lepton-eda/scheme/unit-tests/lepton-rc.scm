@@ -340,8 +340,9 @@
 (test-end)
 
 
-(test-begin "parse-rc-file readable files in unreadable directory")
-(test-group-with-cleanup "parse-rc-file readable files in unreadable directory"
+(test-begin "parse-rc-file unreadable RC file directory or unreadable files")
+(test-group-with-cleanup
+    "parse-rc-file unreadable RC file directory or unreadable files"
   (test-setup)
 
   (mkdir "dir")
@@ -404,7 +405,51 @@
                    pointer->string))
 
     ;; Restore directory permissions.
-    (chmod local-dir-name #o755))
+    (chmod local-dir-name #o755)
+
+    ;; Make RC files unreadable.
+    (chmod local-gafrc-name #o000)
+    (chmod local-rc-name #o000)
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/gafrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg "gafrc"))
+      (test-assert (string-contains error-msg "Permission denied")))
+
+    (g_clear_error **err)
+
+    ;; The list of processed RC files is still empty.
+    (test-equal (list local-gafrc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./dir/localrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg "localrc"))
+      (test-assert (string-contains error-msg "Permission denied")))
+
+    (g_clear_error **err)
+
+    ;; Test the contents of the list of processed RC files.
+    (test-equal (list local-gafrc-name local-rc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
+
+    ;; Restore permissions.
+    (chmod local-gafrc-name #o644)
+    (chmod local-rc-name #o644))
 
   ;; Clean up.
   (test-teardown))
