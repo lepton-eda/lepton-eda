@@ -338,3 +338,49 @@
   ;; Clean up.
   (test-teardown))
 (test-end)
+
+
+(test-begin "parse-rc-file unreadable file")
+(test-group-with-cleanup "parse-rc-file unreadable file"
+  (test-setup)
+
+  ;; Create an RC file in the local directory.
+  (touch "localrc")
+
+  (let ((*toplevel (make-*toplevel))
+        (**err (make-**err))
+        (local-rc-name
+         (false-if-exception
+          (canonicalize-path
+           (string-join (list (getcwd) "localrc")
+                        file-name-separator-string)))))
+
+    (test-assert local-rc-name)
+
+    ;; Make RC files unreadable.
+    (chmod local-rc-name #o000)
+
+    (test-eq 0 (parse-rc-file *toplevel
+                              (string->pointer "./localrc")
+                              %null-pointer
+                              **err))
+    (let* ((*err (dereference-pointer **err))
+           (error-msg (gerror-message *err)))
+      (test-assert (not (null-pointer? *err)))
+      (test-assert (string-contains error-msg "Failed to load RC file"))
+      (test-assert (string-contains error-msg "localrc"))
+      (test-assert (string-contains error-msg "Permission denied")))
+
+    (g_clear_error **err)
+
+    ;; Test the list of processed RC files.
+    (test-equal (list local-rc-name)
+      (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                   pointer->string))
+
+    ;; Restore permissions.
+    (chmod local-rc-name #o644))
+
+  ;; Clean up.
+  (test-teardown))
+(test-end)
