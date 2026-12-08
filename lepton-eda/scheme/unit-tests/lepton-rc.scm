@@ -131,11 +131,20 @@
 
 (test-begin "parse-rc-file without file name")
 
-;;; Use only toplevel without any other arguments.
+;;; Use only toplevel without any other arguments.  A critical
+;;; warning on failed assertion is thrown.
 (test-eq 0 (parse-rc-file (toplevel->pointer (make-toplevel))
                           %null-pointer
                           %null-pointer
                           %null-pointer))
+
+;;; Nothing will change if an error pointer argument is not NULL.
+(let ((**err (make-**err)))
+  (test-eq 0 (parse-rc-file (toplevel->pointer (make-toplevel))
+                            %null-pointer
+                            %null-pointer
+                            **err))
+  (test-eq %null-pointer (dereference-pointer **err)))
 
 (test-end "parse-rc-file without file name")
 
