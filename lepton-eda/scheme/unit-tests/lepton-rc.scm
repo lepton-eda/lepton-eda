@@ -12,6 +12,9 @@
 (define (make-**err)
   (bytevector->pointer (make-bytevector (sizeof '*) 0) 0))
 
+(define (make-*toplevel)
+  (toplevel->pointer (make-toplevel)))
+
 (define cwd (getcwd))
 (define *testdir*
   (string-append (getcwd)
@@ -153,14 +156,14 @@
 
 ;;; Use only toplevel without any other arguments.  A critical
 ;;; warning on failed assertion is thrown.
-(test-eq 0 (parse-rc-file (toplevel->pointer (make-toplevel))
+(test-eq 0 (parse-rc-file (make-*toplevel)
                           %null-pointer
                           %null-pointer
                           %null-pointer))
 
 ;;; Nothing will change if an error pointer argument is not NULL.
 (let ((**err (make-**err)))
-  (test-eq 0 (parse-rc-file (toplevel->pointer (make-toplevel))
+  (test-eq 0 (parse-rc-file (make-*toplevel)
                             %null-pointer
                             %null-pointer
                             **err))
@@ -173,7 +176,7 @@
 (test-group-with-cleanup "parse-rc-file missing file or config path"
   (test-setup)
 
-  (let* ((*toplevel (toplevel->pointer (make-toplevel)))
+  (let* ((*toplevel (make-*toplevel))
          (**err (make-**err))
          (rc-file "lepton-rc")
          (missing-rc-file "some-missing-file")
@@ -239,7 +242,7 @@
 
     ;; Existing RC file and missing config path with error reporting.
     ;; Use fresh toplevel to avoid errors about already loaded files.
-    (test-eq 1 (parse-rc-file (toplevel->pointer (make-toplevel))
+    (test-eq 1 (parse-rc-file (make-*toplevel)
                               (string->pointer rc-file)
                               *cfg
                               **err)))
