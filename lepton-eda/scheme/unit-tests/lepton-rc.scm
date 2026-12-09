@@ -1,6 +1,7 @@
 (use-modules (lepton rc)
 
              (rnrs bytevectors)
+             (srfi srfi-64)
              (system foreign)
 
              (lepton ffi glib)
