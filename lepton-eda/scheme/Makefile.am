@@ -105,6 +105,7 @@ nobase_dist_scmdata_DATA = \
 	lepton/rc.scm \
 	lepton/repl.scm \
 	lepton/srfi-37.scm \
+	lepton/srfi-64/helper.scm \
 	lepton/toplevel.scm \
 	lepton/toplevel/foreign.scm \
 	lepton/version.scm \
