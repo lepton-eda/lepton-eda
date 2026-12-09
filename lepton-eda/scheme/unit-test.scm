@@ -1,6 +1,6 @@
 ;;; Autotools compatible SRFI-64 Scheme unit-test framework
 ;;; Copyright (C) 2016 gEDA Contributors
-;;; Copyright (C) 2018-2025 Lepton EDA Contributors
+;;; Copyright (C) 2018-2026 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -59,6 +59,7 @@
              (ice-9 getopt-long)
              (ice-9 pretty-print)
              (lepton init)
+             (lepton srfi-64 helper)
              (lepton toplevel))
 
 ;;; In order to facilitate debugging, you can increase the pile of
@@ -78,21 +79,6 @@
 ;;; Initialize liblepton library.
 (init-liblepton)
 
-;;; Syntax and procedure that check exception type and probably
-;;; have no analogs in SRFI-64.
-(define (%assert-thrown key thunk)
-  (catch key
-    (lambda ()
-      (thunk)
-      (throw 'test-failed-exception
-             (simple-format #f "  assert-thrown: expected exception: ~S"
-                            key)))
-    (lambda (key . args) #t)))
-
-(define-syntax test-assert-thrown
-  (syntax-rules ()
-    ((_ key . test-forms)
-     (test-assert (%assert-thrown key (lambda () . test-forms))))))
 
 (define (report s port)
   (display s port)
