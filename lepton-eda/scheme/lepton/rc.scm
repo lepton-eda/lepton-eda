@@ -42,7 +42,6 @@
             path-sep
             load-scheme-dir
             load-rc-from-sys-config-dirs
-            parse-local-rc
             parse-rc
             parse-rc-file
             process-gafrc
