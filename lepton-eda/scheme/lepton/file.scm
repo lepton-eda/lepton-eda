@@ -131,10 +131,10 @@ success."
     ;; Now open RC and process file.
     (when (logtest flags F_OPEN_RC)
       (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (parse-local-rc toplevel
-                        "gafrc"
-                        file-directory
-                        **err)
+        (parse-rc-file toplevel
+                       (local-rc-file-name "gafrc" file-directory)
+                       %null-pointer
+                       **err)
         (f_process_error (dereference-pointer **err))
         (g_clear_error **err)))
 
