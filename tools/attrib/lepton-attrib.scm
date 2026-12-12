@@ -2268,19 +2268,19 @@ Please check your design.")))
   (gtk_widget_show_all *window))
 
 
+;;; Don't include "refdes" or "slot" because they form the row
+;;; name.  Also don't include "net" per bug found by Steve W. --
+;;; 4.3.2007, SDB.
+(define (ordinary-attrib-name attrib)
+  (let ((name (attrib-name attrib)))
+    (and (not (string= name "refdes"))
+         (not (string= name "net"))
+         (not (string= name "slot"))
+         name)))
+
 ;;; Processes COMPONENTS and returns the list of attributes of all
 ;;; components.
 (define (add-component-attribs components)
-  ;; Don't include "refdes" or "slot" because they form the row
-  ;; name.  Also don't include "net" per bug found by Steve W. --
-  ;; 4.3.2007, SDB.
-  (define (ordinary-attrib-name attrib)
-    (let ((name (attrib-name attrib)))
-      (and (not (string= name "refdes"))
-           (not (string= name "net"))
-           (not (string= name "slot"))
-           name)))
-
   (delete-duplicates
    (filter-map ordinary-attrib-name
                (append-map object-attribs components))
