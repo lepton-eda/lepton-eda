@@ -31,6 +31,7 @@
 /*
  * CompselectBehavior
  */
+G_BEGIN_DECLS
 
 typedef enum {
   COMPSELECT_BEHAVIOR_REFERENCE,
@@ -42,6 +43,10 @@ typedef enum {
 GType compselect_behavior_get_type (void);
 #define COMPSELECT_TYPE_BEHAVIOR  (compselect_behavior_get_type ())
 
+GEnumValue*
+schematic_component_chooser_behavior_get_value (CompselectBehavior behavior);
+
+G_END_DECLS
 
 /*
  * Compselect
@@ -80,11 +85,13 @@ struct _Compselect {
 
 GType compselect_get_type (void);
 
-/* Response IDs for special dialog buttons */
+/* Response IDs for special dialog buttons.  The GTK response IDs
+   all have negative values as the description of the GTK
+   ResponseType enum reads, so we can safely use positive values
+   here for our custom IDs.  */
 typedef enum {
   COMPSELECT_RESPONSE_PLACE = 1,
-  COMPSELECT_RESPONSE_HIDE = 2,
-  COMPSELECT_RESPONSE_REFRESH = 3
+  COMPSELECT_RESPONSE_HIDE = 2
 } CompselectResponseType;
 
 
@@ -96,10 +103,6 @@ x_compselect_open (GtkWidget *cswindow);
 void
 x_compselect_deselect (SchematicWindow *w_current);
 
-void
-x_compselect_callback_response (GtkDialog *dialog,
-                                gint arg1,
-                                gpointer user_data);
 GtkWidget*
 schematic_compselect_new (SchematicWindow *w_current);
 
@@ -109,6 +112,9 @@ schematic_component_chooser_get_attrframe (Compselect *chooser);
 void
 schematic_component_chooser_set_attrframe (Compselect *chooser,
                                            GtkWidget *widget);
+CompselectBehavior
+schematic_component_chooser_get_behavior (Compselect *compselect);
+
 GtkComboBox*
 schematic_component_chooser_get_combobox_behaviors (Compselect *chooser);
 
@@ -153,6 +159,15 @@ schematic_component_chooser_create_inuse_treeview (Compselect *compselect);
 
 GtkWidget *
 schematic_component_chooser_create_lib_treeview (Compselect *compselect);
+
+void
+schematic_component_chooser_place_component (Compselect *compselect,
+                                             SchematicWindow *w_current);
+CompselectBehavior
+schematic_component_chooser_get_behavior (Compselect *compselect);
+
+CLibSymbol*
+schematic_component_chooser_get_symbol (Compselect *compselect);
 
 G_END_DECLS
 
