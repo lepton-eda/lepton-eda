@@ -42,7 +42,7 @@ o_component_place_changed_run_hook (SchematicWindow *w_current)
   LeptonPage *active_page = schematic_window_get_active_page (w_current);
 
   /* Run the component place list changed hook */
-  if (active_page->place_list != NULL)
+  if (schematic_window_get_place_list (w_current) != NULL)
   {
     g_run_hook_object_list (w_current,
                             "complex-place-list-changed-hook",
