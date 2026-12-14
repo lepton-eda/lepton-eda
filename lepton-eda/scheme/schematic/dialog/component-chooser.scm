@@ -19,22 +19,28 @@
 
 (define-module (schematic dialog component-chooser)
   #:use-module (ice-9 match)
+  #:use-module (rnrs bytevectors)
   #:use-module (system foreign)
 
   #:use-module (lepton ffi boolean)
+  #:use-module (lepton ffi glib)
   #:use-module (lepton ffi gobject)
   #:use-module (lepton ffi)
   #:use-module (lepton gettext)
   #:use-module (lepton m4)
+  #:use-module (lepton object foreign)
 
   #:use-module (schematic action-mode)
   #:use-module (schematic ffi gtk)
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
+  #:use-module (schematic hook)
   #:use-module (schematic window foreign)
+  #:use-module (schematic window global)
 
   #:export (make-component-chooser-dialog
-            compselect-response))
+            compselect-response
+            run-component-place-list-changed-hook))
 
 
 ;;; CompselectResponseType enum values (defined in
@@ -84,6 +90,110 @@
   (gtk_widget_set_visible *dialog FALSE))
 
 
+;;; Run the component place list changed hook in dynamic context
+;;; of *WINDOW.  The component place list is usually used when
+;;; placing new components in the schematic.  This function should
+;;; be called whenever that list is modified.
+(define (run-component-place-list-changed-hook *window)
+  (define *objects (schematic_window_get_place_list *window))
+  (with-window
+   *window
+   (run-hook complex-place-list-changed-hook
+             (glist->list *objects pointer->object))))
+
+
+(define (prepare-objects *window *symbol *symbol-name *active-page)
+  (define **err (bytevector->pointer (make-bytevector (sizeof '*) 0)))
+  (define *buffer (s_clib_symbol_get_data *symbol))
+  (define *temp-list (o_read_buffer *active-page
+                                    %null-pointer
+                                    *buffer
+                                    -1
+                                    *symbol-name
+                                    **err))
+  (g_free *buffer)
+
+  (if (not (null-pointer? (dereference-pointer **err)))
+      (begin
+        ;; If an error occurs here, we can assume that the preview
+        ;; also has failed to load, and the error message is displayed
+        ;; there. We therefore ignore this error, but end the
+        ;; component insertion.
+        (g_clear_error **err)
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+
+      (begin
+        ;; Take the added objects.
+        (schematic_window_set_place_list *window
+                                         (g_list_concat (schematic_window_get_place_list *window)
+                                                        *temp-list))
+
+        ;; Run the component place list changed hook without redrawing.
+        ;; since the place list is going to be redrawn afterwards.
+        (run-component-place-list-changed-hook *window))))
+
+
+
+(define (prepare-component *window *symbol *symbol-name *active-page)
+  (define *new-object (lepton_component_object_new *active-page
+                                                   (lepton_color_default_id)
+                                                   0
+                                                   0
+                                                   0
+                                                   0
+                                                   *symbol
+                                                   *symbol-name
+                                                   1))
+
+  (if (true? (lepton_component_object_get_missing *new-object))
+      (begin
+        ;; If created object is missing the loading failed and we
+        ;; end the insert action.
+        (lepton_object_delete *new-object)
+        (i_set_state *window (symbol->action-mode 'select-mode))
+        (i_action_stop *window))
+      (begin
+        (schematic_window_set_place_list
+         *window
+         (g_list_concat (schematic_window_get_place_list *window)
+                        (lepton_component_promote_attribs *new-object)))
+        (schematic_window_set_place_list
+         *window
+         (g_list_append (schematic_window_get_place_list *window)
+                        *new-object))
+
+        ;; Flag the symbol as embedded if necessary.
+        (when (true? (schematic_window_get_embed_component *window))
+          (lepton_component_object_set_embedded *new-object TRUE))
+
+        ;; Run the component place list changed hook without
+        ;; redrawing since the place list is going to be redrawn
+        ;; afterwards.
+        (run-component-place-list-changed-hook *window))))
+
+
+(define (prepare-component-place *window *symbol)
+  (define *symbol-name (s_clib_symbol_get_name *symbol))
+  (define *active-page (schematic_window_get_active_page *window))
+
+  (i_set_state *window (symbol->action-mode 'component-mode))
+  (i_action_start *window)
+
+  ;; Remove the old place list if it exists.
+  (schematic_window_delete_place_list *window)
+
+  ;; Insert the new object into the buffer at world coordinates
+  ;; (0,0).  It will be translated to the mouse coordinates during
+  ;; placement.
+  (schematic_window_set_first_wx *window 0)
+  (schematic_window_set_first_wy *window 0)
+
+  (if (true? (schematic_window_get_include_component *window))
+      (prepare-objects *window *symbol *symbol-name *active-page)
+      (prepare-component *window *symbol *symbol-name *active-page)))
+
+
 (define (place-component *dialog *window action-mode)
   (define *symbol (schematic_component_chooser_get_symbol *dialog))
   (define behavior (schematic_component_chooser_get_behavior *dialog))
@@ -121,7 +231,7 @@
         (i_set_state *window (symbol->action-mode 'select-mode))
         (i_action_stop *window))
       ;; Otherwise set the new symbol to place.
-      (o_component_prepare_place *window *symbol)))
+      (prepare-component-place *window *symbol)))
 
 
 ;;; Process the response RESPONSE-ID returned by the component

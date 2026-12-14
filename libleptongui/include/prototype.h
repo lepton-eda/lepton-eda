@@ -241,17 +241,6 @@ o_circle_motion (SchematicWindow *w_current,
                  int x,
                  int y);
 
-/* o_component.c */
-void
-o_component_prepare_place (SchematicWindow *w_current,
-                           const CLibSymbol *sym);
-void
-o_component_place_changed_run_hook (SchematicWindow *w_current);
-
-void
-o_component_translate_all (SchematicWindow *w_current,
-                           int offset);
-
 /* delete_dialog.c */
 void
 schematic_delete (SchematicWindow *w_current,

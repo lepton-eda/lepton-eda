@@ -208,12 +208,14 @@
 
             lepton_component_object_new
             lepton_component_object_new_embedded
+            lepton_component_promote_attribs
             lepton_component_object_get_angle
             lepton_component_object_set_angle
             lepton_component_object_get_basename
             lepton_component_object_get_contents
             lepton_component_object_set_contents
             lepton_component_object_get_embedded
+            lepton_component_object_set_embedded
             lepton_component_object_embed
             lepton_component_object_unembed
             lepton_component_object_get_mirror
@@ -335,7 +337,9 @@
             s_clib_get_symbol_by_name
             s_clib_init
             s_clib_refresh
+            s_clib_symbol_get_data
             s_clib_symbol_get_filename
+            s_clib_symbol_get_name
             s_clib_symbol_invalidate_data
 
             lepton_attrib_attach
@@ -439,7 +443,9 @@
 (define-lff s_clib_get_symbol_by_name '* '(*))
 (define-lff s_clib_init void '())
 (define-lff s_clib_refresh void '())
+(define-lff s_clib_symbol_get_data '* '(*))
 (define-lff s_clib_symbol_get_filename '* '(*))
+(define-lff s_clib_symbol_get_name '* '(*))
 (define-lff s_clib_symbol_invalidate_data void '(*))
 
 ;;; o_selection.c
@@ -637,10 +643,12 @@
 (define-lff lepton_component_object_new_embedded '* (list int int int int int '* int))
 (define-lff lepton_component_object_get_angle int '(*))
 (define-lff lepton_component_object_set_angle void (list '* int))
+(define-lff lepton_component_promote_attribs '* '(*))
 (define-lff lepton_component_object_get_basename '* '(*))
 (define-lff lepton_component_object_get_contents '* '(*))
 (define-lff lepton_component_object_set_contents void '(* *))
 (define-lff lepton_component_object_get_embedded int '(*))
+(define-lff lepton_component_object_set_embedded void (list '* int))
 (define-lff lepton_component_object_embed void '(*))
 (define-lff lepton_component_object_unembed void '(*))
 (define-lff lepton_component_object_get_mirror int '(*))

@@ -131,10 +131,6 @@
             o_circle_invalidate_rubber
             o_circle_start
 
-            o_component_place_changed_run_hook
-            o_component_prepare_place
-            o_component_translate_all
-
             schematic_delete
             schematic_delete_dialog
 
@@ -597,7 +593,9 @@
             schematic_window_get_net_selection_mode
             schematic_window_get_net_selection_state
             schematic_window_set_net_selection_state
+            schematic_window_get_embed_component
             schematic_window_set_embed_component
+            schematic_window_get_include_component
             schematic_window_set_include_component
 
             font_select_widget_new
@@ -1101,7 +1099,9 @@
 (define-lff schematic_window_get_net_selection_mode int '(*))
 (define-lff schematic_window_get_net_selection_state int '(*))
 (define-lff schematic_window_set_net_selection_state void (list '* int))
+(define-lff schematic_window_get_embed_component int '(*))
 (define-lff schematic_window_set_embed_component void (list '* int))
+(define-lff schematic_window_get_include_component int '(*))
 (define-lff schematic_window_set_include_component void (list '* int))
 
 ;;; font_select_widget.c
@@ -1302,11 +1302,6 @@
 (define-lff o_circle_invalidate_rubber void '(*))
 (define-lff o_circle_motion void (list '* int int))
 (define-lff o_circle_start void (list '* int int))
-
-;;; o_component.c
-(define-lff o_component_place_changed_run_hook void '(*))
-(define-lff o_component_prepare_place void '(* *))
-(define-lff o_component_translate_all void (list '* int))
 
 ;;; delete_dialog.c
 (define-lff schematic_delete void '(* *))
