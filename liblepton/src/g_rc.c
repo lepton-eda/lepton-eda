@@ -88,40 +88,17 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param rcfile    The filename of the RC file to load.
- * \param conf      The configuration context to use while loading.
  * \param err       Return location for errors, or NULL;
  * \return TRUE on success, FALSE on failure.
  */
 gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
                  const gchar *rcfile,
-                 gpointer conf,
                  GError **err)
 {
   gchar *name_norm = NULL;
   GError *tmp_err = NULL;
   gboolean status = FALSE;
-  g_return_val_if_fail ((toplevel != NULL), FALSE);
-  g_return_val_if_fail ((rcfile != NULL), FALSE);
-
-  EdaConfig *cfg = (EdaConfig *) conf;
-
-  /* If no configuration file was specified, get the default
-   * configuration file for the rc file. */
-  if (cfg == NULL) {
-    cfg = eda_config_get_context_for_path (rcfile);
-  }
-  /* If the configuration wasn't loaded yet, attempt to load
-   * it. Config loading is on a best-effort basis; if we fail, just
-   * print a warning. */
-  if (!eda_config_is_loaded (cfg)) {
-    eda_config_load (cfg, &tmp_err);
-    if (tmp_err != NULL &&
-        !g_error_matches (tmp_err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-      g_warning (_("Failed to load config from '%1$s': %2$s\n"),
-                 eda_config_get_filename (cfg), tmp_err->message);
-    g_clear_error (&tmp_err);
-  }
 
   /* Normalise filename */
   name_norm = f_normalize_filename (rcfile, err);
