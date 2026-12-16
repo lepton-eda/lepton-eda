@@ -1024,8 +1024,6 @@ failure."
 ;;; - Then find and update net attribs.
 ;;; - Finally find and update pin attribs.
 (define (update-design page)
-  ;; First deal with all components on the page.
-  (update-design-components page)
   ;; Next deal with all nets on the page.
   (update-design-nets page)
   ;; Finally deal with all pins on the page.
@@ -1209,27 +1207,19 @@ failure."
 
 ;;; Export design components to CSV for external processing.
 (define (export-components)
-  (define rows-number (sheet-component-count))
-  (define columns-number (sheet-component-attrib-count))
-  (define *component-table (component-**table))
-
-  (define (id->component-refdes id)
-    (list-ref (sheet-component-list) id))
-
-  (define (ids->attrib-value i j)
-    (define *val (cell-attrib-value *component-table i j))
-    (if (null-pointer? *val)
-        ""
-        ;; Found a string.  Make a copy of the text, escaping any
-        ;; special chars, like double quotes.
-        (let* ((*text (g_strescape *val (string->pointer "")))
-               (text (pointer->string *text)))
-          (g_free *text)
-          ;; If there's a comma anywhere in the field, wrap the
-          ;; field in double quotes.
-          (if (string-any #\, text)
-              (string-append "\"" text "\"")
-              text))))
+  (define (escape-attrib-value attrib)
+    (define value (if attrib (attrib-value attrib) ""))
+     ;; Found a string.  Make a copy of the text, escaping any
+    ;; special chars, like double quotes.
+    (let* ((*text (g_strescape (string->pointer value)
+                               (string->pointer "")))
+           (text (pointer->string *text)))
+      (g_free *text)
+      ;; If there's a comma anywhere in the field, wrap the
+      ;; field in double quotes.
+      (if (string-any #\, text)
+          (string-append "\"" text "\"")
+          text)))
 
   (define (list->record ls)
     (string-join ls ", " 'infix))
@@ -1244,12 +1234,10 @@ failure."
           (cons "refdes" (sheet-component-attrib-list))
           (map (lambda (row)
                  ;; Export the component refdes.
-                 (cons (id->component-refdes row)
-                       (map
+                 (cons (component-refdes (car row))
                         ;; Export the attrib values.
-                        (lambda (column) (ids->attrib-value row column))
-                        (iota columns-number))))
-               (iota rows-number))))
+                       (map escape-attrib-value (cdr row))))
+               (component-table))))
     "\n"
     'suffix)))
 
@@ -1709,15 +1697,28 @@ failure."
   (when (and *table
              (not (= row -1))
              (not (= column -1)))
-    ;; Question:  how to sanity check (row, column) selection?
-    (set-cell-visibility! *table row column visible)
-    ;; Cell has been updated.
-    (set-sheet-data-changed #t)
+    (if (= page-id 0)
+        (let ((attrib (list-ref (list-ref (component-table) row) (1+ column))))
+          (when attrib
+            (unless (eq? (text-visible? attrib)
+                         (int->visibility visible))
+              (set-text-visibility! attrib (int->visibility visible)))
+            (unless (eq? (text-attribute-mode attrib)
+                         (show-name-value->symbol show))
+              (unless (eq? (show-name-value->symbol show) 'same)
+                (set-text-attribute-mode!
+                 attrib
+                 (show-name-value->symbol show))))))
+        (begin
+          ;; Question:  how to sanity check (row, column) selection?
+          (set-cell-visibility! *table row column visible)
+          ;; Cell has been updated.
+          (set-sheet-data-changed #t)
 
-    (unless (= show LEAVE_NAME_VALUE_ALONE)
-      (set-cell-show! *table row column show)
-      ;; Cell has been updated.
-      (set-sheet-data-changed #t))))
+          (unless (= show LEAVE_NAME_VALUE_ALONE)
+            (set-cell-show! *table row column show)
+            ;; Cell has been updated.
+            (set-sheet-data-changed #t))))))
 
 
 (define (set-cell-text-color *sheet i j color)
@@ -2034,7 +2035,7 @@ failure."
   TRUE)
 
 (define *callback-gtksheet-deactivate
-  (procedure->pointer int callback-gtksheet-deactivate-old (list '* int int '*)))
+  (procedure->pointer int callback-gtksheet-deactivate (list '* int int '*)))
 
 
 ;;; Compare two C strings
