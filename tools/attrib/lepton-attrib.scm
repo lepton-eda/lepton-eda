@@ -1242,12 +1242,12 @@ failure."
           ;; Make a list of attribute names.  "refdes" is always
           ;; the first column.
           (cons "refdes" (sheet-component-attrib-list))
-          (map (lambda (i)
+          (map (lambda (row)
                  ;; Export the component refdes.
-                 (cons (id->component-refdes i)
+                 (cons (id->component-refdes row)
                        (map
                         ;; Export the attrib values.
-                        (lambda (j) (ids->attrib-value i j))
+                        (lambda (column) (ids->attrib-value row column))
                         (iota columns-number))))
                (iota rows-number))))
     "\n"
