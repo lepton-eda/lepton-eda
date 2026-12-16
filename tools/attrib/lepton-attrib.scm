@@ -2016,16 +2016,6 @@ failure."
   ;; TRUE => allow deactivation.
   TRUE)
 
-(define (callback-gtksheet-deactivate-old *sheet row column *user-data)
-  (define *entry-str (gtk_sheet_get_entry_text *sheet))
-  (define cell-str (current-cell-text))
-
-  (unless (string= (pointer->string *entry-str) cell-str)
-    (set-sheet-data-changed #t))
-  (g_free *entry-str)
-  ;; TRUE => allow deactivation.
-  TRUE)
-
 (define *callback-gtksheet-deactivate
   (procedure->pointer int callback-gtksheet-deactivate (list '* int int '*)))
 
