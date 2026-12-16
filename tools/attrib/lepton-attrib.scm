@@ -1075,14 +1075,6 @@ failure."
 ;;; from the cells, and places them back into tables.  This is the
 ;;; first step in saving out a project.
 (define (spreadsheet-data->tables)
-  ;; First handle component sheet.
-  (gtk-sheet->table (sheet 0)
-                    (sheet-component-list)
-                    (sheet-component-attrib-list)
-                    (component-**table)
-                    (sheet-component-count)
-                    (sheet-component-attrib-count))
-
   ;; Next handle net sheet.
   (gtk-sheet->table (sheet 1)
                     (sheet-net-list)
