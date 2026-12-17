@@ -850,12 +850,6 @@ failure."
    objects))
 
 
-(define (update-design-nets page)
-  ;; Not implemented yet.
-  #f)
-
-
-
 ;;; Returns a list of attributes attached to PIN of the component
 ;;; with reference designator REFDES.  The returned list is a
 ;;; GList where the data holds a name=value string.
@@ -1024,8 +1018,8 @@ failure."
 ;;; - Then find and update net attribs.
 ;;; - Finally find and update pin attribs.
 (define (update-design page)
-  ;; Next deal with all nets on the page.
-  (update-design-nets page)
+  ;; First deal with all components on the page.
+  (update-design-components page)
   ;; Finally deal with all pins on the page.
   (update-design-pins page))
 
