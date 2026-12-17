@@ -821,34 +821,6 @@ failure."
                                 ls)))))))))
 
 
-(define (update-design-components page)
-  (define objects
-    (filter non-graphical-component? (page-contents page)))
-
-  ;; Handle attributes of components.  Ignore graphical
-  ;; components.
-  (for-each
-   (lambda (object)
-     (let ((refdes (component-refdes object)))
-       (if refdes
-           ;; Must create a name=value pair list for
-           ;; each particular component which we can
-           ;; pass to function updating *OBJECT.  This
-           ;; function places all attribs found in the
-           ;; row into new component attrib pair list.
-           ;; Update attribs in toplevel using this list.
-           (update-component-attribs
-            object
-            (table-row->attrib-pair-list
-             (component-**table)
-             (string-list-id (sheet-component-list) refdes)
-             (sheet-component-attrib-count)))
-
-           (log! 'debug
-                 "update-design(): Found component with no refdes. id = ~A"
-                 (lepton_object_get_id (object->pointer object))))))
-   objects))
-
 
 ;;; Returns a list of attributes attached to PIN of the component
 ;;; with reference designator REFDES.  The returned list is a
@@ -1018,8 +990,6 @@ failure."
 ;;; - Then find and update net attribs.
 ;;; - Finally find and update pin attribs.
 (define (update-design page)
-  ;; First deal with all components on the page.
-  (update-design-components page)
   ;; Finally deal with all pins on the page.
   (update-design-pins page))
 
