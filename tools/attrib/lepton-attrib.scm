@@ -1194,36 +1194,6 @@ failure."
   *table)
 
 
-;;; Returns a copy of the 2-dimensional array of the TABLE
-;;; structures *TABLE, excluding data in the column COLUMN.  The
-;;; size of the table is ROW-COUNT x COLUMN-COUNT.  The resulting
-;;; array has a dimensions of ROW-COUNT x COLUMN-COUNT - 1.
-(define (copy-table/delete-column *table column row-count column-count)
-  (define *destination (make-table row-count (1- column-count)))
-
-  (when (null-pointer? *table)
-    (error "NULL table."))
-  (when (>= column column-count)
-    (error "Wrong column number."))
-
-  (do ((j 0 (1+ j)))
-      ((>= j row-count))
-
-    (do ((k 0 (1+ k)))
-        ((>= k (1- column-count)))
-      (let ((K (if (>= k column) (1+ k) k)))
-        (set-table-cell-data! *destination
-                              j
-                              k
-                              (cell-attrib-value *table j K)
-                              (cell-row-name *table j K)
-                              (cell-column-name *table j K)
-                              #:visibility (cell-visibility *table j K)
-                              #:show (cell-show *table j K)))))
-
-  *destination)
-
-
 ;;; Adds a new attribute NAME to the component sheet.
 (define (add-attrib-column name)
   ;; Only component sheet is supported yet.
