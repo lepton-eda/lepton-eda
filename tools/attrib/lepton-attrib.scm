@@ -787,41 +787,6 @@ failure."
         (loop (cdr ls))))))
 
 
-;;; Takes *TABLE, *ROW-LIST, *ROW-NAME, and ATTRIBS-NUMBER, and
-;;; returns a GList list holding name=value pairs for all
-;;; attribs pertainent to that particular row.
-;;;
-;;; If the row holds no attribs, it just returns NULL.
-(define (table-row->attrib-pair-list *table row attribs-number)
-  ;; Sanity check.
-  (if (= row -1)
-      ;; We didn't find the item in the list.
-      (begin
-        (format (current-error-port) "make-attrib pair(): ")
-        (format (current-error-port)
-                (G_ "We didn't find the row name in the row list!\n"))
-        %null-pointer)
-
-      (let loop ((column 0)
-                 (ls '()))
-        (if (>= column attribs-number)
-            ls
-            (let ((*attrib-value
-                   (cell-attrib-value *table row column)))
-              ;; Pull attrib from table.  If non-null add it to
-              ;; the pair list.
-              (loop (1+ column)
-                    (if (null-pointer? *attrib-value)
-                        ls
-                        (let ((*attrib-name
-                               (cell-column-name *table row column)))
-                          (cons (cons
-                                 (pointer->string *attrib-name)
-                                 (pointer->string *attrib-value))
-                                ls)))))))))
-
-
-
 ;;; Returns a list of attributes attached to PIN of the component
 ;;; with reference designator REFDES.  The returned list is a
 ;;; GList where the data holds a name=value string.
