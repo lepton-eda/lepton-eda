@@ -103,7 +103,7 @@ system file name separator string."
                      (false? (config_error_file_not_found *tmp-err)))
             (log! 'warning
                   (G_ "Failed to load config from ~S: ~S")
-                  (eda_config_get_filename *cfg)
+                  (pointer->string (eda_config_get_filename *cfg))
                   (gerror-message *tmp-err)))
           (g_clear_error **tmp-err))))
     (g_rc_parse_file *toplevel *rcfile **err)))
