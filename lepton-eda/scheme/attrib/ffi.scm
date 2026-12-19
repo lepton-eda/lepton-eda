@@ -30,6 +30,8 @@
             gtk_sheet_column_button_justify
             gtk_sheet_delete_columns
             gtk_sheet_get_active_cell
+            gtk_sheet_get_description
+            gtk_sheet_set_description
             gtk_sheet_get_entry
             gtk_sheet_get_entry_text
             gtk_sheet_get_selection
@@ -50,25 +52,6 @@
 
             x_dialog_fatal_error
             x_dialog_unimplemented_feature
-
-            attrib_table_init_attrib_value
-            attrib_table_get_attrib_value
-            attrib_table_set_attrib_value
-            attrib_table_init_column_name
-            attrib_table_get_column_name
-            attrib_table_set_column_name
-            attrib_table_get_row_contents
-            attrib_table_set_row_contents
-            attrib_table_init_row_name
-            attrib_table_get_row_name
-            attrib_table_set_row_name
-            attrib_table_get_show_name_value
-            attrib_table_set_show_name_value
-            attrib_table_get_visibility
-            attrib_table_set_visibility
-            attrib_table_realloc_row
-            attrib_table_new
-            attrib_table_row_new
 
             attrib_run
             attrib_window_menubar_new
@@ -98,6 +81,8 @@
 (define-lff-lib gtk_sheet_column_button_justify void (list '* int int) libgtksheet)
 (define-lff-lib gtk_sheet_delete_columns void (list '* unsigned-int unsigned-int) libgtksheet)
 (define-lff-lib gtk_sheet_get_active_cell void '(* * *) libgtksheet)
+(define-lff-lib gtk_sheet_get_description '* '(* *) libgtksheet)
+(define-lff-lib gtk_sheet_set_description void '(* *) libgtksheet)
 (define-lff-lib gtk_sheet_get_entry '* '(*) libgtksheet)
 (define-lff-lib gtk_sheet_get_entry_text '* '(*) libgtksheet)
 (define-lff-lib gtk_sheet_get_selection int '(* * *) libgtksheet)
@@ -120,26 +105,6 @@
 ;;; x_dialog.c
 (define-lff x_dialog_fatal_error void (list '* int))
 (define-lff x_dialog_unimplemented_feature void '())
-
-;;; s_table.c
-(define-lff attrib_table_init_attrib_value void (list '* int int))
-(define-lff attrib_table_get_attrib_value '* (list '* int int))
-(define-lff attrib_table_set_attrib_value void (list '* int int '*))
-(define-lff attrib_table_init_column_name void (list '* int int))
-(define-lff attrib_table_get_column_name '* (list '* int int))
-(define-lff attrib_table_set_column_name void (list '* int int '*))
-(define-lff attrib_table_get_row_contents '* (list '* int))
-(define-lff attrib_table_set_row_contents void (list '* int '*))
-(define-lff attrib_table_init_row_name void (list '* int int))
-(define-lff attrib_table_get_row_name '* (list '* int int))
-(define-lff attrib_table_set_row_name void (list '* int int '*))
-(define-lff attrib_table_get_show_name_value int (list '* int int))
-(define-lff attrib_table_set_show_name_value void (list '* int int int))
-(define-lff attrib_table_get_visibility int (list '* int int))
-(define-lff attrib_table_set_visibility void (list '* int int int))
-(define-lff attrib_table_realloc_row '* (list '* int))
-(define-lff attrib_table_new '* (list int))
-(define-lff attrib_table_row_new '* (list int))
 
 ;;; x_window.c
 (define-lff attrib_run int '(* *))

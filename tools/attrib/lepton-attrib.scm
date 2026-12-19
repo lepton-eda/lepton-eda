@@ -19,6 +19,7 @@
 
 (use-modules (ice-9 format)
              (ice-9 getopt-long)
+             (ice-9 match)
              (ice-9 receive)
              (rnrs bytevectors)
              (srfi srfi-1)
@@ -216,113 +217,40 @@
   (set! %sheet-changed state))
 
 
-(define (make-row-list row-count)
-  (attrib_table_new row-count))
-
-(define (table-init-attrib-value *table i j)
-  (attrib_table_init_attrib_value *table i j))
-
-(define (table-init-row-name *table i j)
-  (attrib_table_init_row_name *table i j))
-
-(define (table-init-column-name *table i j)
-  (attrib_table_init_column_name *table i j))
-
-(define (make-table-row column-count)
-  (attrib_table_row_new column-count))
-
-(define (table-row-contents *table row)
-  (attrib_table_get_row_contents *table row))
-
-(define (set-table-row-contents! *table row *contents)
-  (attrib_table_set_row_contents *table row *contents))
-
-(define (increase-table-row *row column-count)
-  (attrib_table_realloc_row *row column-count))
-
-(define (cell-attrib-value *table row column)
-  (attrib_table_get_attrib_value *table row column))
-
-(define (set-cell-attrib-value! *table row column *value)
-  (attrib_table_set_attrib_value *table row column *value))
-
-(define (cell-column-name *table row column)
-  (attrib_table_get_column_name *table row column))
-
-(define (set-cell-column-name! *table row column *value)
-  (attrib_table_set_column_name *table row column *value))
-
-(define (cell-row-name *table row column)
-  (attrib_table_get_row_name *table row column))
-
-(define (set-cell-row-name! *table row column *value)
-  (attrib_table_set_row_name *table row column *value))
-
-(define (cell-visibility *table row column)
-  (attrib_table_get_visibility *table row column))
-
-(define (set-cell-visibility! *table row column visibility)
-  (attrib_table_set_visibility *table row column visibility))
-
-(define (cell-show *table row column)
-  (attrib_table_get_show_name_value *table row column))
-
-(define (set-cell-show! *table row column show)
-  (attrib_table_set_show_name_value *table row column show))
-
-
-(define* (set-table-cell-data! *table
-                               row
-                               column
-                               *attrib-value
-                               *row-title
-                               *column-title
-                               #:key
-                               (visibility 'same)
-                               (show 'same))
-  (set-cell-attrib-value! *table row column *attrib-value)
-  (set-cell-row-name! *table row column *row-title)
-  (set-cell-column-name! *table row column *column-title)
-  (unless (eq? visibility 'same)
-    (set-cell-visibility! *table row column visibility))
-  (unless (eq? show 'same)
-    (set-cell-show! *table row column show)))
-
-
 ;;; 2d array of component attribs.
-(define %component-table %null-pointer)
+(define %component-table '())
 
 ;;; Returns the component table.
 (define (component-table)
   %component-table)
 
-;;; Sets the component table to *TABLE.
-(define (set-component-table! *table)
-  (set! %component-table *table))
+;;; Sets the component table to TABLE.
+(define (set-component-table! table)
+  (set! %component-table table))
 
 
 ;;; 2d array of net attribs.
-(define %net-table %null-pointer)
+(define %net-table '())
 
 ;;; Returns the net table.
 (define (net-table)
   %net-table)
 
-;;; Sets the net table to *TABLE.
-(define (set-net-table! *table)
-  (set! %net-table *table))
+;;; Sets the net table to TABLE.
+(define (set-net-table! table)
+  (set! %net-table table))
 
 
 ;;; 2d array of pin attribs.
-(define %pin-table %null-pointer)
+(define %pin-table '())
 
 ;;; Returns the pin table.
 (define (pin-table)
   %pin-table)
 
-;;; Sets the pin table to *TABLE.
-(define (set-pin-table! *table)
-  (set! %pin-table *table))
+;;; Sets the pin table to TABLE.
+(define (set-pin-table! table)
+  (set! %pin-table table))
 
 
 ;;; Initialize liblepton library.
@@ -411,52 +339,39 @@ failure."
    ((= snv SHOW_NAME_VALUE) 'both)
    ((= snv SHOW_NAME) 'name)
    ((= snv SHOW_VALUE) 'value)
-   (else (error "Invalid text name/value visibility."))))
+   ;; 'same is non-standard value used only here.
+   ((= snv LEAVE_NAME_VALUE_ALONE) 'same)
+   (else (error "Invalid show attribute mode."))))
 
 
 (define (int->visibility visible?)
   (= visible? VISIBLE))
 
 
-(define (str-attrib-name name-value)
-  (false-if-exception
-   (string-trim (string-take name-value
-                             (string-index name-value #\=)))))
-
-
-(define (str-attrib-value name-value)
-  (false-if-exception
-   (string-trim (substring name-value
-                           (1+ (string-index name-value #\=))))))
-
-
-(define (*str-attrib-name *name-value)
-  (str-attrib-name (pointer->string *name-value)))
-
-
-(define (*str-attrib-value *name-value)
-  (str-attrib-value (pointer->string *name-value)))
-
-
-(define (component-with-attribs? object)
+(define (graphical-component? object)
   (and (component? object)
-       (not (null? (object-attribs object)))))
+       (let ((graphical
+              (find-object-attrib-value* object "graphical")))
+         ;; Only 'graphical=1' means the component is graphical.
+         (and graphical
+              (string= graphical "1")))))
+
+
+(define (non-graphical-component? object)
+  (and (component? object)
+       (not (graphical-component? object))))
+
+
+(define (component-with-refdes? object)
+  (and (component? object)
+       (non-graphical-component? object)
+       (component-refdes object)))
 
 
 (define (find-attrib attribs name)
   (define (name-matches? attrib)
     (string= (attrib-name attrib) name))
   (find name-matches? attribs))
-
-
-;;; Find an attached OBJECT attrib by NAME.
-(define (find-object-attrib object name)
-  (find-attrib (object-attribs object) name))
-
-
-;;; Find an attached OBJECT attrib value by NAME.
-(define (find-object-attrib-value object name)
-  (and=> (find-object-attrib object name) attrib-value))
 
 
 ;;; Find an OBJECT attrib by NAME.  Both attached and inherited
@@ -471,96 +386,6 @@ failure."
 ;;; inherited attribs are processed.
 (define (find-object-attrib-value* object name)
   (and=> (find-object-attrib* object name) attrib-value))
-
-
-;;; Attaches an attribute produced from NAME-VALUE-PAIR to
-;;; OBJECT applying the properties VISIBILITY and SHOW-NAME-VALUE
-;;; to the attribute.
-(define (add-object-attrib object
-                           name
-                           value
-                           visibility
-                           show-name-value)
-  ;; Choose position for a new object attrib.
-  (define (attrib-position object)
-    (cond
-     ((component? object)
-      (component-position object))
-     ((or (net? object)
-          (pin? object))
-      (line-start object))
-     (else (error "Object type is not supported: ~A"
-                  (object-type object)))))
-
-  (if (or (component? object)
-          (net? object))
-      ;; Creating a toplevel or unattached attribute.
-      (let ((attrib
-             (make-text (attrib-position object)
-                        'lower-left
-                        0
-                        (string-append name "=" value)
-                        DEFAULT_TEXT_SIZE
-                        (int->visibility visibility)
-                        (show-name-value->symbol show-name-value))))
-        (page-append! (object-page object) attrib)
-        ;; Attach the attribute to the object.
-        (attach-attribs! object attrib)
-
-        attrib)
-      (error "Trying to add attrib to non-component or non-net.")))
-
-
-(define (error-attrib-not-found name)
-  (error "Failed to find the attrib ~S on the component." name))
-
-
-;;; Searches for the instance of NAME on OBJECT, and replaces its
-;;; value with VALUE.  The optional arguments VISIBILITY and SHOW
-;;; set the corresponding properties of the found attribute.
-(define* (replace-attrib object
-                         name
-                         value
-                         #:key
-                         (visibility 'same)
-                         (show 'same))
-  (define (update-attrib! attrib)
-    (set-attrib-value! attrib value)
-    (unless (eq? visibility 'same)
-      (set-text-visibility! attrib visibility))
-    (unless (eq? show 'same)
-      (set-text-attribute-mode!
-       attrib
-       (show-name-value->symbol show))))
-
-  (define attrib (find-object-attrib object name))
-
-  (if attrib
-      (update-attrib! attrib)
-      ;; Failed to find the attrib on the component.  This is an
-      ;; error condition.
-      (error-attrib-not-found name)))
-
-
-;; Remove an attribute with NAME from OBJECT.
-(define (remove-attrib object name)
-  (define (name-matches? attrib)
-    (string= (attrib-name attrib) name))
-
-  (define (remove-attrib! attrib)
-    (let ((page (object-page attrib))
-          (component (attrib-attachment attrib)))
-      (detach-attribs! component attrib)
-      (page-remove! page attrib)))
-
-  (define attrib (find-object-attrib object name))
-
-  (if attrib
-      ;; Found the attrib.  Delete it and then return.
-      (remove-attrib! attrib)
-      ;; Failed to find the attrib on the component.  This is an
-      ;; error condition.
-      (error-attrib-not-found name)))
 
 
 ;;; Returns the index of the string STR in the list LS.
@@ -626,495 +451,6 @@ failure."
        (format #f "net-~A" (object-id object))))
 
 
-;;; Updates *OBJECT component attributes using the value held in
-;;; the list of name=value attribute pairs
-;;; *NEW-COMPONENT-ATTRIB-LIST.
-;;;
-;;; For each attrib string attached to the component, update it
-;;; using the value held in *NEW-COMPONENT-ATTRIB-LIST.
-;;; Algorithm:
-;;; - Form list of all component attribs held on both the component
-;;;    (*OBJECT), as well as in the attrib list of sheet data.
-;;; - Loop over name=value pairs held in
-;;;   *complete-component-attrib-list.
-;;; - For each name=value pair, look for corresponding attrib on
-;;;   *OBJECT.
-;;; - For each name=value pair, look for the corresponding attrib
-;;;   in *new-component-attrib-list.
-;;; - If the attrib exists on *OBJECT and in
-;;;   *NEW-COMPONENT-ATTRIB-PAIR-LIST, write the new value (from
-;;;   *NEW-COMPONENT-ATTRIB-PAIR-LIST) into *OBJECT.
-;;; - If the attrib exists on *OBJECT, but is NULL in name=value
-;;;   pair, delete the attrib from *OBJECT .
-;;; - If the attribs doesn't exist on *OBJECT, but is non-NULL in
-;;;   the name=value pair, create an attrib object and add it to
-;;;   the part on *OBJECT.
-(define (update-component-attribs object attrib-pair-list)
-  ;; To remove dead attribs from an object, we need to form a
-  ;; complete list of unique attribs by taking the union of the
-  ;; new attribs from the sheet data, and the old attribs living
-  ;; on the object.  That's what we're doing here.  Later, we can
-  ;; delete those attribs in the object which don't appear in
-  ;; *new-component-attrib-pair-list.
-  (define (update-attrib-list attrib-list)
-    (let loop ((old-attribs (object-attribs object))
-               (new-attribs attrib-list))
-      (if (null? old-attribs)
-          new-attribs
-          (let* ((attrib (car old-attribs))
-                 (old-attrib-name (attrib-name attrib)))
-            ;; Found a name=value attribute pair.
-            (loop (cdr old-attribs)
-                  ;; Don't put "refdes" or "slot" into list.
-                  ;; Don't put old name=value pair into list if a
-                  ;; new one is already in there.
-                  (if (and (not (string= old-attrib-name "refdes"))
-                           (not (string= old-attrib-name "net"))
-                           (not (string= old-attrib-name "slot"))
-                           (not (member
-                                 old-attrib-name
-                                 (map car attrib-pair-list))))
-                      (cons (cons (attrib-name attrib)
-                                  (attrib-value attrib))
-                            new-attribs)
-                      new-attribs))))))
-
-  ;; First duplicate the list.  Then create a complete list of
-  ;; unique attribute names.  This will be used in the loop below
-  ;; when updating attributes.  Now the main business of this
-  ;; function: updating the attribs attached to this object.  Loop
-  ;; on name=value pairs held in updated attrib list, and then use
-  ;; this to get the name=value pairs out of new component attrib
-  ;; pair list and from object.
-  (let loop ((ls (update-attrib-list attrib-pair-list)))
-    (unless (null? ls)
-      ;; Now get the old attrib name & value from the updated
-      ;; attrib list and value from object.
-      (let* ((name-value (car ls))
-             (name (car name-value))
-             (old-attrib-value
-              (find-object-attrib-value object name))
-             ;; Next try to get this attrib from
-             ;; *new-component-attrib-list.
-             ;;
-             ;; Now get row and column where this new attrib
-             ;; lives.  Then get visibility of the new attrib
-             ;; stored in the component table We'll need this
-             ;; later.
-             (refdes (component-refdes object))
-             (row (string-list-id (sheet-component-list) refdes))
-             (column (string-list-id (sheet-component-attrib-list)
-                                     name))
-             (new-attrib-value
-              ;; If attribute has been deleted from the sheet,
-              ;; here is where we detect that.  The attrib will
-              ;; be deleted below.
-              (and (not (or (= row -1)
-                            (= column -1)))
-                   (member name-value attrib-pair-list)
-                   (cdr name-value)))
-             ;; We need a better place to get this info since the
-             ;; TABLE can be out of date.
-             (visibility
-              (if (not new-attrib-value)
-                  0
-                  (cell-visibility (component-table) row column)))
-             (show-name-value
-              (if (not new-attrib-value)
-                  0
-                  (cell-show (component-table) row column))))
-
-        ;; Four cases to consider: Case 1.
-        (if (and old-attrib-value
-                 new-attrib-value
-                 (not (string-null? new-attrib-value)))
-            ;; simply write new attrib into place of old one.
-            (replace-attrib object
-                            name
-                            new-attrib-value
-                            #:visibility (int->visibility visibility)
-                            #:show show-name-value)
-
-            ;; Four cases to consider: Case 2.
-            (if (and old-attrib-value
-                     (not new-attrib-value))
-                ;; Remove attrib from component.
-                (remove-attrib object name)
-                ;; Four cases to consider: Case 3.
-                (if (and (not old-attrib-value)
-                         new-attrib-value
-                         ;; One last sanity check, then add attrib.
-                         (not (string-null? new-attrib-value)))
-                    ;; Add new attrib to component.
-                    (add-object-attrib object
-                                       name
-                                       new-attrib-value
-                                       visibility
-                                       show-name-value)
-                    ;; Four cases to consider: Case 4.
-                    (begin
-                      ;; Do nothing.
-                      #f))))
-        (loop (cdr ls))))))
-
-
-;;; Takes *TABLE, *ROW-LIST, *ROW-NAME, and ATTRIBS-NUMBER, and
-;;; returns a GList list holding name=value pairs for all
-;;; attribs pertainent to that particular row.
-;;;
-;;; If the row holds no attribs, it just returns NULL.
-(define (table-row->attrib-pair-list *table row attribs-number)
-  ;; Sanity check.
-  (if (= row -1)
-      ;; We didn't find the item in the list.
-      (begin
-        (format (current-error-port) "make-attrib pair(): ")
-        (format (current-error-port)
-                (G_ "We didn't find the row name in the row list!\n"))
-        %null-pointer)
-
-      (let loop ((column 0)
-                 (ls '()))
-        (if (>= column attribs-number)
-            ls
-            (let ((*attrib-value
-                   (cell-attrib-value *table row column)))
-              ;; Pull attrib from table.  If non-null add it to
-              ;; the pair list.
-              (loop (1+ column)
-                    (if (null-pointer? *attrib-value)
-                        ls
-                        (let ((*attrib-name
-                               (cell-column-name *table row column)))
-                          (cons (cons
-                                 (pointer->string *attrib-name)
-                                 (pointer->string *attrib-value))
-                                ls)))))))))
-
-
-(define (graphical-component? object)
-  (and (component? object)
-       (let ((graphical
-              (find-object-attrib-value* object "graphical")))
-         ;; Only 'graphical=1' means the component is graphical.
-         (and graphical
-              (string= graphical "1")))))
-
-
-(define (update-design-components page)
-  (define (non-graphical-component? object)
-    (and (component? object)
-         (not (graphical-component? object))))
-
-  (define objects
-    (filter non-graphical-component? (page-contents page)))
-
-  ;; Handle attributes of components.  Ignore graphical
-  ;; components.
-  (for-each
-   (lambda (object)
-     (let ((refdes (component-refdes object)))
-       (if refdes
-           ;; Must create a name=value pair list for
-           ;; each particular component which we can
-           ;; pass to function updating *OBJECT.  This
-           ;; function places all attribs found in the
-           ;; row into new component attrib pair list.
-           ;; Update attribs in toplevel using this list.
-           (update-component-attribs
-            object
-            (table-row->attrib-pair-list
-             (component-table)
-             (string-list-id (sheet-component-list) refdes)
-             (sheet-component-attrib-count)))
-
-           (log! 'debug
-                 "update-design(): Found component with no refdes. id = ~A"
-                 (lepton_object_get_id (object->pointer object))))))
-   objects))
-
-
-(define (update-design-nets page)
-  ;; Not implemented yet.
-  #f)
-
-
-
-;;; Returns a list of attributes attached to PIN of the component
-;;; with reference designator REFDES.  The returned list is a
-;;; GList where the data holds a name=value string.
-;;; The algorithm is as follows:
-;;; - Form refdes:pinnumber label for this pin.
-;;; - Get row number of this refdes:pinnumber
-;;; - Create a list of name=value pairs from entries in the
-;;;   pin table on this row.
-;;; - Return list of name=value pairs found.
-(define (pin->pin-attrib-list refdes pin)
-  (define pinnumber
-    (find-object-attrib-value* pin "pinnumber"))
-
-  ;; First find position of this pin in the master pin list.
-
-  ;; First convert refdes-pin pair to 'refdes:pinnumber' text
-  ;; string. Then call string-list-id().
-  (if pinnumber
-      (let* ((row-label (string-append refdes ":" pinnumber))
-             (row (string-list-id (sheet-pin-list) row-label)))
-
-        ;; Sanity check.
-        (if (= row -1)
-            (begin
-              ;; We didn't find the item in the list.
-              (format (current-error-port) "pin->pin-attrib-list(): ")
-              (format (current-error-port)
-                      (G_ "We didn't find the refdes:pin in the master list.\n"))
-              %null-pointer)
-
-            ;; Now get all attribs associated with this refdes
-            ;; (in TABLE, indexed by position), and insert them
-            ;; into new attrib list.
-
-            ;; Init the new attrib list.
-            (let loop ((new-ls '())
-                       (i 0)
-                       (ls (sheet-pin-attrib-list)))
-              (if (null? ls)
-                  new-ls
-
-                  ;; Iterate over all possible attribs.  Take
-                  ;; attrib name from column headings.
-                  (let* ((new-attrib-name (car ls))
-                         (*table-value
-                          (cell-attrib-value (pin-table) row i))
-                         (new-attrib-value
-                          (if (not (null-pointer? *table-value))
-                              (pointer->string *table-value)
-                              ;; Empty attrib.
-                              ""))
-                         (name-value-pair
-                          (string-append new-attrib-name "=" new-attrib-value)))
-
-                    ;; Iterate.
-                    ;; Add name=value to the new list.
-                    (loop (cons name-value-pair new-ls)
-                          (1+ i)
-                          (cdr ls)))))))
-
-      (begin
-        (format (current-error-port) "pin->pin-attrib-list(): ")
-        (format (current-error-port)
-                (G_ "Pinnumber of object is missing.\n"))
-        %null-pointer)))
-
-
-;;; Updates attributes of PIN in *TOPLEVEL using new
-;;; PIN-ATTRIB-LIST.
-;;;
-;;; For each attrib string attached to the pin, the function
-;;; updates it using the value held in new_pin_attrib_list.
-;;; Algorithm:
-;;; - Loop over name=value pairs held in new *PIN-ATTRIB-LIST.
-;;; - For each name=value pair, look for corresponding attrib on
-;;;   *PIN.
-;;; - If the attrib exists on pin and in name=value pair, write
-;;;   the new value in.
-;;; - If the attrib exists on pin, but is NULL in name=value pair,
-;;;   delete the attrib.
-;;; - If the attrib doesn't exist on pin, but is non-NULL in the
-;;;   name=value pair, create an attrib object and add it to the
-;;;   pin.
-(define (update-pin-attribs pin pin-attrib-list)
-  ;; Loop on name=value pairs held in the pin attrib list.
-  (let loop ((ls pin-attrib-list))
-    (unless (null? ls)
-      (let* ((name-value-pair (car ls))
-             (new-attrib-name (str-attrib-name name-value-pair))
-             (new-attrib-value (str-attrib-value name-value-pair))
-             (old-attrib-value
-              (find-object-attrib-value pin
-                                        new-attrib-name)))
-        ;; Four cases to consider: Case 1: old and new attribs exist
-        (if (and old-attrib-value
-                 new-attrib-value
-                 (not (string-null? new-attrib-value)))
-            ;; Simply write new attrib into place of old one.
-            (replace-attrib pin new-attrib-name new-attrib-value)
-            ;; Four cases to consider: Case 2: old attrib exists, new one
-            ;; doesn't.
-            (if (and old-attrib-value
-                     (not new-attrib-value))
-                ;; Remove attrib from pin.
-                (remove-attrib pin new-attrib-name)
-                ;; Four cases to consider: Case 3: No old attrib, new one
-                ;; exists.
-                (if (and (not old-attrib-value)
-                         new-attrib-value
-                         ;; One last sanity check.
-                         (not (string-null? new-attrib-value)))
-                    ;; Add new attrib to pin.
-                    (add-object-attrib pin
-                                       new-attrib-name
-                                       new-attrib-value
-                                       INVISIBLE
-                                       SHOW_NAME_VALUE)
-                    ;; Four cases to consider: Case 4
-                    ;; Do nothing.
-                    #f)))
-
-        ;; Free everything and iterate.
-        (loop (cdr ls))))))
-
-
-(define (update-design-pins page)
-  ;; Work from a copy list in case objects are deleted from the
-  ;; list during its iteration.
-  (define objects (filter component? (page-contents page)))
-
-  (for-each
-   (lambda (object)
-     (let ((*object (object->pointer object)))
-       ;; Object is a component.  Handle pins by looking for all
-       ;; pins attached to a component.
-       ;;
-       ;;  Upon finding a component, here's what to do:
-       ;;  0.  Get refdes of component.
-       ;;  1.  Loop over primitive objects, looking for pins.
-       ;;  2.  When a pin is found, create refdes:pinnumber pair
-       ;;      used in searching TABLE.
-       ;;  3.  Search TABLE using refdes:pinnumber as key, and get
-       ;;      list of attribs corresponding to this
-       ;;      refdes:pinnumber
-       ;;  4.  Stick the attribs into the LeptonToplevel data
-       ;;      structure.
-       (let ((refdes (component-refdes object)))
-         ;; Make sure object component has a refdes.
-         (when refdes
-           (for-each
-            (lambda (pin)
-              (update-pin-attribs pin
-                                  (pin->pin-attrib-list refdes pin)))
-            (filter pin? (component-contents object)))))))
-   objects))
-
-
-;;; Copies sheet data content to PAGE.
-;;;
-;;; This function loops through all objects on *PAGE It takes the
-;;; updated sheet data table and then updates the objects with the
-;;; new attribs and attrib values.  For each component, it updates
-;;; the attached attrib values using the updated values held in
-;;; the sheet data table structure.  It does so in three steps:
-;;; - First find and update component attribs.
-;;; - Then find and update net attribs.
-;;; - Finally find and update pin attribs.
-(define (update-design page)
-  ;; First deal with all components on the page.
-  (update-design-components page)
-  ;; Next deal with all nets on the page.
-  (update-design-nets page)
-  ;; Finally deal with all pins on the page.
-  (update-design-pins page))
-
-
-;;; Extracts attributes from *GTK-SHEET into *TABLE obtaining row
-;;; and column titles from *ROW-LIST and *COLUMN-LIST.
-;;; ROWS-NUMBER and COLUMNS-NUMBER are the number of rows and
-;;; columns in the table.
-;;;
-;;; This function does the actual heavy lifting of looping through
-;;; the spreadsheet, extracting the attribs from the cells, and
-;;; placing them back into *TABLE.  This is the first step in
-;;; saving out a project.
-(define (gtk-sheet->table *gtk-sheet
-                          row-ls
-                          column-ls
-                          *table
-                          rows-number
-                          columns-number)
-  (let loopr ((row 0)
-              (row-ls row-ls))
-    (when (< row rows-number)
-      (let ((*row-title (string->pointer (car row-ls))))
-        (let loopc ((column 0)
-                    (column-ls column-ls))
-          (when (< column columns-number)
-            (let ((*column-title (string->pointer (car column-ls)))
-                  ;; Get value of attrib in cell.
-                  (*attrib-value
-                   (gtk_sheet_cell_get_text *gtk-sheet row column)))
-              (set-table-cell-data! *table
-                                    row
-                                    column
-                                    *attrib-value
-                                    *row-title
-                                    *column-title)
-
-              ;; Get next column list item and then iterate.
-              (loopc (1+ column) (cdr column-ls)))))
-
-        (loopr (1+ row) (cdr row-ls))))))
-
-
-;;; Pushes spreadsheet data to tables.
-;;;
-;;; This function traverses the spreadsheet, extracts the attribs
-;;; from the cells, and places them back into tables.  This is the
-;;; first step in saving out a project.
-(define (spreadsheet-data->tables)
-  ;; First handle component sheet.
-  (gtk-sheet->table (sheet 0)
-                    (sheet-component-list)
-                    (sheet-component-attrib-list)
-                    (component-table)
-                    (sheet-component-count)
-                    (sheet-component-attrib-count))
-
-  ;; Next handle net sheet.
-  (gtk-sheet->table (sheet 1)
-                    (sheet-net-list)
-                    (sheet-net-attrib-list)
-                    (net-table)
-                    (sheet-net-count)
-                    (sheet-net-attrib-count))
-
-  ;; Finally handle component pin sheet.
-  (gtk-sheet->table (sheet 2)
-                    (sheet-pin-list)
-                    (sheet-pin-attrib-list)
-                    (pin-table)
-                    (sheet-pin-count)
-                    (sheet-pin-attrib-count)))
-
-
-(define %current-cell-text "")
-
-;;; Returns stored text of the current cell.
-(define (current-cell-text)
-  %current-cell-text)
-
-;;; Stores the current cell text *TEXT in an internal variable.
-(define (set-current-cell-text! *text)
-  (set! %current-cell-text
-        (if (null-pointer? *text) "" (pointer->string *text))))
-
-
-;;; Update the %current-cell-text global variable, so that
-;;; deactivate() handler won't mark the sheet as modified when the
-;;; current cell is deactivated.  Call it just after the sheet has
-;;; been saved.
-;;;
-;;; We need this to handle a particular use case: while editing
-;;; text in a cell, instead of pressing Enter to commit the
-;;; changes, the user presses Ctrl+S (Save).  If we do not update
-;;; %current-cell-text after that, the consequent cell deactivation
-;;; will mark the document as dirty, while it is, in fact, just
-;;; has been saved.
-(define (update-current-cell-text)
-  (define *entry-text (gtk_sheet_get_entry_text (current-sheet)))
-  (set-current-cell-text! *entry-text)
-  (g_free *entry-text))
-
-
 ;;; The program window.
 (define %window %null-pointer)
 
@@ -1138,15 +474,21 @@ failure."
   (set! %project-pages pages))
 
 
+;;; Returns #t if the design has been changed, #f otherwise.
+(define (project-changed?)
+  (any page-dirty? (project-pages)))
+
+
 ;;; Indicate if document is flagged as changed in the title.
-(define (set-title-changed changed?)
+(define (update-window-title)
   (define *window-widget (window))
   (define *title (gtk_window_get_title *window-widget))
   (define title
     (if (null-pointer? *title) "" (pointer->string *title)))
   (define prefix "* ")
 
-  (if changed?
+  (if (or (sheet-entry-changed? (current-sheet))
+          (project-changed?))
       (unless (string-prefix? prefix title)
         (gtk_window_set_title
          *window-widget
@@ -1158,13 +500,65 @@ failure."
           (string-drop title (string-length prefix)))))))
 
 
-(define (set-sheet-data-changed changed?)
-  (set-sheet-changed! changed?)
+(define (gtksheet-selection *sheet)
+  "Return selection of GtkSheet *SHEET as two values: selection state
+and range list.  The selection state can be one of 'normal, 'row,
+'column, or 'range.  The range list is a list of the form (x0 y0
+xi yi)."
+  (define state-bv (make-bytevector (sizeof int) 0))
+  (define range-bv (make-bytevector (* 4 (sizeof int)) 0))
 
-  (set-title-changed changed?)
+  (let ((result (gtk_sheet_get_selection
+                 *sheet
+                 (bytevector->pointer state-bv)
+                 (bytevector->pointer range-bv))))
+    (when (false? result)
+      (error "Could not obtain sheet selection."))
 
-  (unless changed?
-    (update-current-cell-text)))
+    (let ((selection-state (gtksheet-state->symbol
+                            (bytevector-sint-ref state-bv
+                                                 0
+                                                 (native-endianness)
+                                                 (sizeof int))))
+          (range-ls
+           (parse-c-struct (bytevector->pointer range-bv)
+                           (list int int int int))))
+      (values selection-state range-ls))))
+
+
+(define (selected-sheet-cell *sheet)
+  (let-values (((selection-state range-ls) (gtksheet-selection *sheet)))
+    (match range-ls
+      ((start-row start-column end-row end-column)
+       (and (eq? selection-state 'normal)
+            (= start-row end-row)
+            (= start-column end-column)
+            (not (= start-row -1))
+            (not (= start-column -1))
+            (cons start-row start-column)))
+      (_ #f))))
+
+
+(define (sheet-entry-changed? *sheet)
+  (define *sheet-entry (gtk_sheet_get_entry *sheet))
+  (define *sheet-entry-text (gtk_entry_get_text *sheet-entry))
+  (define cell-text (and (not (null-pointer? *sheet-entry-text))
+                         (pointer->string *sheet-entry-text)))
+  (define sheet-name
+    (string->symbol
+     (pointer->string
+      (gtk_sheet_get_description *sheet %null-pointer))))
+  (define table
+    (case sheet-name
+      ((components) (component-table))
+      ((pins) (pin-table))
+      ((nets) (net-table))))
+  (define attrib-text
+    (and (selected-sheet-cell (current-sheet))
+         (and=> (table-attrib table (selected-sheet-cell (current-sheet)))
+                attrib-value)))
+
+  (not (equal? cell-text attrib-text)))
 
 
 ;;; Copies data from gtksheet into LeptonToplevel struct.  The
@@ -1172,17 +566,15 @@ failure."
 ;;; first places all data from gtksheet into SHEET_DATA.  Then it
 ;;; loops through all pages and saves them.
 (define (save-sheet)
-  ;; Extract the attribs from the gtksheet widget cells, and place
-  ;; them back into SHEET_DATA.
-  (spreadsheet-data->tables)
-
-  ;; Iterate over all pages in design.
-  ;; Only traverse pages which are toplevel.
-  (for-each update-design (project-pages))
-
+  (define cell-position (selected-sheet-cell (current-sheet)))
+  (when (and (sheet-entry-changed? (current-sheet))
+             cell-position)
+    (update-cell-attrib! (current-sheet)
+                         (car cell-position)
+                         (cdr cell-position)))
   ;; Save all pages in design.
   (save-pages)
-  (set-sheet-data-changed #f))
+  (update-window-title))
 
 
 (define (callback-file-save *action *parameter *data)
@@ -1193,30 +585,19 @@ failure."
 
 ;;; Export design components to CSV for external processing.
 (define (export-components)
-  (define rows-number (sheet-component-count))
-  (define columns-number (sheet-component-attrib-count))
-  (define *component-table (component-table))
-
-  (define (id->attrib-name id)
-    (list-ref (sheet-component-attrib-list) id))
-
-  (define (id->component-refdes id)
-    (list-ref (sheet-component-list) id))
-
-  (define (ids->attrib-value i j)
-    (define *val (cell-attrib-value *component-table i j))
-    (if (null-pointer? *val)
-        ""
-        ;; Found a string.  Make a copy of the text, escaping any
-        ;; special chars, like double quotes.
-        (let* ((*text (g_strescape *val (string->pointer "")))
-               (text (pointer->string *text)))
-          (g_free *text)
-          ;; If there's a comma anywhere in the field, wrap the
-          ;; field in double quotes.
-          (if (string-any #\, text)
-              (string-append "\"" text "\"")
-              text))))
+  (define (escape-attrib-value attrib)
+    (define value (if attrib (attrib-value attrib) ""))
+     ;; Found a string.  Make a copy of the text, escaping any
+    ;; special chars, like double quotes.
+    (let* ((*text (g_strescape (string->pointer value)
+                               (string->pointer "")))
+           (text (pointer->string *text)))
+      (g_free *text)
+      ;; If there's a comma anywhere in the field, wrap the
+      ;; field in double quotes.
+      (if (string-any #\, text)
+          (string-append "\"" text "\"")
+          text)))
 
   (define (list->record ls)
     (string-join ls ", " 'infix))
@@ -1228,16 +609,13 @@ failure."
          (cons
           ;; Make a list of attribute names.  "refdes" is always
           ;; the first column.
-          (cons "refdes"
-                (map id->attrib-name (iota columns-number)))
-          (map (lambda (i)
+          (cons "refdes" (sheet-component-attrib-list))
+          (map (lambda (row)
                  ;; Export the component refdes.
-                 (cons (id->component-refdes i)
-                       (map
+                 (cons (component-refdes (car row))
                         ;; Export the attrib values.
-                        (lambda (j) (ids->attrib-value i j))
-                        (iota columns-number))))
-               (iota rows-number))))
+                       (map escape-attrib-value (cdr row))))
+               (component-table))))
     "\n"
     'suffix)))
 
@@ -1310,7 +688,7 @@ failure."
          (gtk_sheet_set_active_cell *sheet -1 -1))))
    (iota %num-sheets))
 
-  (if (sheet-changed?)
+  (if (project-changed?)
       (case (unsaved-changes-dialog *window %program-basename)
         ((quit) (quit-program 0))
         ((save) (save-sheet) (quit-program 0))
@@ -1385,140 +763,30 @@ failure."
         (loop (1+ j) (cdr ls))))))
 
 
-;;; Returns a new table of the size ROW-COUNT x COLUMN-COUNT.
-(define (make-table row-count column-count)
-  ;; Here I am trying to create a 2 dimensional array of structs.
-  (define *table (make-row-list row-count))
-
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (set-table-row-contents! *table i (make-table-row column-count)))
-
-  ;; Now pre-load the table with NULLs
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (do ((j 0 (1+ j)))
-        ((>= j column-count))
-      (table-init-attrib-value *table i j)
-      (table-init-row-name *table i j)
-      (table-init-column-name *table i j)
-      (set-cell-visibility! *table i j VISIBLE)
-      (set-cell-show! *table i j SHOW_VALUE)))
-
-  *table)
-
-
-;;; Returns a copy of the 2-dimensional array of the TABLE
-;;; structures *TABLE, excluding data in the column COLUMN.  The
-;;; size of the table is ROW-COUNT x COLUMN-COUNT.  The resulting
-;;; array has a dimensions of ROW-COUNT x COLUMN-COUNT - 1.
-(define (copy-table/delete-column *table column row-count column-count)
-  (define *destination (make-table row-count (1- column-count)))
-
-  (when (null-pointer? *table)
-    (error "NULL table."))
-  (when (>= column column-count)
-    (error "Wrong column number."))
-
-  (do ((j 0 (1+ j)))
-      ((>= j row-count))
-
-    (do ((k 0 (1+ k)))
-        ((>= k (1- column-count)))
-      (let ((K (if (>= k column) (1+ k) k)))
-        (set-table-cell-data! *destination
-                              j
-                              k
-                              (cell-attrib-value *table j K)
-                              (cell-row-name *table j K)
-                              (cell-column-name *table j K)
-                              #:visibility (cell-visibility *table j K)
-                              #:show (cell-show *table j K)))))
-
-  *destination)
-
-
-;;; Destroys *TABLE having the size ROW-COUNT x COLUMN-COUNT
-;;; freeing all its data.
-(define (destroy-table *table row-count column-count)
-  (unless (null-pointer? *table)
-    (do ((i 0 (1+ i)))
-        ((>= i row-count))
-      (do ((j 0 (1+ j)))
-          ((>= j column-count))
-        (g_free (cell-attrib-value *table i j))
-        (g_free (cell-row-name *table i j))
-        (g_free (cell-column-name *table i j))))
-
-    (do ((i 0 (1+ i)))
-        ((>= i row-count))
-      (g_free (table-row-contents *table i)))
-
-    (g_free *table)))
-
-
-;;; Resizes *TABLE with the size ROW-COUNT x OLD-COLUMN-COUNT
-;;; increasing the number of columns up to NEW-COLUMN-COUNT.
-(define (resize-table *table row-count old-column-count new-column-count)
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (set-table-row-contents!
-     *table
-     i
-     (increase-table-row (table-row-contents *table i)
-                         new-column-count))
-    ;; Die if failed to realloc new memory.
-    (when (null-pointer? (table-row-contents *table i))
-      (exit -1)))
-
-  ;; Init new columns.
-  (do ((i 0 (1+ i)))
-      ((>= i row-count))
-    (do ((j old-column-count (1+ j)))
-        ((>= j new-column-count))
-      (table-init-attrib-value *table i j)
-      (table-init-row-name *table i j)
-      (table-init-column-name *table i j)
-      (set-cell-visibility! *table i j VISIBLE)
-      (set-cell-show! *table i j SHOW_VALUE)))
-
-  *table)
-
-
 ;;; Adds a new attribute NAME to the component sheet.
 (define (add-attrib-column name)
   ;; Only component sheet is supported yet.
   (when (zero? (notebook-current-page-id))
-    ;; Eventually, I want to just resize the table to accomodate
-    ;; the new attrib.  However, that is difficult.  Therefore, I
-    ;; will just destroy the old table and recreate it for now.
-    (let ((old-component-attrib-count (sheet-component-attrib-count))
-          (*name (string->pointer name)))
+    (set-sheet-component-attrib-list!
+     (sort-list
+      (cons name (sheet-component-attrib-list))
+      priority-or-refdes<?))
 
-      (set-sheet-component-attrib-list!
-       (sort-list
-        (cons name (sheet-component-attrib-list))
-        priority-or-refdes<?))
+    ;; Determine what index the new attrib ended up at.  This is
+    ;; necessary to tell gtk_sheet_insert_columns where the data
+    ;; should be shifted.
+    (let ((new-index
+           (string-list-id (sheet-component-attrib-list) name)))
 
-      ;; Now, determine what index the new attrib ended up at.
-      ;; This is necessary to tell gtk_sheet_insert_columns
-      ;; where the data should be shifted.
-      (let ((new-index
-             (string-list-id (sheet-component-attrib-list) name)))
+      (set-component-table!
+       (component-list->table (map car (component-table))))
 
-        ;; Resize table to accomodate new attrib column.
-        (set-component-table!
-         (resize-table (component-table)
-                       (sheet-component-count)
-                       old-component-attrib-count
-                       (sheet-component-attrib-count)))
-
-        ;; Fill out new sheet with new stuff from gtksheet.
-        (gtk_sheet_insert_columns (sheet 0) new-index 1)
-        (add-column-labels
-         (sheet 0)
-         (sheet-component-attrib-count)
-         (sheet-component-attrib-list))))))
+      ;; Fill out new sheet with new stuff from gtksheet.
+      (gtk_sheet_insert_columns (sheet 0) new-index 1)
+      (add-column-labels
+       (sheet 0)
+       (sheet-component-attrib-count)
+       (sheet-component-attrib-list)))))
 
 
 (define (add-attrib)
@@ -1543,36 +811,30 @@ failure."
         (format (current-error-port) "delete-component-attrib-column: ")
         (format (current-error-port) (G_ "Can't get attrib name\n")))
 
-      ;; Eventually, I want to just resize the table after
-      ;; deleting the attrib.  However, that is difficult.
-      ;; Therefore, I will just destroy the old table and recreate
-      ;; it for now.
-
-      ;; Make a copy of the TABLE array, minus data in column to
-      ;; delete.
-      (let ((*new-table
-             (copy-table/delete-column (component-table)
-                                       num
-                                       (sheet-component-count)
-                                       (sheet-component-attrib-count))))
-        ;; Destroy the current TABLE array:
-        (destroy-table (component-table)
-                       (sheet-component-count)
-                       (sheet-component-attrib-count))
-
+      (begin
+        ;; Component row list is (component attrib1 ... attribN)
+        ;; so we add 1 here.
+        (set-component-table!
+         (let ((pos (1+ num)))
+           (map (lambda (cls)
+                  (let* ((head (list-head cls pos))
+                         (tail (list-tail cls pos))
+                         (attrib (car tail)))
+                    ;; Really remove the attribute.
+                    (when attrib
+                      (let ((page (object-page attrib))
+                            (component (attrib-attachment attrib)))
+                        (detach-attribs! component attrib)
+                        (page-remove! page attrib)))
+                    (append head (cdr tail))))
+                (component-table))))
         (set-sheet-component-attrib-list!
          (delete (pointer->string *attrib-name)
                  (sheet-component-attrib-list)
                  string=))
 
-        ;; Use the copy made above as the current TABLE array.
-        (set-component-table! *new-table)
-
         ;; Delete column on gtksheet.
-        (gtk_sheet_delete_columns *sheet num 1)
-
-        ;; Set changed flag so user is prompted when exiting.
-        (set-sheet-data-changed #t))))
+        (gtk_sheet_delete_columns *sheet num 1))))
 
 
 (define (current-sheet)
@@ -1630,46 +892,57 @@ failure."
          ;; Net sheet.
          ((= current-page-id 1)
           ;; Delete column on gtksheet.
-          (gtk_sheet_delete_columns *sheet column 1)
-          ;; Set changed flag so user is prompted when exiting.
-          (set-sheet-data-changed #t))
+          (gtk_sheet_delete_columns *sheet column 1))
          ;; Pin sheet.
          ((= current-page-id 2)
           ;; Delete column on gtksheet.
-          (gtk_sheet_delete_columns *sheet column 1)
-          ;; Set changed flag so user is prompted when exiting.
-          (set-sheet-data-changed #t)))))))
+          (gtk_sheet_delete_columns *sheet column 1)))))))
 
 
 (define (callback-edit-delete-attrib *action *parameter *data)
-  (delete-attrib))
+  (delete-attrib)
+  (update-window-title))
+
 (define *callback-edit-delete-attrib
   (procedure->pointer void callback-edit-delete-attrib '(* * *)))
+
+
+(define (table-object table position)
+  "Return the object of TABLE associated with sheet cell POSITION."
+  (car (list-ref table (car position))))
+
+
+(define (table-attrib table position)
+  "Return the attrib of TABLE associated with sheet cell POSITION."
+  (list-ref (list-ref table (car position))
+            (1+ (cdr position))))
 
 
 ;;; Sets the visibility of an individual cell to a state defined
 ;;; by VISIBLE and SHOW.  The cell is identified by the index of
 ;;; spreadsheet notebook tab PAGE-ID and (ROW, COLUMN).
 (define (set-cell-attrib-visibility page-id row column visible show)
-  (define *table
+  (define table
     (cond
      ((= page-id 0) (component-table))
      ((= page-id 1) (net-table))
      ((= page-id 2) (pin-table))
      (else #f)))
 
-  (when (and *table
+  (when (and table
              (not (= row -1))
              (not (= column -1)))
-    ;; Question:  how to sanity check (row, column) selection?
-    (set-cell-visibility! *table row column visible)
-    ;; Cell has been updated.
-    (set-sheet-data-changed #t)
-
-    (unless (= show LEAVE_NAME_VALUE_ALONE)
-      (set-cell-show! *table row column show)
-      ;; Cell has been updated.
-      (set-sheet-data-changed #t))))
+    (let ((attrib (table-attrib table (cons row column))))
+      (when attrib
+        (unless (eq? (text-visible? attrib)
+                     (int->visibility visible))
+          (set-text-visibility! attrib (int->visibility visible)))
+        (unless (eq? (text-attribute-mode attrib)
+                     (show-name-value->symbol show))
+          (unless (eq? (show-name-value->symbol show) 'same)
+            (set-text-attribute-mode!
+             attrib
+             (show-name-value->symbol show))))))))
 
 
 (define (set-cell-text-color *sheet i j color)
@@ -1738,7 +1011,9 @@ failure."
 
 
 (define (callback-visibility-invisible *action *parameter *data)
-  (set-cells-attribs-invisible))
+  (set-cells-attribs-invisible)
+  (update-window-title))
+
 (define *callback-visibility-invisible
   (procedure->pointer void callback-visibility-invisible '(* * *)))
 
@@ -1749,7 +1024,9 @@ failure."
 
 
 (define (callback-visibility-name-only *action *parameter *data)
-  (set-cells-attribs-visible-name))
+  (set-cells-attribs-visible-name)
+  (update-window-title))
+
 (define *callback-visibility-name-only
   (procedure->pointer void callback-visibility-name-only '(* * *)))
 
@@ -1760,7 +1037,9 @@ failure."
 
 
 (define (callback-visibility-value-only *action *parameter *data)
-  (set-cells-attribs-visible-value))
+  (set-cells-attribs-visible-value)
+  (update-window-title))
+
 (define *callback-visibility-value-only
   (procedure->pointer void callback-visibility-value-only '(* * *)))
 
@@ -1771,7 +1050,9 @@ failure."
 
 
 (define (callback-visibility-name-value *action *parameter *data)
-  (set-cells-attribs-visible-name-value))
+  (set-cells-attribs-visible-name-value)
+  (update-window-title))
+
 (define *callback-visibility-name-value
   (procedure->pointer void callback-visibility-name-value '(* * *)))
 
@@ -1918,13 +1199,108 @@ failure."
   (procedure->pointer int callback-gtksheet-activate (list '* int int '*)))
 
 
-(define (callback-gtksheet-deactivate *sheet row column *user-data)
-  (define *entry-str (gtk_sheet_get_entry_text *sheet))
-  (define cell-str (current-cell-text))
+;;; Remove ATTRIB from its page.
+(define (remove-attrib! attrib)
+  (let ((page (object-page attrib))
+        (object (attrib-attachment attrib)))
+    (detach-attribs! object attrib)
+    (page-remove! page attrib)))
 
-  (unless (string= (pointer->string *entry-str) cell-str)
-    (set-sheet-data-changed #t))
-  (g_free *entry-str)
+
+(define (add-attrib! object name value)
+  (define anchor
+    (cond
+     ((component? object) (component-position object))
+     ((or (net? object) (pin? object)) (line-start object))
+     (else (error "Wrong object type."))))
+
+  (define attrib (make-text anchor
+                            'lower-left
+                            0
+                            (string-append name "=" value)
+                            DEFAULT_TEXT_SIZE
+                            ;; Visibility.
+                            #t
+                            'value))
+
+  (page-append! (object-page object) attrib)
+  ;; Attach the attribute to the object.
+  (attach-attribs! object attrib))
+
+
+(define (update-cell-attrib! *sheet row column)
+  (define sheet-name
+    (string->symbol
+     (pointer->string
+      (gtk_sheet_get_description *sheet %null-pointer))))
+  (define *cell-str
+    (gtk_sheet_cell_get_text *sheet row column))
+  (define cell-str
+    (and (not (null-pointer? *cell-str))
+         (pointer->string *cell-str)))
+  (define cell-position (cons row column))
+
+  (define table
+    (case sheet-name
+      ((components) (component-table))
+      ((nets) (net-table))
+      ((pins) (pin-table))
+      (else #f)))
+
+  (define attrib-name-list
+    (case sheet-name
+      ((components) (sheet-component-attrib-list))
+      ((nets) (sheet-net-attrib-list))
+      ((pins) (sheet-pin-attrib-list))
+      (else #f)))
+
+  (define table-constructor
+    (case sheet-name
+      ((components) component-list->table)
+      ((nets) net-list->table)
+      ((pins) pin-list->table)
+      (else #f)))
+
+  (define set-table!
+    (case sheet-name
+      ((components) set-component-table!)
+      ((nets) set-net-table!)
+      ((pins) set-pin-table!)
+      (else #f)))
+
+  (let* ((row (car cell-position))
+         (column (cdr cell-position))
+         (attrib (table-attrib table cell-position)))
+    (if attrib
+        (if cell-str
+            ;; Attrib exists.  If the attrib value and cell text
+            ;; are the same, do nothing.  If the cell has
+            ;; different text, set the attrib value to the text.
+            (unless (string= (attrib-value attrib) cell-str)
+              (set-attrib-value! attrib cell-str))
+            ;; Attrib exists but the cell has no text.  Remove the
+            ;; attrib.
+            (remove-attrib! attrib))
+
+        ;; There is no attrib, but the cell text exists.  Create a
+        ;; new attrib with the text.  Do nothing, if there is no
+        ;; text in the cell.
+        (when cell-str
+          (let ((object (table-object table cell-position))
+                (name (list-ref attrib-name-list column))
+                (value cell-str))
+            (add-attrib! object name value)))))
+
+  ;; Update object table.
+  (set-table!
+   (table-constructor (map car table))))
+
+
+(define (callback-gtksheet-deactivate *sheet row column *user-data)
+  (update-cell-attrib! *sheet row column)
+
+  (update-window-title)
+
   ;; TRUE => allow deactivation.
   TRUE)
 
@@ -1950,7 +1326,11 @@ failure."
     (let ((*entry-text (gtk_entry_get_text *main-entry))
           (*sheet-entry-text (gtk_entry_get_text *sheet-entry)))
       (unless (*string= *entry-text *sheet-entry-text)
-        (gtk_entry_set_text *main-entry *sheet-entry-text)))))
+        (gtk_entry_set_text *main-entry *sheet-entry-text))))
+
+  (when (true? (gtk_widget_has_focus *sheet-entry))
+    (update-window-title)))
+
 
 (define *callback-gtksheet-changed
   (procedure->pointer void callback-gtksheet-changed (list '* int int '*)))
@@ -1960,11 +1340,13 @@ failure."
   (define current-page-id (notebook-current-page-id))
   (define *sheet (current-sheet))
   (define *sheet-entry (gtk_sheet_get_entry *sheet))
-  (unless (null-pointer? *sheet-entry)
+  (when (and (true? (gtk_widget_has_focus *entry))
+             (not (null-pointer? *sheet-entry)))
     (let ((*entry-text (gtk_entry_get_text *entry))
           (*sheet-entry-text (gtk_entry_get_text *sheet-entry)))
       (unless (*string= *entry-text *sheet-entry-text)
-        (gtk_sheet_set_entry_text *sheet *entry-text)))))
+        (gtk_sheet_set_entry_text *sheet *entry-text)
+        (update-window-title)))))
 
 (define *callback-entry-changed
   (procedure->pointer void callback-entry-changed '(* *)))
@@ -1985,6 +1367,8 @@ failure."
                (gtk_sheet_new component-count
                               component-attrib-count
                               (string->pointer (G_ "Components")))))
+          (gtk_sheet_set_description *component-sheet
+                                     (string->pointer "components"))
           (set! %component-sheet *component-sheet))
         (x_dialog_fatal_error
          (string->pointer
@@ -2000,6 +1384,8 @@ failure."
                (gtk_sheet_new net-count
                               net-attrib-count
                               (string->pointer (G_ "Nets")))))
+          (gtk_sheet_set_description *net-sheet
+                                     (string->pointer "nets"))
           (set! %net-sheet *net-sheet)
           ;; Disallow editing of attribs for now.
           (gtk_sheet_set_locked *net-sheet TRUE))
@@ -2029,6 +1415,8 @@ failure."
         (let ((*pin-sheet (gtk_sheet_new pin-count
                                          pin-attrib-count
                                          (string->pointer (G_ "Pins")))))
+          (gtk_sheet_set_description *pin-sheet
+                                     (string->pointer "pins"))
           (set! %pin-sheet *pin-sheet)
           ;; Disallow editing of attribs for now.
           (gtk_sheet_set_locked *pin-sheet TRUE))
@@ -2074,13 +1462,6 @@ failure."
           ;; Show updated notebook.
           (gtk_widget_show *notebook)
 
-
-          ;; The "changed" signal raised when user changes
-          ;; anything in entry cell.  Note that the entry cell is
-          ;; the text entry field at the top of the sheet's
-          ;; working area (like in MS E*cel).  This has been
-          ;; removed from the program, but the code is left in
-          ;; just in case we want to put it back.
           (g_signal_connect *current-sheet
                             (string->pointer "changed")
                             *callback-gtksheet-changed
@@ -2131,20 +1512,117 @@ failure."
                                        ((= show-name-value SHOW_NAME) 'red)
                                        ((= show-name-value SHOW_VALUE) 'black)))))
 
+(define (attrib-name= a b)
+  (string= (attrib-name a) (attrib-name b)))
+
+
+(define (attrib-name< a b)
+  (priority-or-refdes<? (attrib-name a) (attrib-name b)))
+
+
+(define (attrib->sheet-cell-item attrib *sheet row column)
+  (define text (attrib-value attrib))
+  (define visibility
+    (if (text-visible? attrib)
+        VISIBLE
+        INVISIBLE))
+  (define show-mode
+    (case (text-attribute-mode attrib)
+      ((name) SHOW_NAME)
+      ((value) SHOW_VALUE)
+      ((both) SHOW_NAME_VALUE)))
+
+  (add-cell-item *sheet
+                 row
+                 column
+                 (string->pointer text)
+                 visibility
+                 show-mode))
+
+
+;;; The list of attribs and the list of attrib names are sorted
+;;; using the same sorting function which allows to simplify the
+;;; process loop.
+(define (attrib-list->table-row attribs attrib-names)
+  (let loop ((name-ls attrib-names)
+             (attrib-ls attribs)
+             (result-ls '()))
+    (if (null? name-ls)
+        (reverse result-ls)
+        (let ((names-match?
+               (and (not (null? attrib-ls))
+                    (string=? (car name-ls)
+                              (attrib-name (car attrib-ls))))))
+          (loop (cdr name-ls)
+                (if names-match?
+                    (cdr attrib-ls)
+                    attrib-ls)
+                (cons (and names-match?
+                           (car attrib-ls))
+                      result-ls))))))
+
+
+(define (component-list->table components)
+  (define (make-component-row component)
+    (cons component
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates
+             (filter ordinary-attrib-name (object-attribs component))
+             attrib-name=)
+            attrib-name<)
+           (sheet-component-attrib-list))))
+
+  (map make-component-row components))
+
+
+;;; Put values of TABLE in the individual cells of *SHEET.
+(define (table->sheet table *sheet)
+  (do ((cls (map cdr table) (cdr cls))
+       (row 0 (1+ row)))
+      ((null? cls) table)
+    (do ((ls (car cls) (cdr ls))
+         (column 0 (1+ column)))
+        ((null? ls))
+      (let ((attrib (car ls)))
+        (when attrib
+          (attrib->sheet-cell-item attrib *sheet row column))))))
+
+
+(define (net-list->table nets)
+  (define (make-net-row net)
+    (cons net
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates (object-attribs net) attrib-name=)
+            attrib-name<)
+           (sheet-net-attrib-list))))
+
+  (map make-net-row nets))
+
+
+(define (pin-list->table pins)
+  (define (make-pin-row pin)
+    (cons pin
+          (attrib-list->table-row
+           (sort-list
+            (delete-duplicates (object-attribs pin) attrib-name=)
+            attrib-name<)
+           (sheet-pin-attrib-list))))
+
+  (map make-pin-row pins))
+
 
 ;;; Adds all items to the top level window.
-(define (add-items)
+(define (add-items components nets pins)
   (define *window (window))
 
-  (define *component-table (component-table))
   (define (component-sheet) (sheet 0))
   (define component-count (sheet-component-count))
   (define component-attrib-count (sheet-component-attrib-count))
-  (define *pin-table (pin-table))
   (define (pin-sheet) (sheet 2))
   (define pin-count (sheet-pin-count))
   (define pin-attrib-count (sheet-pin-attrib-count))
-  (define *net-table (net-table))
   (define (net-sheet) (sheet 1))
   ;; Nets are not yet supported.
   ;; (define net-count (sheet-net-count))
@@ -2209,307 +1687,67 @@ Please check your design.")))
                        (sheet-pin-attrib-list)))
 
   ;; Component sheet: put values in the individual cells.
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *component-table i j))
-              (visibility (cell-visibility *component-table i j))
-              (show-name-value (cell-show *component-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (component-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota component-attrib-count)))
-   (iota component-count))
+  (let ((c-table (component-list->table components)))
+    (table->sheet c-table (component-sheet))
+    (set-component-table! c-table))
 
   ;; Net sheet: put values in the individual cells
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *net-table i j))
-              (visibility (cell-visibility *net-table i j))
-              (show-name-value (cell-show *net-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (net-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota net-attrib-count)))
-   (iota net-count))
+  (let ((n-table (net-list->table nets)))
+    (table->sheet n-table (net-sheet))
+    (set-net-table! n-table))
 
-  ;; Pin sheet: put pin attribs in the individual cells.
-  (for-each
-   (lambda (i)
-     (for-each
-      (lambda (j)
-        (let ((*text (cell-attrib-value *pin-table i j))
-              (visibility (cell-visibility *pin-table i j))
-              (show-name-value (cell-show *pin-table i j)))
-          (unless (null-pointer? *text)
-            ;; NULL = no entry.
-            (add-cell-item (pin-sheet)
-                           i
-                           j
-                           *text
-                           visibility
-                           show-name-value))))
-      (iota pin-attrib-count)))
-   (iota pin-count))
+  ;; Pin sheet: put values in the individual cells
+  (let ((p-table (pin-list->table pins)))
+    (table->sheet p-table (pin-sheet))
+    (set-pin-table! p-table))
 
   (gtk_widget_show_all *window))
 
 
+;;; Don't include "refdes" or "slot" because they form the row
+;;; name.  Also don't include "net" per bug found by Steve W. --
+;;; 4.3.2007, SDB.
+(define (ordinary-attrib-name attrib)
+  (let ((name (attrib-name attrib)))
+    (and (not (string= name "refdes"))
+         (not (string= name "net"))
+         (not (string= name "slot"))
+         name)))
+
 ;;; Processes COMPONENTS and returns the list of attributes of all
 ;;; components.
 (define (add-component-attribs components)
-  ;; Don't include "refdes" or "slot" because they form the row
-  ;; name.  Also don't include "net" per bug found by Steve W. --
-  ;; 4.3.2007, SDB.
-  (define (ordinary-attrib-name attrib)
-    (let ((name (attrib-name attrib)))
-      (and (not (string= name "refdes"))
-           (not (string= name "net"))
-           (not (string= name "slot"))
-           name)))
-
   (delete-duplicates
    (filter-map ordinary-attrib-name
                (append-map object-attribs components))
    string=))
 
 
-;;; Processes OBJECTS and returns the list of pin labels of the
-;;; form "refdes:pinnumber".
-(define (add-pins objects)
-  (define (pin-name pin)
-    (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
-          (component (object-component pin)))
-      (if pinnumber
-          (string-append (component-refdes component) ":" pinnumber)
-          (begin
-            ;; Didn't find pinnumber.  Report error
-            ;; to log.
-            (format (current-error-port) "add-pins():")
-            (format (current-error-port)
-                    (G_ "Found component pin with no pinnumber: refdes = ~S\n")
-                    (component-refdes component))
-            #f))))
-
-  ;; Make up a list of all pins.  Make sure every component object
-  ;; has a refdes.
-  (filter-map pin-name
-              (filter pin? (append-map component-contents
-                                       (filter component-refdes objects)))))
+(define (pin-name pin)
+  (let ((pinnumber (find-object-attrib-value* pin "pinnumber"))
+        (component (object-component pin)))
+    (if pinnumber
+        (string-append (component-refdes component) ":" pinnumber)
+        (begin
+          ;; Didn't find pinnumber.  Report error to log.
+          (format (current-error-port)
+                  (G_ "Found component pin with no pinnumber: refdes = ~S\n")
+                  (component-refdes component))
+          (string-append (component-refdes component)
+                         ":pin-"
+                         (number->string (object-id pin)))))))
 
 
-;;; Processes OBJECTS and adds the list of pin attributes.  It
-;;; writes each attrib name into the global pin attrib list.
-;;;
-;;; Algorithm:
-;;; - Loop on objects, looking for components.
-;;; - When we find a component, save the refdes.
-;;; - Dive down to primitives of the component.
-;;; - Loop on the primitives looking for pins.
-;;; - When we find a pin, get its attribs.
-;;; - Loop on the attribs looking for non-NULL text.
-;;; - When we find a non-NULL text attrib, extract the attrib
-;;;   name, and stick it into the global pin attrib list.
-(define (add-pin-attribs objects)
-  (define (pin-attrib-name attrib)
-    (let ((name (attrib-name attrib)))
-      ;; Don't include "pinnumber" because it is already in the
-      ;; list of pin names.
-      (and (not (string= name "pinnumber"))
-           name)))
-
-  ;; Make sure every component object has a refdes.  Then iterate
-  ;; through lower level objects looking for pins and their
-  ;; attribs.
-  (filter-map
-   pin-attrib-name
-   (append-map object-attribs
-               (filter pin?
-                       (append-map component-contents
-                                   (filter component-refdes objects))))))
+(define (pin-attrib-name attrib)
+  (let ((name (attrib-name attrib)))
+    ;; Don't include "pinnumber" because it is already in the
+    ;; list of pin names.
+    (and (not (string= name "pinnumber"))
+         name)))
 
 
-
-;;; Process OBJECTS and add attribs of component ones to the
-;;; component table.
-(define (objects->component-table objects)
-  (define *component-table (component-table))
-
-  ;; Iterate through all objects found on page.
-  (for-each
-   (lambda (object)
-     ;; Don't process part if it lacks a refdes.
-     (let ((refdes (component-refdes object)))
-       (when refdes
-         ;; Having found a component, we loop over all attribs
-         ;; in this component, and stick them into cells in the
-         ;; table.
-         (for-each
-          (lambda (attrib)
-            (let ((name (attrib-name attrib))
-                  (value (attrib-value attrib))
-                  (old-visibility
-                   (if (text-visible? attrib)
-                       VISIBLE
-                       INVISIBLE))
-                  (old-show-name-value
-                   (case (text-attribute-mode attrib)
-                     ((name) SHOW_NAME)
-                     ((value) SHOW_VALUE)
-                     ((both) SHOW_NAME_VALUE))))
-
-              ;; Don't include "refdes" or "slot" because they
-              ;; form the row name.  Also don't include "net"
-              ;; per bug found by Steve W.  4.3.2007 -- SDB.
-              (when (and (not (string= name "refdes"))
-                         (not (string= name "net"))
-                         (not (string= name "slot")))
-                ;; Get row and column where to put this
-                ;; attrib.
-
-                ;; Sanity check.
-                (let ((row
-                       (string-list-id (sheet-component-list)
-                                       refdes))
-                      (column
-                       (string-list-id (sheet-component-attrib-list)
-                                       name)))
-                  (if (or (= row -1)
-                          (= column -1))
-                      (begin
-                        ;; we didn't find the item in the
-                        ;; table.
-                        (format (current-error-port)
-                                "objects->component-table(): ")
-                        (format (current-error-port)
-                                (G_ "We didn't find either row or column in the lists!\n")))
-                      (set-table-cell-data! *component-table
-                                            row
-                                            column
-                                            (if value
-                                                (string->pointer value)
-                                                %null-pointer)
-                                            (string->pointer refdes)
-                                            (string->pointer name)
-                                            #:visibility old-visibility
-                                            #:show old-show-name-value))))))
-          (object-attribs object)))))
-   objects))
-
-
-;;; Process OBJECTS and add attribs of net ones to the net table.
-(define (objects->net-table objects)
-  (define *net-table (net-table))
-
-  ;; Iterate through all objects found on page.
-  (for-each
-   (lambda (object)
-     (let ((netname (net-name object)))
-       ;; Having found a net, we stick it into the table.
-       (for-each
-        (lambda (attrib)
-          ;; Found an attribute.
-          (let ((name (attrib-name attrib))
-                (value (attrib-value attrib)))
-            ;; Include "netname" as well.
-            (when name
-              ;; Get row and column where to put this attrib.
-              (let ((row
-                     (string-list-id (sheet-net-list) netname))
-                    (column
-                     (string-list-id (sheet-net-attrib-list) name)))
-                (if (or (= row -1)
-                        (= column -1))
-                    (format (current-error-port)
-                            (G_ "We didn't find either row or column in the net lists!\n"))
-                    (set-table-cell-data! *net-table
-                                          row
-                                          column
-                                          (if value
-                                              (string->pointer value)
-                                              %null-pointer)
-                                          (string->pointer netname)
-                                          (string->pointer name)))))))
-        (object-attribs object))))
-   objects))
-
-
-;;; Process OBJECTS and add attribs of pin ones to the pin table.
-(define (objects->pin-table objects)
-  (define *pin-table (pin-table))
-
-  ;; Iterate through all objects found on page.
-  (for-each
-   (lambda (object)
-     (let ((refdes (component-refdes object)))
-       ;; Don't process part if it lacks a refdes.
-       (when refdes
-         ;; Now iterate through lower level objects looking for
-         ;; pins.
-         (for-each
-          (lambda (pin)
-            ;; First get pin pinnumber.  Then get attribs
-            ;; and loop on them.
-            (let* ((pinnumber
-                    (find-object-attrib-value* pin "pinnumber"))
-                   (row-label (string-append refdes ":" pinnumber)))
-              (for-each
-               (lambda (pin-attrib)
-                 ;; Found an attribute.
-                 (let ((name (attrib-name pin-attrib))
-                       (value (attrib-value pin-attrib)))
-                   (when (and (not (string= name "pinnumber"))
-                              value)
-                     ;; Don't include "pinnumber" because it
-                     ;; is already in other master list.
-                     ;; Also must ensure that value is
-                     ;; non-null; certain symbols are not
-                     ;; well formed.
-
-                     ;; Get row and column where to put this attrib.
-                     (let ((row
-                            (string-list-id (sheet-pin-list)
-                                            row-label))
-                           (column
-                            (string-list-id
-                             (sheet-pin-attrib-list)
-                             name)))
-                       ;; Sanity check.
-                       (if (or (= row -1)
-                               (= column -1))
-                           (begin
-                             ;; we didn't find the item in the table.
-                             (format (current-error-port)
-                                     "objects->pin-table(): ")
-                             (format (current-error-port)
-                                     (G_ "We didn't find either row or column in the lists!\n")))
-
-                           (set-table-cell-data! *pin-table
-                                                 row
-                                                 column
-                                                 (if value
-                                                     (string->pointer value)
-                                                     %null-pointer)
-                                                 (string->pointer row-label)
-                                                 (string->pointer name)))))))
-
-               (object-attribs pin))))
-
-          (filter pin? (component-contents object))))))
-   objects))
+(define (component-refdes<? a b)
+  (refdes<? (component-refdes a) (component-refdes b)))
 
 
 (define (activate *app *toplevel)
@@ -2519,17 +1757,18 @@ Please check your design.")))
   (set-project-pages! (filter toplevel-page? (active-pages)))
 
   (let* ((objects (append-map page-contents (project-pages)))
-         (components (filter component-with-attribs? objects))
-         (nets (filter net? objects)))
+         (components
+          (sort-list (filter component-with-refdes? objects)
+                     component-refdes<?))
+         (nets (filter net? objects))
+         (pins (filter pin?
+                       (append-map component-contents components))))
     ;; Add the list of component refdeses.  This is not TRT since
     ;; a component may have several symbols in the schematic that
     ;; have the same refdes.  Unnamed components are also not
     ;; treated properly since they may have the same default
     ;; refdes.
-    (set-sheet-component-list!
-     (sort-list (delete-duplicates (filter-map component-refdes
-                                               components))
-                refdes<?))
+    (set-sheet-component-list! (map component-refdes components))
 
     (set-sheet-component-attrib-list!
      (sort-list (add-component-attribs components)
@@ -2545,47 +1784,24 @@ Please check your design.")))
                                               (filter net? objects))))
                 refdes<?))
 
-    (set-sheet-pin-list! (sort-list (add-pins components) refdes<?))
+    (set-sheet-pin-list! (sort-list (map pin-name pins) refdes<?))
     (set-sheet-pin-attrib-list!
-     (sort-list (delete-duplicates (add-pin-attribs components))
+     (sort-list (delete-duplicates
+                 (map attrib-name (append-map object-attribs pins)))
                 refdes<?))
 
-    ;; Create and load the tables.
-    (set-component-table! (make-table (sheet-component-count)
-                                      (sheet-component-attrib-count)))
-    (set-net-table! (make-table (sheet-net-count)
-                                (sheet-net-attrib-count)))
-    (set-pin-table! (make-table (sheet-pin-count)
-                                (sheet-pin-attrib-count)))
+    ;; Initialize GTK window.
+    (init-window)
 
-    ;; Must iterate over all pages in design.
+    ;; Init menu functions.
+    (init-callbacks)
 
-    ;; Adds all components from page to the component table.
-    (objects->component-table components)
+    (init-window-widgets)
 
-    ;; Note that this must be changed.  We need to input the
-    ;; entire project before doing anything with the nets
-    ;; because we need to first determine where they are all
-    ;; connected!
-
-    ;; Adds all nets from page to the net table.
-    (objects->net-table nets)
-
-    ;; Adds all pins from page to the pin table.
-    (objects->pin-table components))
-
-  ;; Initialize GTK window.
-  (init-window)
-
-  ;; Init menu functions.
-  (init-callbacks)
-
-  (init-window-widgets)
-
-  ;; Update windows.
-  ;; This updates the top level stuff, and then calls another
-  ;; function to update the GtkSheet itself.
-  (add-items)
+    ;; Update windows.
+    ;; This updates the top level stuff, and then calls another
+    ;; function to update the GtkSheet itself.
+    (add-items components nets pins))
   ;; Verify correctness of entire design.
   (when (design-has-missing-symbols?)
     ;; Dialog gives user option to quit.
