@@ -2,7 +2,7 @@
  * Copyright (C) 1998-2010 Ales Hvezda
  * Copyright (C) 1998-2016 gEDA Contributors
  * Copyright (C) 2016 Peter Brett <peter@peter-b.co.uk>
- * Copyright (C) 2017-2026 Lepton EDA Contributors
+ * Copyright (C) 2017-2027 Lepton EDA Contributors
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -175,7 +175,7 @@ g_rc_load_cache_config (GError** err)
     status = eda_config_load (cfg, &tmp_err);
 
     /* It's OK if file is not found (e.g. on first program run): */
-    if (g_error_matches (tmp_err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
+    if (config_error_file_not_found (tmp_err))
     {
       g_clear_error (&tmp_err);
       status = TRUE;
