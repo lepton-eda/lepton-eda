@@ -210,6 +210,12 @@ path (rather than the regular Scheme load path)."
 
 
 (define (process-parse-error **err *program-name)
+  (define (log-n-exit)
+    (format (current-error-port)
+            (G_ "ERROR: The ~A log may contain more information.\n")
+            (basename (pointer->string *program-name)))
+    (exit 1))
+
   (define *err (dereference-pointer **err))
   (define msgl
     (G_ "ERROR: An unknown error occurred while parsing configuration files."))
@@ -229,10 +235,7 @@ path (rather than the regular Scheme load path)."
         (log! 'message (G_ "ERROR: ~A") msg)
         (format (current-error-port) (G_ "ERROR: ~A\n") msg)))
 
-    (format (current-error-port)
-            (G_ "ERROR: The ~A log may contain more information.\n")
-            (basename (pointer->string *program-name)))
-    (exit 1)))
+    (log-n-exit)))
 
 
 ;;; General RC file parsing function.
