@@ -209,6 +209,10 @@ path (rather than the regular Scheme load path)."
     (if rc-file (primitive-load rc-file))))
 
 
+(define (process-parse-error **err *program-name)
+  (g_rc_parse__process_error **err *program-name))
+
+
 ;;; General RC file parsing function.
 ;;;
 ;;; Attempt to load and run system, user and local (current
@@ -220,19 +224,19 @@ path (rather than the regular Scheme load path)."
 ;;; provided PROGRAM-NAME and a GError.
 ;;;
 ;;; The default error handler is currently the function
-;;; g_rc_parse__process_error().  If any error other than ENOENT
+;;; process-parse-error().  If any error other than ENOENT
 ;;; occurs while loading or running a Scheme initialisation file,
 ;;; it prints an informative message and calls exit(1).
 ;;;
 ;;; Bug: liblepton shouldn't call exit() - the function
-;;;      g_rc_parse__process_error() does.
+;;;      process-parse-error() does.
 ;;;
 ;;; Warning: Since this function may not return, it should only be
 ;;; used on application startup or when there is no chance of data
 ;;; loss from an unexpected exit().
 (define* (parse-rc rc-name
                    #:key
-                   (handler g_rc_parse__process_error)
+                   (handler process-parse-error)
                    (toplevel (current-toplevel)))
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
