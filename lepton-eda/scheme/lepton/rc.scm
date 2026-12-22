@@ -210,6 +210,15 @@ path (rather than the regular Scheme load path)."
 
 
 (define (process-parse-error **err *program-name)
+  (define *err (dereference-pointer **err))
+  (define msgl
+    (G_ "ERROR: An unknown error occurred while parsing configuration files."))
+
+  ;; Take no chances; if *err was not set for some reason, bail out.
+  (when (null-pointer? *err)
+    (log! 'message "~A" msgl)
+    (format (current-error-port) "~A\n" msgl))
+
   (g_rc_parse__process_error **err *program-name))
 
 

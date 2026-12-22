@@ -130,14 +130,8 @@ g_rc_parse__process_error (GError **err,
 {
   char *pbase;
 
-  /* Take no chances; if err was not set for some reason, bail out. */
-  if (*err == NULL) {
-    const gchar *msgl =
-      _("ERROR: An unknown error occurred while parsing configuration files.");
-    g_message ("%1$s", msgl);
-    fprintf(stderr, "%1$s\n", msgl);
-
-  } else {
+  if (*err != NULL)
+  {
     /* RC files are allowed to be missing or skipped; check for
      * this. */
     if (config_error_file_noent (*err) || config_error_rc_twice (*err))
