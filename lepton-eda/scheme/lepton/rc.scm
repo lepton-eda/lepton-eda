@@ -220,22 +220,22 @@ path (rather than the regular Scheme load path)."
   (define msgl
     (G_ "ERROR: An unknown error occurred while parsing configuration files."))
 
-  ;; Take no chances; if *err was not set for some reason, bail out.
-  (when (null-pointer? *err)
-    (log! 'message "~A" msgl)
-    (format (current-error-port) "~A\n" msgl))
+  (if (null-pointer? *err)
+      ;; Take no chances; if *err was not set for some reason, bail
+      ;; out.
+      (begin
+        (log! 'message "~A" msgl)
+        (format (current-error-port) "~A\n" msgl)
+        (log-n-exit))
 
-  (unless (and (not (null-pointer? *err))
-               ;; RC files are allowed to be missing or skipped;
-               ;; check for this.
-               (or (true? (config_error_file_noent *err))
-                   (true? (config_error_rc_twice *err))))
-    (unless (null-pointer? *err)
-      (let ((msg (gerror-message *err)))
-        (log! 'message (G_ "ERROR: ~A") msg)
-        (format (current-error-port) (G_ "ERROR: ~A\n") msg)))
-
-    (log-n-exit)))
+      ;; RC files are allowed to be missing or skipped; check for
+      ;; this.
+      (unless (or (true? (config_error_file_noent *err))
+                  (true? (config_error_rc_twice *err)))
+        (let ((msg (gerror-message *err)))
+          (log! 'message (G_ "ERROR: ~A") msg)
+          (format (current-error-port) (G_ "ERROR: ~A\n") msg))
+        (log-n-exit))))
 
 
 ;;; General RC file parsing function.
