@@ -224,6 +224,11 @@ path (rather than the regular Scheme load path)."
                ;; check for this.
                (or (true? (config_error_file_noent *err))
                    (true? (config_error_rc_twice *err))))
+    (unless (null-pointer? *err)
+      (let ((msg (gerror-message *err)))
+        (log! 'message (G_ "ERROR: ~A") msg)
+        (format (current-error-port) (G_ "ERROR: ~A\n") msg)))
+
     (g_rc_parse__process_error **err *program-name)))
 
 

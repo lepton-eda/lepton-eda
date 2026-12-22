@@ -130,12 +130,6 @@ g_rc_parse__process_error (GError **err,
 {
   char *pbase;
 
-  if (*err != NULL)
-  {
-    g_message (_("ERROR: %1$s"), (*err)->message);
-    fprintf (stderr, _("ERROR: %1$s\n"), (*err)->message);
-  }
-
   /* g_path_get_basename() allocates memory, but we don't care
    * because we're about to exit. */
   pbase = g_path_get_basename (pname);
