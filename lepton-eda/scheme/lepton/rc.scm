@@ -219,7 +219,12 @@ path (rather than the regular Scheme load path)."
     (log! 'message "~A" msgl)
     (format (current-error-port) "~A\n" msgl))
 
-  (g_rc_parse__process_error **err *program-name))
+  (unless (and (not (null-pointer? *err))
+               ;; RC files are allowed to be missing or skipped;
+               ;; check for this.
+               (or (true? (config_error_file_noent *err))
+                   (true? (config_error_rc_twice *err))))
+    (g_rc_parse__process_error **err *program-name)))
 
 
 ;;; General RC file parsing function.

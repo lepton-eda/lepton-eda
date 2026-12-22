@@ -132,13 +132,6 @@ g_rc_parse__process_error (GError **err,
 
   if (*err != NULL)
   {
-    /* RC files are allowed to be missing or skipped; check for
-     * this. */
-    if (config_error_file_noent (*err) || config_error_rc_twice (*err))
-    {
-      return;
-    }
-
     g_message (_("ERROR: %1$s"), (*err)->message);
     fprintf (stderr, _("ERROR: %1$s\n"), (*err)->message);
   }
