@@ -229,7 +229,10 @@ path (rather than the regular Scheme load path)."
         (log! 'message (G_ "ERROR: ~A") msg)
         (format (current-error-port) (G_ "ERROR: ~A\n") msg)))
 
-    (g_rc_parse__process_error **err *program-name)))
+    (format (current-error-port)
+            (G_ "ERROR: The ~A log may contain more information.\n")
+            (basename (pointer->string *program-name)))
+    (exit 1)))
 
 
 ;;; General RC file parsing function.

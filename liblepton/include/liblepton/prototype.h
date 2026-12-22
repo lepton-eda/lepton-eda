@@ -45,9 +45,6 @@ gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
                  const gchar *rcfile,
                  GError **err);
-void
-g_rc_parse__process_error (GError **err,
-                           const gchar *pname);
 
 /* m_hatch.c */
 void

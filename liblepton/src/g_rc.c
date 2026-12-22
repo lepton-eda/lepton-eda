@@ -122,18 +122,3 @@ g_rc_parse_file (LeptonToplevel *toplevel,
 
   return status;
 }
-
-
-void
-g_rc_parse__process_error (GError **err,
-                           const gchar *pname)
-{
-  char *pbase;
-
-  /* g_path_get_basename() allocates memory, but we don't care
-   * because we're about to exit. */
-  pbase = g_path_get_basename (pname);
-  fprintf (stderr, _("ERROR: The %1$s log may contain more information.\n"),
-           pbase);
-  exit (1);
-}

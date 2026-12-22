@@ -315,7 +315,6 @@
             set_render_placeholders
             lepton_color_get_color_count
             lepton_color_default_id
-            g_rc_parse__process_error
             g_rc_parse_file
             lepton_colormap_color_by_id
             lepton_colormap_disable_color
@@ -466,7 +465,6 @@
 (define-lff lepton_toplevel_search_page_by_id '* (list '* int))
 
 ;;; g_rc.c
-(define-lff g_rc_parse__process_error void '(* *))
 (define-lff g_rc_parse_file int '(* * *))
 
 ;;; s_attrib.c
