@@ -209,7 +209,8 @@ path (rather than the regular Scheme load path)."
     (if rc-file (primitive-load rc-file))))
 
 
-(define (process-parse-error **err program-name)
+(define (process-parse-error **err)
+  (define program-name (basename (car (command-line))))
   (define (log-n-exit)
     (format (current-error-port)
             (G_ "ERROR: The ~A log may contain more information.\n")
@@ -267,7 +268,6 @@ path (rather than the regular Scheme load path)."
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
-  (define program-name (basename (car (command-line))))
   (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
@@ -275,7 +275,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (define (handler-dispatch *error)
     (unless (or (null-pointer? *error)
                 (null-pointer? (dereference-pointer *error)))
-      (handler *error program-name)
+      (handler *error)
       (g_clear_error *error)))
 
   (define *error

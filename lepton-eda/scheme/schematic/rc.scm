@@ -34,7 +34,7 @@
 
 
 ;;; Parse error handler for "gschemrc" files.
-(define (parse-error **err program-name)
+(define (parse-error **err)
   (define *err (if (null-pointer? **err)
                    (error "NULL GError.")
                    (dereference-pointer **err)))
