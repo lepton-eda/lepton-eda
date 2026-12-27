@@ -18,6 +18,8 @@
 
 
 (define-module (schematic redraw)
+  #:use-module (lepton ffi boolean)
+
   #:use-module (schematic ffi)
 
   #:export (clean-redraw))
@@ -30,4 +32,7 @@ drawing action that created something on the canvas, e.g. if we
 are drawing a box and then jump to line drawing without leaving
 the box drawing mode first, there will remain some artifacts on
 the screen that have to be eliminated."
-  (schematic_draw_clear *window))
+  ;; Return FALSE if redrawing isn't necessary.
+  (if (zero? (schematic_window_get_inside_action *window))
+      FALSE
+      (schematic_draw_clear *window)))

@@ -1042,12 +1042,6 @@ schematic_draw_invalidate_rubber (SchematicWindow *w_current)
 int
 schematic_draw_clear (SchematicWindow *w_current)
 {
-  /* returns FALSE if the function was'nt nessecary */
-  if (schematic_window_get_inside_action (w_current) == 0)
-  {
-    return FALSE;
-  }
-
   SchematicActionMode action_mode =
     schematic_window_get_action_mode (w_current);
 
