@@ -106,7 +106,6 @@
 
             o_text_change
 
-            schematic_draw_clear
             *schematic_draw_invalidate_object
             schematic_draw_invalidate_object_list
             schematic_draw_invalidate_rubber
@@ -1274,7 +1273,6 @@
 (define-lff snap_grid int (list '* int))
 
 ;;; draw.c
-(define-lff schematic_draw_clear int '(*))
 (define-lfc *schematic_draw_invalidate_object)
 (define-lff schematic_draw_invalidate_object_list void '(* *))
 (define-lff schematic_draw_invalidate_rubber int '(*))

@@ -88,9 +88,6 @@ schematic_draw_rect (SchematicWindow *w_current,
 int
 schematic_draw_invalidate_rubber (SchematicWindow *w_current);
 
-int
-schematic_draw_clear (SchematicWindow *w_current);
-
 void
 schematic_draw_invalidate_rect (SchematicWindow *w_current,
                                 int x1,
