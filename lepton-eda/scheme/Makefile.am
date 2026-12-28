@@ -196,6 +196,7 @@ nobase_dist_scmdata_DATA = \
 	schematic/precompile.scm \
 	schematic/preview-widget.scm \
 	schematic/rc.scm \
+	schematic/redraw.scm \
 	schematic/refdes.scm \
 	schematic/repl.scm \
 	schematic/selection.scm \

@@ -35,6 +35,7 @@
   #:use-module (schematic ffi)
   #:use-module (schematic gtk helper)
   #:use-module (schematic hook)
+  #:use-module (schematic redraw)
   #:use-module (schematic window foreign)
   #:use-module (schematic window global)
 
@@ -70,7 +71,7 @@
 
   (when (eq? (action-mode->symbol action-mode) 'component-mode)
     ;; Cancel the place operation currently in progress.
-    (schematic_draw_clear *window)
+    (clean-redraw *window)
 
     ;; Return to the default state.
     (i_set_state *window (symbol->action-mode 'select-mode))
@@ -224,7 +225,7 @@
         (lepton_object_list_delete (schematic_window_get_place_list *window))
         (schematic_window_set_place_list *window %null-pointer))
       ;; Cancel whatever other action is currently in progress.
-      (schematic_draw_clear *window))
+      (clean-redraw *window))
   (if (null-pointer? *symbol)
       ;; If there is no symbol selected, switch to SELECT mode.
       (begin

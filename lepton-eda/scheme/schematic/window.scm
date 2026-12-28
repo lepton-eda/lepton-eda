@@ -76,6 +76,7 @@
   #:use-module (schematic menu)
   #:use-module (schematic mouse-pointer)
   #:use-module (schematic rc)
+  #:use-module (schematic redraw)
   #:use-module (schematic stroke)
   #:use-module (schematic tabs)
   #:use-module (schematic toolbar)
@@ -1113,7 +1114,7 @@ window."
   (when (null-pointer? *canvas)
     (error "NULL canvas."))
 
-  (schematic_draw_clear *window)
+  (clean-redraw *window)
   (schematic_canvas_set_page *canvas *page)
   (i_update_menus *window)
   (page_select_widget_update *window)
