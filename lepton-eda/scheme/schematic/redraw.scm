@@ -18,10 +18,7 @@
 
 
 (define-module (schematic redraw)
-  #:use-module (system foreign)
-
   #:use-module (lepton ffi boolean)
-  #:use-module (lepton ffi)
 
   #:use-module (schematic action-mode)
   #:use-module (schematic ffi)
@@ -83,9 +80,7 @@ the screen that have to be eliminated."
          ;; move action, the list (referring to objects on the page)
          ;; would already have been cleared in o_move_cancel(), so
          ;; this is OK.
-         (lepton_object_list_delete
-          (schematic_window_get_place_list *window))
-         (schematic_window_set_place_list *window %null-pointer)
+         (schematic_window_delete_place_list *window)
 
          (i_action_stop *window)
 
