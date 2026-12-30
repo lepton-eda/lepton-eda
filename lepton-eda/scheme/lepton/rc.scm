@@ -209,7 +209,7 @@ path (rather than the regular Scheme load path)."
     (and=> rc-file primitive-load)))
 
 
-(define (process-parse-error **err)
+(define (process-parse-error msg)
   (define program-name (basename (car (command-line))))
   (define (log-n-exit)
     (format (current-error-port)
@@ -217,12 +217,9 @@ path (rather than the regular Scheme load path)."
             program-name)
     (exit 1))
 
-  (define *err (dereference-pointer **err))
-
-  (let ((msg (gerror-message *err)))
-    (log! 'message (G_ "ERROR: ~A") msg)
-    (format (current-error-port) (G_ "ERROR: ~A\n") msg)
-    (log-n-exit)))
+  (log! 'message (G_ "ERROR: ~A") msg)
+  (format (current-error-port) (G_ "ERROR: ~A\n") msg)
+  (log-n-exit))
 
 
 ;;; General RC file parsing function.
@@ -265,7 +262,7 @@ RC-NAME should be a basename of RC file, such as, for example,
                   ;; check for this.
                   (true? (config_error_file_noent *err))
                   (true? (config_error_rc_twice *err)))
-        (handler **err))
+        (handler (gerror-message *err)))
       (g_clear_error **err)))
 
   ;; Load cache configuration:

@@ -34,19 +34,13 @@
 
 
 ;;; Parse error handler for "gschemrc" files.
-(define (parse-error **err)
-  (define *err (if (null-pointer? **err)
-                   (error "NULL GError.")
-                   (dereference-pointer **err)))
-
+(define (parse-error error-message)
   (define program-name (basename (car (program-arguments))))
 
   (define more-info-message
     (format #f
             (G_ "The ~A log may contain more information.")
             program-name))
-
-  (define error-message (gerror-message *err))
 
   (define primary-dialog-message
     (format #f (G_ "Cannot load ~A configuration.") program-name))
