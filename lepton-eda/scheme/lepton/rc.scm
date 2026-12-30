@@ -271,34 +271,33 @@ RC-NAME should be a basename of RC file, such as, for example,
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
   (define system-rc-name (string-append "system-" rc-name))
-  (define (handler-dispatch *error)
+  (define *error
+    (bytevector->pointer (make-bytevector (sizeof '*) 0)))
+  (define (handler-dispatch)
     (unless (null-pointer? (dereference-pointer *error))
       (handler *error)
       (g_clear_error *error)))
 
-  (define *error
-    (bytevector->pointer (make-bytevector (sizeof '*) 0)))
-
   ;; Load cache configuration:
   (load-cache-config! *error)
-  (handler-dispatch *error)
+  (handler-dispatch)
 
   ;; Load RC files in order.
   ;; First gafrc files.
   (parse-system-rc toplevel #f *error)
-  (handler-dispatch *error)
+  (handler-dispatch)
   (parse-user-rc toplevel #f *error)
-  (handler-dispatch *error)
+  (handler-dispatch)
   (parse-local-rc toplevel #f #f *error)
-  (handler-dispatch *error)
+  (handler-dispatch)
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
     (parse-system-rc toplevel system-rc-name *error)
-    (handler-dispatch *error)
+    (handler-dispatch)
     (parse-user-rc toplevel rc-name *error)
-    (handler-dispatch *error)
+    (handler-dispatch)
     (parse-local-rc toplevel rc-name #f *error)
-    (handler-dispatch *error)))
+    (handler-dispatch)))
 
 
 ;;; List of processed rc directories.
