@@ -272,8 +272,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   ;; are used only).
   (define system-rc-name (string-append "system-" rc-name))
   (define (handler-dispatch *error)
-    (unless (or (null-pointer? *error)
-                (null-pointer? (dereference-pointer *error)))
+    (unless (null-pointer? (dereference-pointer *error))
       (handler *error)
       (g_clear_error *error)))
 
