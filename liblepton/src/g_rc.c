@@ -83,26 +83,21 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
 
 /*! \brief Load an RC file.
  * \par Function Description
- * Load and run the Scheme initialisation file \a rcfile, reporting
- * errors via \a err.
+ * Load and run the Scheme initialisation file \a name_norm,
+ * reporting errors via \a err.
  *
  * \param toplevel  The current #LeptonToplevel structure.
- * \param rcfile    The filename of the RC file to load.
+ * \param name_norm The normalized filename of the RC file to load.
  * \param err       Return location for errors, or NULL;
  * \return TRUE on success, FALSE on failure.
  */
 gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
-                 const gchar *rcfile,
+                 char *name_norm,
                  GError **err)
 {
-  gchar *name_norm = NULL;
   GError *tmp_err = NULL;
   gboolean status = FALSE;
-
-  /* Normalise filename */
-  name_norm = f_normalize_filename (rcfile, err);
-  if (name_norm == NULL) return FALSE;
 
   /* Attempt to load the RC file, if it hasn't been loaded already.
    * If g_rc_try_mark_read() succeeds, it stores name_norm in
@@ -118,7 +113,6 @@ g_rc_parse_file (LeptonToplevel *toplevel,
                                 _("Failed to load RC file [%1$s]: "),
                                 name_norm);
   }
-  g_free (name_norm);
 
   return status;
 }

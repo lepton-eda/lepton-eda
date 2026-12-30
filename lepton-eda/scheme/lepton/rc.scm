@@ -106,7 +106,15 @@ system file name separator string."
                   (pointer->string (eda_config_get_filename *cfg))
                   (gerror-message *tmp-err)))
           (g_clear_error **tmp-err))))
-    (g_rc_parse_file *toplevel *rcfile **err)))
+    ;; Normalise filename.
+    (let ((*normalized-rcname (f_normalize_filename *rcfile **err)))
+      (if (null-pointer? *normalized-rcname)
+          FALSE
+          (let ((result (g_rc_parse_file *toplevel
+                                         *normalized-rcname
+                                         **err)))
+            (g_free *normalized-rcname)
+            result)))))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))

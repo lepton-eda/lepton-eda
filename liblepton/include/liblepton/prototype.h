@@ -43,7 +43,7 @@ g_read_file (LeptonToplevel *toplevel,
 /* g_rc.c */
 gboolean
 g_rc_parse_file (LeptonToplevel *toplevel,
-                 const gchar *rcfile,
+                 char *name_norm,
                  GError **err);
 
 /* m_hatch.c */

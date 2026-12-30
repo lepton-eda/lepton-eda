@@ -411,6 +411,7 @@
 
             f_get_autosave_filename
             f_has_active_autosave
+            f_normalize_filename
             f_process_error
             f_save
 
@@ -804,6 +805,7 @@
 ;;; f_basic.c
 (define-lff f_get_autosave_filename '* '(*))
 (define-lff f_has_active_autosave int '(* *))
+(define-lff f_normalize_filename '* '(* *))
 (define-lff f_process_error void '(*))
 (define-lff f_save int '(* * *))
 
