@@ -46,15 +46,7 @@
             (G_ "The ~A log may contain more information.")
             program-name))
 
-  (define unknown-error-message
-    (G_ "An unknown error occurred while parsing configuration files."))
-
-  (define error-message
-    (if (null-pointer? *err)
-        ;; Take no chances; if err was not set for some reason,
-        ;; it's a problem.
-        unknown-error-message
-        (gerror-message *err)))
+  (define error-message (gerror-message *err))
 
   (define primary-dialog-message
     (format #f (G_ "Cannot load ~A configuration.") program-name))
