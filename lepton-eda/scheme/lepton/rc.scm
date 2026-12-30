@@ -260,32 +260,32 @@ RC-NAME should be a basename of RC file, such as, for example,
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
   (define system-rc-name (string-append "system-" rc-name))
-  (define *error
+  (define **err
     (bytevector->pointer (make-bytevector (sizeof '*) 0)))
   (define (handler-dispatch)
-    (unless (null-pointer? (dereference-pointer *error))
-      (handler *error)
-      (g_clear_error *error)))
+    (unless (null-pointer? (dereference-pointer **err))
+      (handler **err)
+      (g_clear_error **err)))
 
   ;; Load cache configuration:
-  (load-cache-config! *error)
+  (load-cache-config! **err)
   (handler-dispatch)
 
   ;; Load RC files in order.
   ;; First gafrc files.
-  (parse-system-rc toplevel #f *error)
+  (parse-system-rc toplevel #f **err)
   (handler-dispatch)
-  (parse-user-rc toplevel #f *error)
+  (parse-user-rc toplevel #f **err)
   (handler-dispatch)
-  (parse-local-rc toplevel #f #f *error)
+  (parse-local-rc toplevel #f #f **err)
   (handler-dispatch)
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
-    (parse-system-rc toplevel system-rc-name *error)
+    (parse-system-rc toplevel system-rc-name **err)
     (handler-dispatch)
-    (parse-user-rc toplevel rc-name *error)
+    (parse-user-rc toplevel rc-name **err)
     (handler-dispatch)
-    (parse-local-rc toplevel rc-name #f *error)
+    (parse-local-rc toplevel rc-name #f **err)
     (handler-dispatch)))
 
 
