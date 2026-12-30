@@ -34,7 +34,7 @@
 
 
 ;;; Parse error handler for "gschemrc" files.
-(define (parse-error error-message)
+(define (parse-error message)
   (define program-name (basename (car (program-arguments))))
 
   (define more-info-message
@@ -47,9 +47,9 @@
 
   ;; Secondary dialog text.
   (define secondary-dialog-message
-    (string-append error-message "\n\n" more-info-message))
+    (string-append message "\n\n" more-info-message))
 
-  (log! 'message (G_ "ERROR: ~A") error-message)
+  (log! 'message (G_ "ERROR: ~A") message)
 
   (schematic-error-dialog primary-dialog-message
                           #:secondary-text secondary-dialog-message
