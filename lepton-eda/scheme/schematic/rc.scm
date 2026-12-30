@@ -55,15 +55,11 @@
   (define secondary-dialog-message
     (string-append error-message "\n\n" more-info-message))
 
-  ;; Config files are allowed to be missing or skipped; check for
-  ;; this.
-  (unless (or (true? (config_error_file_noent *err))
-              (true? (config_error_rc_twice *err)))
-    (log! 'message (G_ "ERROR: ~A") error-message)
+  (log! 'message (G_ "ERROR: ~A") error-message)
 
-    (schematic-error-dialog primary-dialog-message
-                            #:secondary-text secondary-dialog-message
-                            #:title program-name)))
+  (schematic-error-dialog primary-dialog-message
+                          #:secondary-text secondary-dialog-message
+                          #:title program-name))
 
 
 (define toplevel-initialized? #f)

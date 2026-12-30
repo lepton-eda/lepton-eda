@@ -219,14 +219,10 @@ path (rather than the regular Scheme load path)."
 
   (define *err (dereference-pointer **err))
 
-  ;; RC files are allowed to be missing or skipped; check for this.
-  (if (or (true? (config_error_file_noent *err))
-          (true? (config_error_rc_twice *err)))
-      (g_clear_error **err)
-      (let ((msg (gerror-message *err)))
-        (log! 'message (G_ "ERROR: ~A") msg)
-        (format (current-error-port) (G_ "ERROR: ~A\n") msg)
-        (log-n-exit))))
+  (let ((msg (gerror-message *err)))
+    (log! 'message (G_ "ERROR: ~A") msg)
+    (format (current-error-port) (G_ "ERROR: ~A\n") msg)
+    (log-n-exit)))
 
 
 ;;; General RC file parsing function.
@@ -263,8 +259,13 @@ RC-NAME should be a basename of RC file, such as, for example,
   (define **err
     (bytevector->pointer (make-bytevector (sizeof '*) 0)))
   (define (handler-dispatch)
-    (unless (null-pointer? (dereference-pointer **err))
-      (handler **err)
+    (let ((*err (dereference-pointer **err)))
+      (unless (or (null-pointer? *err)
+                  ;; RC files are allowed to be missing or skipped;
+                  ;; check for this.
+                  (true? (config_error_file_noent *err))
+                  (true? (config_error_rc_twice *err)))
+        (handler **err))
       (g_clear_error **err)))
 
   ;; Load cache configuration:
