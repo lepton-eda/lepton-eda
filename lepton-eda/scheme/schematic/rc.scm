@@ -19,6 +19,7 @@
 (define-module (schematic rc)
   #:use-module (system foreign)
 
+  #:use-module (lepton config)
   #:use-module (lepton ffi boolean)
   #:use-module (lepton ffi)
   #:use-module (lepton gerror)
@@ -65,9 +66,11 @@ argument and returns it.  Instead of exiting on error as CLI tools
 do, displays error dialogs with explanatory messages."
   (unless toplevel-initialized?
     ;; Load cached GUI configuration.
-    (let ((cache-config-load-status (load-cache-config!)))
-      (when (string? cache-config-load-status)
-        (parse-error cache-config-load-status)))
+    (catch #t
+      (lambda () (config-load! (cache-config-context)))
+      (lambda (key subr message args rest)
+        (parse-error
+         (format #f (G_ "~A (~A): ~?\n") key subr message args))))
 
     (parse-rc "gschemrc"
               #:handler parse-error
