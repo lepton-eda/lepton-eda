@@ -21,9 +21,6 @@ o_read (LeptonPage *page,
 gchar *f_get_autosave_filename (const gchar *filename);
 gboolean f_has_active_autosave (const gchar *filename, GError **err);
 
-void
-f_process_error (GError *err);
-
 int
 f_save (LeptonPage *page,
         const char *filename,

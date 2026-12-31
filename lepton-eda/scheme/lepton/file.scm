@@ -135,8 +135,15 @@ success."
                        (local-rc-file-name "gafrc" file-directory)
                        %null-pointer
                        **err)
-        (f_process_error (dereference-pointer **err))
-        (g_clear_error **err)))
+        (let ((*err (dereference-pointer **err)))
+          ;; RC files are allowed to be missing or skipped; check
+          ;; for this.
+          (unless (null-pointer? *err)
+            (when (and (false? (config_error_file_noent *err))
+                       (false? (config_error_rc_twice *err)))
+              (log! 'message "~A" (gerror-message *err)))
+
+            (g_clear_error **err)))))
 
     (let ((*backup-filename (f_get_autosave_filename *full-filename))
           (load-backup? (logtest flags F_OPEN_FORCE_BACKUP)))

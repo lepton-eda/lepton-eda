@@ -146,22 +146,6 @@ gboolean f_has_active_autosave (const gchar *filename, GError **err)
 }
 
 
-void
-f_process_error (GError *err)
-{
-  if (err != NULL)
-  {
-    /* RC files are allowed to be missing or skipped; check for
-     * this. */
-    if (!config_error_file_noent (err) &&
-        !config_error_rc_twice (err))
-    {
-      g_message ("%s", err->message);
-    }
-  }
-}
-
-
 /*! \brief Save the schematic file
  *  \par Function Description
  *
