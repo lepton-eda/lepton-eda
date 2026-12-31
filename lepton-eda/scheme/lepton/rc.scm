@@ -178,6 +178,13 @@ used instead."
   (map build-system-rc-file-name (sys-config-dirs)))
 
 
+(define* (system-rc-file-name #:optional (file #f))
+  (define (regular-existing-file? name)
+    (and (file-exists? name)
+         (regular-file? name)))
+  (find regular-existing-file? (system-rc-file-names file)))
+
+
 ;;; Attempts to load and run the system Scheme initialisation file
 ;;; with basename RC-NAME in TOPLEVEL, reporting errors via **ERR.
 ;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is
@@ -185,17 +192,12 @@ used instead."
 ;;; processed file name as a Scheme string on success, #f on
 ;;; failure.
 (define (parse-system-rc toplevel rc-name **err)
-  (define (regular-existing-file? name)
-    (and (file-exists? name)
-         (regular-file? name)))
-
-  (and=> (find regular-existing-file? (system-rc-file-names rc-name))
-         (lambda (rcfile)
-           (parse-rc-file toplevel
-                          rcfile
-                          (eda_config_get_system_context)
-                          **err)
-           rcfile)))
+  (define rcfile (system-rc-file-name rc-name))
+  (when rcfile
+    (parse-rc-file toplevel
+                   rcfile
+                   (eda_config_get_system_context)
+                   **err)))
 
 
 (define (load-rc-from-sys-config-dirs basename)
