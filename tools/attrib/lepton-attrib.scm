@@ -1,7 +1,7 @@
 ;;; Lepton EDA attribute editor
 ;;; Copyright (C) 2003-2010 Stuart D. Brorson.
 ;;; Copyright (C) 2005-2016 gEDA Contributors
-;;; Copyright (C) 2017-2026 Lepton EDA Contributors
+;;; Copyright (C) 2017-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -46,6 +46,7 @@
 
              (netlist attrib compare)
 
+             (schematic dialog)
              (schematic ffi gtk)
              (schematic gtk geometry)
              (schematic gtk helper)
@@ -1864,6 +1865,10 @@ Please check your design.")))
                 (exit 0)
                 (with-toplevel %toplevel
                  (lambda ()
+                   ;; Load cached GUI configuration.
+                   (let ((cache-config-load-status (load-cache-config!)))
+                     (when (string? cache-config-load-status)
+                       (schematic-error-dialog cache-config-load-status)))
                    (for-each process-gafrc files)
                    ;; Open all files.
                    (for-each file->page files)
