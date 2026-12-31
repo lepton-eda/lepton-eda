@@ -41,7 +41,6 @@
             geda-data-path
             geda-rc-path
             path-sep
-            load-cache-config!
             load-scheme-dir
             load-rc-from-sys-config-dirs
             parse-rc
@@ -197,15 +196,6 @@ used instead."
                           (eda_config_get_system_context)
                           **err)
            rcfile)))
-
-
-;;; Load cache configuration data.  Return cache config context on
-;;; success, an error string on failure.
-(define (load-cache-config!)
-  (catch #t
-    (lambda () (config-load! (cache-config-context)))
-    (lambda (key subr message args rest)
-      (format #f (G_ "~A (~A): ~?\n") key subr message args))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
