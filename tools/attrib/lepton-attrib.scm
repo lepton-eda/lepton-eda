@@ -1868,9 +1868,11 @@ Please check your design.")))
                 (with-toplevel %toplevel
                  (lambda ()
                    ;; Load cached GUI configuration.
-                   (let ((cache-config-load-status (load-cache-config!)))
-                     (when (string? cache-config-load-status)
-                       (schematic-error-dialog cache-config-load-status)))
+                   (catch #t
+                     (lambda () (config-load! (cache-config-context)))
+                     (lambda (key subr message args rest)
+                       (schematic-error-dialog
+                        (format #f (G_ "~A (~A): ~?\n") key subr message args))))
                    (for-each process-gafrc files)
                    ;; Open all files.
                    (for-each file->page files)
