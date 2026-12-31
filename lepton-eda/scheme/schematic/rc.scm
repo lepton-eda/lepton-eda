@@ -64,6 +64,11 @@ configuration \".conf\" files.  Saves the values in the TOPLEVEL
 argument and returns it.  Instead of exiting on error as CLI tools
 do, displays error dialogs with explanatory messages."
   (unless toplevel-initialized?
+    ;; Load cached GUI configuration.
+    (let ((cache-config-load-status (load-cache-config!)))
+      (when (string? cache-config-load-status)
+        (parse-error cache-config-load-status)))
+
     (parse-rc "gschemrc"
               #:handler parse-error
               #:toplevel toplevel)

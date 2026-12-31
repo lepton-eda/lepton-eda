@@ -41,6 +41,7 @@
             geda-data-path
             geda-rc-path
             path-sep
+            load-cache-config!
             load-scheme-dir
             load-rc-from-sys-config-dirs
             parse-rc
@@ -270,11 +271,6 @@ RC-NAME should be a basename of RC file, such as, for example,
                   (true? (config_error_rc_twice *err)))
         (handler (gerror-message *err)))
       (g_clear_error **err)))
-
-  ;; Load cache configuration:
-  (let ((cache-config-load-status (load-cache-config!)))
-    (when (string? cache-config-load-status)
-      (handler cache-config-load-status)))
 
   ;; Load RC files in order.
   ;; First gafrc files.
