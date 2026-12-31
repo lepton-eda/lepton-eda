@@ -23,6 +23,7 @@
   #:use-module (rnrs bytevectors)
   #:use-module (system foreign)
 
+  #:use-module (lepton config)
   #:use-module (lepton eval)
   #:use-module (lepton ffi boolean)
   #:use-module (lepton ffi check-args)
@@ -197,16 +198,13 @@ used instead."
            rcfile)))
 
 
-;;; Loads cache configuration data, reporting errors via **ERR.
-;;; Returns TRUE on success, FALSE on failure.
-(define (load-cache-config! **err)
-  (let ((*cfg (eda_config_get_cache_context)))
-    (when (and (not (null-pointer? *cfg))
-               (false? (eda_config_load *cfg **err))
-               (true? (config_error_file_not_found (dereference-pointer **err))))
-      ;; It's OK if file is not found (e.g. on first
-      ;; program run).
-      (g_clear_error **err))))
+;;; Load cache configuration data.  Return cache config context on
+;;; success, an error string on failure.
+(define (load-cache-config!)
+  (catch #t
+    (lambda () (config-load! (cache-config-context)))
+    (lambda (key subr message args rest)
+      (format #f (G_ "~A (~A): ~?\n") key subr message args))))
 
 
 (define (load-rc-from-sys-config-dirs basename)
@@ -274,7 +272,9 @@ RC-NAME should be a basename of RC file, such as, for example,
       (g_clear_error **err)))
 
   ;; Load cache configuration:
-  (handler-dispatch (load-cache-config! **err))
+  (let ((cache-config-load-status (load-cache-config!)))
+    (when (string? cache-config-load-status)
+      (handler cache-config-load-status)))
 
   ;; Load RC files in order.
   ;; First gafrc files.
