@@ -263,7 +263,7 @@ RC-NAME should be a basename of RC file, such as, for example,
   (define system-rc-name (string-append "system-" rc-name))
   (define **err
     (bytevector->pointer (make-bytevector (sizeof '*) 0)))
-  (define (handler-dispatch)
+  (define (handler-dispatch status)
     (let ((*err (dereference-pointer **err)))
       (unless (or (null-pointer? *err)
                   ;; RC files are allowed to be missing or skipped;
@@ -274,25 +274,19 @@ RC-NAME should be a basename of RC file, such as, for example,
       (g_clear_error **err)))
 
   ;; Load cache configuration:
-  (load-cache-config! **err)
-  (handler-dispatch)
+  (handler-dispatch (load-cache-config! **err))
 
   ;; Load RC files in order.
   ;; First gafrc files.
-  (parse-system-rc toplevel #f **err)
-  (handler-dispatch)
-  (parse-user-rc toplevel #f **err)
-  (handler-dispatch)
-  (parse-local-rc toplevel #f #f **err)
-  (handler-dispatch)
+  (handler-dispatch (parse-system-rc toplevel #f **err))
+  (handler-dispatch (parse-user-rc toplevel #f **err))
+  (handler-dispatch (parse-local-rc toplevel #f #f **err))
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
-    (parse-system-rc toplevel system-rc-name **err)
-    (handler-dispatch)
-    (parse-user-rc toplevel rc-name **err)
-    (handler-dispatch)
-    (parse-local-rc toplevel rc-name #f **err)
-    (handler-dispatch)))
+    (handler-dispatch
+     (parse-system-rc toplevel system-rc-name **err))
+    (handler-dispatch (parse-user-rc toplevel rc-name **err))
+    (handler-dispatch (parse-local-rc toplevel rc-name #f **err))))
 
 
 ;;; List of processed rc directories.
