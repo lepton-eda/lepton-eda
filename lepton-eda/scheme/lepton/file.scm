@@ -1,6 +1,6 @@
 ;;; Lepton EDA library - Scheme API
 ;;; Scheme API
-;;; Copyright (C) 2024-2026 Lepton EDA Contributors
+;;; Copyright (C) 2024-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
