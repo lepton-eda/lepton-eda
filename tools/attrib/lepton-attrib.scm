@@ -678,7 +678,8 @@ xi yi)."
 (define (attrib-quit)
   (define *window (window))
   ;; Save main window's geometry to the cache config context.
-  (save-gtk-window-geometry *window "attrib.window-geometry")
+  (false-if-exception
+   (save-gtk-window-geometry *window "attrib.window-geometry"))
   ;; Deactivate the current cell to trigger "deactivate" signal.
   ;; This allows changing of the sheet 'changed' flag in the
   ;; 'deactivate' callback if needed.
@@ -1187,7 +1188,8 @@ xi yi)."
                     %null-pointer)
 
   ;; Restore main window's geometry.
-  (restore-gtk-window-geometry *window-widget "attrib.window-geometry"))
+  (false-if-exception
+   (restore-gtk-window-geometry *window-widget "attrib.window-geometry")))
 
 
 (define (callback-gtksheet-activate *sheet row column *user-data)
