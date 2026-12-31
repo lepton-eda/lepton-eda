@@ -187,17 +187,17 @@ used instead."
 
 ;;; Attempts to load and run the system Scheme initialisation file
 ;;; with basename RC-NAME in TOPLEVEL, reporting errors via **ERR.
-;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is
-;;; #f, the default value of "gafrc" is used.  Returns the
-;;; processed file name as a Scheme string on success, #f on
-;;; failure.
+;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is #f,
+;;; the default value of "gafrc" is used.  Returns TRUE on success,
+;;; FALSE on error.
 (define (parse-system-rc toplevel rc-name **err)
   (define rcfile (system-rc-file-name rc-name))
-  (when rcfile
-    (parse-rc-file toplevel
-                   rcfile
-                   (eda_config_get_system_context)
-                   **err)))
+  (if rcfile
+      (parse-rc-file toplevel
+                     rcfile
+                     (eda_config_get_system_context)
+                     **err)
+      TRUE))
 
 
 (define (load-rc-from-sys-config-dirs basename)
