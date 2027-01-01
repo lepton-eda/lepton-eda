@@ -114,6 +114,11 @@ system file name separator string."
           (let ((result (g_rc_parse_file *toplevel
                                          *normalized-rcname
                                          **err)))
+            (when (true? result)
+              (log! 'message
+                    (G_ "Loaded RC file ~S")
+                    (pointer->string *normalized-rcname)))
+
             (g_free *normalized-rcname)
             result)))))
 

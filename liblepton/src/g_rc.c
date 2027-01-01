@@ -105,9 +105,8 @@ g_rc_parse_file (LeptonToplevel *toplevel,
   status = (g_rc_try_mark_read (toplevel, name_norm, &tmp_err)
             && g_read_file (toplevel, name_norm, &tmp_err));
 
-  if (status) {
-    g_message (_("Loaded RC file [%1$s]"), name_norm);
-  } else {
+  if (!status)
+  {
     /* Copy tmp_err into err, with a prefixed message. */
     g_propagate_prefixed_error (err, tmp_err,
                                 _("Failed to load RC file [%1$s]: "),
