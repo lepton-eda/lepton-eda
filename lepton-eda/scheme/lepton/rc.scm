@@ -266,7 +266,10 @@ RC-NAME should be a basename of RC file, such as, for example,
                   ;; check for this.
                   (true? (config_error_file_noent *err))
                   (true? (config_error_rc_twice *err)))
-        (handler (gerror-message *err)))
+        (handler (format #f
+                         (G_ "Failed to load RC file ~S: ~A")
+                         rc-name
+                         (gerror-message *err))))
       (g_clear_error **err)))
 
   ;; Load RC files in order.

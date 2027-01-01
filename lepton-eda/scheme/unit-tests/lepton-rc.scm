@@ -268,9 +268,7 @@
                                  file-name-separator-string
                                  rc-file)
         rc-path)
-      (test-equal (string-append "Failed to load RC file ["
-                                 rc-path
-                                 "]: RC file already loaded")
+      (test-equal "RC file already loaded"
         (gerror-message *err)))
 
     (g_clear_error **err))
@@ -349,7 +347,6 @@
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
-      (test-assert (string-contains error-msg "Failed to load RC file"))
       (test-assert (string-contains error-msg "localrc"))
       (test-assert (string-contains error-msg "Permission denied")))
 
@@ -411,7 +408,6 @@
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
-      (test-assert (string-contains error-msg "Failed to load RC file"))
       (test-assert (string-contains error-msg local-gafrc-name)))
 
     (g_clear_error **err)
@@ -429,7 +425,6 @@
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
-      (test-assert (string-contains error-msg "Failed to load RC file"))
       (test-assert (string-contains error-msg local-rc-name)))
 
     (g_clear_error **err)
@@ -464,7 +459,6 @@
                                         file-name-separator-string
                                         "localrc")))
       (test-assert (not (null-pointer? *err)))
-      (test-assert (string-contains error-msg "Failed to load RC file"))
       (test-assert (string-contains error-msg localrc-path))
       (test-assert (string-contains error-msg "No such file or directory"))
 
@@ -501,10 +495,7 @@
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
-      (test-assert (string-contains error-msg "Failed to load RC file"))
-      (test-assert (string-contains error-msg localrc))
-      (test-assert
-          (string-contains error-msg "Is a directory")))
+      (test-assert (string-contains error-msg "Is a directory")))
 
     (g_clear_error **err)
 

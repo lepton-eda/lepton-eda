@@ -96,22 +96,9 @@ g_rc_parse_file (LeptonToplevel *toplevel,
                  char *name_norm,
                  GError **err)
 {
-  GError *tmp_err = NULL;
-  gboolean status = FALSE;
-
   /* Attempt to load the RC file, if it hasn't been loaded already.
    * If g_rc_try_mark_read() succeeds, it stores name_norm in
    * toplevel, so we *don't* free it. */
-  status = (g_rc_try_mark_read (toplevel, name_norm, &tmp_err)
-            && g_read_file (toplevel, name_norm, &tmp_err));
-
-  if (!status)
-  {
-    /* Copy tmp_err into err, with a prefixed message. */
-    g_propagate_prefixed_error (err, tmp_err,
-                                _("Failed to load RC file [%1$s]: "),
-                                name_norm);
-  }
-
-  return status;
+  return (g_rc_try_mark_read (toplevel, name_norm, err)
+          && g_read_file (toplevel, name_norm, err));
 }

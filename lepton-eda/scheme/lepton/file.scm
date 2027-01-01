@@ -130,18 +130,19 @@ success."
 
     ;; Now open RC and process file.
     (when (logtest flags F_OPEN_RC)
-      (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (parse-rc-file toplevel
-                       (local-rc-file-name "gafrc" file-directory)
-                       %null-pointer
-                       **err)
+      (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0)))
+            (rc-name (local-rc-file-name "gafrc" file-directory)))
+        (parse-rc-file toplevel rc-name %null-pointer **err)
         (let ((*err (dereference-pointer **err)))
           ;; RC files are allowed to be missing or skipped; check
           ;; for this.
           (unless (null-pointer? *err)
             (when (and (false? (config_error_file_noent *err))
                        (false? (config_error_rc_twice *err)))
-              (log! 'message "~A" (gerror-message *err)))
+              (log! 'message
+                    "Failed to load RC file ~S: ~A"
+                    rc-name
+                    (gerror-message *err)))
 
             (g_clear_error **err)))))
 
