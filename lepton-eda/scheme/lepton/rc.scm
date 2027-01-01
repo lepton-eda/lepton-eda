@@ -84,6 +84,11 @@ system file name separator string."
 
 
 (define (mark-rc-file-as-loaded *toplevel *filename)
+  (when (null-pointer? *toplevel)
+    (error "NULL toplevel"))
+  (when (null-pointer? *filename)
+    (error "NULL filename"))
+
   (g_rc_try_mark_read *toplevel *filename))
 
 

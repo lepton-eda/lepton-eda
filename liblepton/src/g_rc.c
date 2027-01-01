@@ -62,8 +62,6 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
                     gchar *filename)
 {
   GList *found = NULL;
-  g_return_val_if_fail ((toplevel != NULL), FALSE);
-  g_return_val_if_fail ((filename != NULL), FALSE);
 
   /* Test if marked read already */
   found = g_list_find_custom (lepton_toplevel_get_rc_list (toplevel),
