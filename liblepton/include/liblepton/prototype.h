@@ -40,8 +40,7 @@ g_read_file (LeptonToplevel *toplevel,
 /* g_rc.c */
 gboolean
 g_rc_try_mark_read (LeptonToplevel *toplevel,
-                    gchar *filename,
-                    GError **err);
+                    gchar *filename);
 
 /* m_hatch.c */
 void

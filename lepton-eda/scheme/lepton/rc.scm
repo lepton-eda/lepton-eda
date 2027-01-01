@@ -117,8 +117,7 @@ system file name separator string."
            ;; Attempt to load the RC file, if it hasn't been loaded
            ;; already.
            (let ((result (and (true? (g_rc_try_mark_read *toplevel
-                                                         *normalized-rcname
-                                                         **err))
+                                                         *normalized-rcname))
                               (true? (g_read_file *toplevel
                                                   *normalized-rcname
                                                   **err)))))

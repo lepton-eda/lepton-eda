@@ -55,13 +55,11 @@
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param filename  The RC file name to test.
- * \param err       Return location for errors, or NULL.
  * \return TRUE if \a filename not already loaded, FALSE otherwise.
  */
 gboolean
 g_rc_try_mark_read (LeptonToplevel *toplevel,
-                    gchar *filename,
-                    GError **err)
+                    gchar *filename)
 {
   GList *found = NULL;
   g_return_val_if_fail ((toplevel != NULL), FALSE);
