@@ -83,6 +83,10 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+(define (mark-rc-file-as-loaded *toplevel *filename)
+  (g_rc_try_mark_read *toplevel *filename))
+
+
 ;;; Load and run the Scheme initialisation file RCFILE and its
 ;;; configuration context *CONF in TOPLEVEL, reporting errors via
 ;;; the foreign GError structure **ERR.  Return #t on success, #f on
@@ -116,8 +120,9 @@ system file name separator string."
       (and (not (null-pointer? *normalized-rcname))
            ;; Attempt to load the RC file, if it hasn't been loaded
            ;; already.
-           (let ((result (and (true? (g_rc_try_mark_read *toplevel
-                                                         *normalized-rcname))
+           (let ((result (and (true? (mark-rc-file-as-loaded
+                                      *toplevel
+                                      *normalized-rcname))
                               (true? (g_read_file *toplevel
                                                   *normalized-rcname
                                                   **err)))))
