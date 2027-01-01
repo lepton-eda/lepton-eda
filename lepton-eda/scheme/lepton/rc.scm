@@ -113,23 +113,22 @@ system file name separator string."
           (g_clear_error **tmp-err))))
     ;; Normalise filename.
     (let ((*normalized-rcname (f_normalize_filename *rcfile **err)))
-      (if (null-pointer? *normalized-rcname)
-          #f
-          ;; Attempt to load the RC file, if it hasn't been loaded
-          ;; already.
-          (let ((result (and (true? (g_rc_try_mark_read *toplevel
-                                                        *normalized-rcname
-                                                        **err))
-                             (true? (g_read_file *toplevel
-                                                 *normalized-rcname
-                                                 **err)))))
-            (when result
-              (log! 'message
-                    (G_ "Loaded RC file ~S")
-                    (pointer->string *normalized-rcname)))
+      (and (not (null-pointer? *normalized-rcname))
+           ;; Attempt to load the RC file, if it hasn't been loaded
+           ;; already.
+           (let ((result (and (true? (g_rc_try_mark_read *toplevel
+                                                         *normalized-rcname
+                                                         **err))
+                              (true? (g_read_file *toplevel
+                                                  *normalized-rcname
+                                                  **err)))))
+             (when result
+               (log! 'message
+                     (G_ "Loaded RC file ~S")
+                     (pointer->string *normalized-rcname)))
 
-            (g_free *normalized-rcname)
-            result)))))
+             (g_free *normalized-rcname)
+             result)))))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))
