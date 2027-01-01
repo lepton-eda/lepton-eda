@@ -51,14 +51,14 @@
  * \a toplevel (\a filename should not subsequently be freed).
  * Otherwise, return FALSE, and set \a err appropriately.
  *
- * \note Should only be called by g_rc_parse_file().
+ * \note Should only be called by parse-rc-file() in Scheme.
  *
  * \param toplevel  The current #LeptonToplevel structure.
  * \param filename  The RC file name to test.
  * \param err       Return location for errors, or NULL.
  * \return TRUE if \a filename not already loaded, FALSE otherwise.
  */
-static gboolean
+gboolean
 g_rc_try_mark_read (LeptonToplevel *toplevel,
                     gchar *filename,
                     GError **err)
@@ -79,26 +79,4 @@ g_rc_try_mark_read (LeptonToplevel *toplevel,
   toplevel->RC_list = g_list_append (toplevel->RC_list, g_strdup (filename));
   /* N.b. don't free name_norm here; it's stored in the LeptonToplevel. */
   return TRUE;
-}
-
-/*! \brief Load an RC file.
- * \par Function Description
- * Load and run the Scheme initialisation file \a name_norm,
- * reporting errors via \a err.
- *
- * \param toplevel  The current #LeptonToplevel structure.
- * \param name_norm The normalized filename of the RC file to load.
- * \param err       Return location for errors, or NULL;
- * \return TRUE on success, FALSE on failure.
- */
-gboolean
-g_rc_parse_file (LeptonToplevel *toplevel,
-                 char *name_norm,
-                 GError **err)
-{
-  /* Attempt to load the RC file, if it hasn't been loaded already.
-   * If g_rc_try_mark_read() succeeds, it stores name_norm in
-   * toplevel, so we *don't* free it. */
-  return (g_rc_try_mark_read (toplevel, name_norm, err)
-          && g_read_file (toplevel, name_norm, err));
 }

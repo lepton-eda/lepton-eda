@@ -315,13 +315,14 @@
             set_render_placeholders
             lepton_color_get_color_count
             lepton_color_default_id
-            g_rc_parse_file
             lepton_colormap_color_by_id
             lepton_colormap_disable_color
             lepton_colormap_set_color
             lepton_object_page_set_changed
             print_colors_array
             lepton_color_init
+
+            g_rc_try_mark_read
 
             s_attrib_free
             s_attrib_init
@@ -465,7 +466,7 @@
 (define-lff lepton_toplevel_search_page_by_id '* (list '* int))
 
 ;;; g_rc.c
-(define-lff g_rc_parse_file int '(* * *))
+(define-lff g_rc_try_mark_read int '(* * *))
 
 ;;; s_attrib.c
 (define-lff s_attrib_free void '())

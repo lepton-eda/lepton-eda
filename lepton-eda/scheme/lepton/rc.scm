@@ -83,6 +83,10 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+;;; Load and run the Scheme initialisation file RCFILE and its
+;;; configuration context *CONF in TOPLEVEL, reporting errors via
+;;; the foreign GError structure **ERR.  Return #t on success, #f on
+;;; failure.
 (define (parse-rc-file toplevel rcfile *conf **err)
   (define *toplevel (check-toplevel toplevel 1))
   (define *rcfile (and (check-string rcfile 2)
@@ -111,16 +115,21 @@ system file name separator string."
     (let ((*normalized-rcname (f_normalize_filename *rcfile **err)))
       (if (null-pointer? *normalized-rcname)
           #f
-          (let ((result (g_rc_parse_file *toplevel
-                                         *normalized-rcname
-                                         **err)))
-            (when (true? result)
+          ;; Attempt to load the RC file, if it hasn't been loaded
+          ;; already.
+          (let ((result (and (true? (g_rc_try_mark_read *toplevel
+                                                        *normalized-rcname
+                                                        **err))
+                             (true? (g_read_file *toplevel
+                                                 *normalized-rcname
+                                                 **err)))))
+            (when result
               (log! 'message
                     (G_ "Loaded RC file ~S")
                     (pointer->string *normalized-rcname)))
 
             (g_free *normalized-rcname)
-            (true? result))))))
+            result)))))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))
