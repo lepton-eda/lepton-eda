@@ -110,7 +110,7 @@ system file name separator string."
     ;; Normalise filename.
     (let ((*normalized-rcname (f_normalize_filename *rcfile **err)))
       (if (null-pointer? *normalized-rcname)
-          FALSE
+          #f
           (let ((result (g_rc_parse_file *toplevel
                                          *normalized-rcname
                                          **err)))
@@ -120,7 +120,7 @@ system file name separator string."
                     (pointer->string *normalized-rcname)))
 
             (g_free *normalized-rcname)
-            result)))))
+            (true? result))))))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))

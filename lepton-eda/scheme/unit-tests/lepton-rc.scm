@@ -177,14 +177,16 @@
     (test-assert (not (file-exists? missing-rc-file)))
 
     ;; Missing RC file and NULL config path without error reporting.
-    (test-eq 0 (parse-rc-file toplevel
-                              missing-rc-file
-                              %null-pointer
-                              %null-pointer))
+    (test-assert (not (parse-rc-file toplevel
+                                     missing-rc-file
+                                     %null-pointer
+                                     %null-pointer)))
 
     ;; Missing RC file and NULL config path with error reporting.
-    (test-eq 0
-      (parse-rc-file toplevel missing-rc-file %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     missing-rc-file
+                                     %null-pointer
+                                     **err)))
 
     (let ((*err (dereference-pointer **err)))
       (test-assert (not (null-pointer? *err)))
@@ -199,12 +201,16 @@
     (test-assert (not (file-exists? missing-rc-dir)))
 
     ;; Missing RC file and config path without error reporting.
-    (test-eq 0
-      (parse-rc-file toplevel missing-rc-file *cfg %null-pointer))
+    (test-assert (not (parse-rc-file toplevel
+                                     missing-rc-file
+                                     *cfg
+                                     %null-pointer)))
 
     ;; Missing RC file and config path with error reporting.
-    (test-eq 0
-      (parse-rc-file toplevel missing-rc-file *cfg **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     missing-rc-file
+                                     *cfg
+                                     **err)))
 
     (let ((*err (dereference-pointer **err)))
       (test-assert (not (null-pointer? *err)))
@@ -216,8 +222,9 @@
 
     ;; Existing RC file and missing config path without error
     ;; reporting.
-    (test-eq 1
-      (parse-rc-file toplevel rc-file *cfg %null-pointer))
+    (test-assert
+        (parse-rc-file toplevel rc-file *cfg %null-pointer))
+
     (test-equal (list (string-append (getcwd)
                                      file-name-separator-string
                                      rc-file))
@@ -226,10 +233,8 @@
 
     ;; Existing RC file and missing config path with error reporting.
     ;; Use fresh toplevel to avoid errors about already loaded files.
-    (test-eq 1 (parse-rc-file (make-toplevel)
-                              rc-file
-                              *cfg
-                              **err)))
+    (test-assert
+        (parse-rc-file (make-toplevel) rc-file *cfg **err)))
   ;; Clean up.
   (test-teardown))
 
@@ -248,16 +253,14 @@
                 (string->pointer missing-config-dir))))
     (touch rc-file)
 
-    (test-eq 1
-      (parse-rc-file toplevel rc-file *cfg **err))
+    (test-assert (parse-rc-file toplevel rc-file *cfg **err))
 
     (test-assert (null-pointer? (dereference-pointer **err)))
 
     ;; The second time, after the RC file has been already
     ;; processed, the function with the same arguments exits with
     ;; error.
-    (test-eq 0
-      (parse-rc-file toplevel rc-file *cfg **err))
+    (test-assert (not (parse-rc-file toplevel rc-file *cfg **err)))
     (let ((*err (dereference-pointer **err))
           (rc-path (canonicalize-path rc-file)))
       (test-assert (not (null-pointer? *err)))
@@ -304,10 +307,10 @@
     (test-assert local-gafrc-name)
     (test-assert local-rc-name)
 
-    (test-eq 1
-      (parse-rc-file toplevel "gafrc" %null-pointer **err))
-    (test-eq 1
-      (parse-rc-file toplevel "localrc" %null-pointer **err))
+    (test-assert
+        (parse-rc-file toplevel "gafrc" %null-pointer **err))
+    (test-assert
+        (parse-rc-file toplevel "localrc" %null-pointer **err))
     ;; Both files have been processed.
     (test-equal (list local-gafrc-name local-rc-name)
       (glist->list (lepton_toplevel_get_rc_list *toplevel)
@@ -338,8 +341,11 @@
     ;; Make RC files unreadable.
     (chmod local-rc-name #o000)
 
-    (test-eq 0
-      (parse-rc-file toplevel "./localrc" %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     "./localrc"
+                                     %null-pointer
+                                     **err)))
+
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
@@ -397,8 +403,11 @@
     (test-assert local-gafrc-name)
     (test-assert local-rc-name)
 
-    (test-eq 0
-      (parse-rc-file toplevel "./dir/gafrc" %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     "./dir/gafrc"
+                                     %null-pointer
+                                     **err)))
+
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
@@ -412,8 +421,11 @@
       (glist->list (lepton_toplevel_get_rc_list *toplevel)
                    pointer->string))
 
-    (test-eq 0
-      (parse-rc-file toplevel "./dir/localrc" %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     "./dir/localrc"
+                                     %null-pointer
+                                     **err)))
+
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
       (test-assert (not (null-pointer? *err)))
@@ -441,8 +453,11 @@
   (let* ((toplevel (make-toplevel))
          (*toplevel (toplevel->pointer toplevel))
          (**err (make-**err)))
-    (test-eq 0
-      (parse-rc-file toplevel "localrc" %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     "localrc"
+                                     %null-pointer
+                                     **err)))
+
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err))
            (localrc-path (string-append (getcwd)
@@ -478,8 +493,10 @@
             (string-join (list (getcwd) "localrc")
                          file-name-separator-string)))))
 
-    (test-eq 0
-      (parse-rc-file toplevel "localrc" %null-pointer **err))
+    (test-assert (not (parse-rc-file toplevel
+                                     "localrc"
+                                     %null-pointer
+                                     **err)))
 
     (let* ((*err (dereference-pointer **err))
            (error-msg (gerror-message *err)))
