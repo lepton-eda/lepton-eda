@@ -25,7 +25,6 @@ G_BEGIN_DECLS
 /*! Error numbers for errors originating in liblepton. */
 typedef enum {
   EDA_ERROR_SCHEME,   /* A Scheme error occurred */
-  EDA_ERROR_RC_TWICE, /* Attempted to read a configuration file twice */
   EDA_ERROR_PARSE,    /* Schematic data could not be parsed. */
   EDA_ERROR_UNKNOWN_ENCODING, /* Schematic data was not UTF-8-encoded. */
   EDA_ERROR_NUM_ERRORS

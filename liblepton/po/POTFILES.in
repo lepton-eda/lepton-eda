@@ -17,7 +17,6 @@ liblepton/src/pin_object.c
 liblepton/src/text_object.c
 liblepton/src/f_basic.c
 liblepton/src/g_basic.c
-liblepton/src/g_rc.c
 liblepton/src/page.c
 liblepton/src/attrib.c
 liblepton/src/object.c

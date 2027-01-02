@@ -170,9 +170,6 @@ gboolean
 config_error_file_noent (GError *error);
 
 gboolean
-config_error_rc_twice (GError *error);
-
-gboolean
 config_add_event (EdaConfig *cfg,
                   gpointer handler,
                   gpointer proc);

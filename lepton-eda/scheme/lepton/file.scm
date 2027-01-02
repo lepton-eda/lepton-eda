@@ -1,6 +1,6 @@
 ;;; Lepton EDA library - Scheme API
 ;;; Scheme API
-;;; Copyright (C) 2024-2026 Lepton EDA Contributors
+;;; Copyright (C) 2024-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -130,13 +130,20 @@ success."
 
     ;; Now open RC and process file.
     (when (logtest flags F_OPEN_RC)
-      (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0))))
-        (parse-rc-file toplevel
-                       (local-rc-file-name "gafrc" file-directory)
-                       %null-pointer
-                       **err)
-        (f_process_error (dereference-pointer **err))
-        (g_clear_error **err)))
+      (let ((**err (bytevector->pointer (make-bytevector (sizeof '*) 0)))
+            (rc-name (local-rc-file-name "gafrc" file-directory)))
+        (parse-rc-file toplevel rc-name %null-pointer **err)
+        (let ((*err (dereference-pointer **err)))
+          ;; RC files are allowed to be missing or skipped; check
+          ;; for this.
+          (unless (null-pointer? *err)
+            (when (false? (config_error_file_noent *err))
+              (log! 'message
+                    "Failed to load RC file ~S: ~A"
+                    rc-name
+                    (gerror-message *err)))
+
+            (g_clear_error **err)))))
 
     (let ((*backup-filename (f_get_autosave_filename *full-filename))
           (load-backup? (logtest flags F_OPEN_FORCE_BACKUP)))

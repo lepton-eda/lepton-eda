@@ -1,6 +1,6 @@
 ;;; Lepton EDA library - Scheme API
 ;;; Copyright (C) 2007-2016 gEDA Contributors
-;;; Copyright (C) 2017-2026 Lepton EDA Contributors
+;;; Copyright (C) 2017-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -23,6 +23,7 @@
   #:use-module (rnrs bytevectors)
   #:use-module (system foreign)
 
+  #:use-module (lepton config)
   #:use-module (lepton eval)
   #:use-module (lepton ffi boolean)
   #:use-module (lepton ffi check-args)
@@ -40,6 +41,7 @@
             geda-data-path
             geda-rc-path
             path-sep
+            load-protected
             load-scheme-dir
             load-rc-from-sys-config-dirs
             parse-rc
@@ -82,6 +84,32 @@ system file name separator string."
   (string-append dir file-name-separator-string name))
 
 
+;;; Mark Scheme initialization RC file FILENAME as loaded, storing
+;;; it in TOPLEVEL.  Return #t if it has not already been loaded,
+;;; otherwise return #f.
+(define (mark-rc-file-as-loaded toplevel filename)
+  (define *toplevel (check-toplevel toplevel 1))
+  (define *filename (and (check-string filename 2)
+                         (string->pointer filename)))
+  (define filename-ls
+    (glist->list (lepton_toplevel_get_rc_list *toplevel)
+                 pointer->string))
+  (define loaded? (member filename filename-ls))
+
+  ;; Test if the file has been already loaded.
+  (and (not loaded?)
+       (lepton_toplevel_rc_list_add *toplevel *filename)
+       #t))
+
+
+(define (load-protected *toplevel *filename **err)
+  (g_read_file *toplevel *filename **err))
+
+
+;;; Load and run the Scheme initialisation file RCFILE and its
+;;; configuration context *CONF in TOPLEVEL, reporting errors via
+;;; the foreign GError structure **ERR.  Return #t on success, #f on
+;;; failure.
 (define (parse-rc-file toplevel rcfile *conf **err)
   (define *toplevel (check-toplevel toplevel 1))
   (define *rcfile (and (check-string rcfile 2)
@@ -106,7 +134,24 @@ system file name separator string."
                   (pointer->string (eda_config_get_filename *cfg))
                   (gerror-message *tmp-err)))
           (g_clear_error **tmp-err))))
-    (g_rc_parse_file *toplevel *rcfile **err)))
+    ;; Normalise filename.
+    (let ((*normalized-rcname (f_normalize_filename *rcfile **err)))
+      (and (not (null-pointer? *normalized-rcname))
+           ;; Attempt to load the RC file, if it hasn't been loaded
+           ;; already.
+           (let ((result (and (mark-rc-file-as-loaded
+                               toplevel
+                               (pointer->string *normalized-rcname))
+                              (true? (load-protected *toplevel
+                                                     *normalized-rcname
+                                                     **err)))))
+             (when result
+               (log! 'message
+                     (G_ "Loaded RC file ~S")
+                     (pointer->string *normalized-rcname)))
+
+             (g_free *normalized-rcname)
+             result)))))
 
 
 (define* (local-rc-file-name #:optional (file #f) (rc-path #f))
@@ -169,24 +214,26 @@ used instead."
   (map build-system-rc-file-name (sys-config-dirs)))
 
 
-;;; Attempts to load and run the system Scheme initialisation file
-;;; with basename RC-NAME in TOPLEVEL, reporting errors via **ERR.
-;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is
-;;; #f, the default value of "gafrc" is used.  Returns the
-;;; processed file name as a Scheme string on success, #f on
-;;; failure.
-(define (parse-system-rc toplevel rc-name **err)
+(define* (system-rc-file-name #:optional (file #f))
   (define (regular-existing-file? name)
     (and (file-exists? name)
          (regular-file? name)))
+  (find regular-existing-file? (system-rc-file-names file)))
 
-  (and=> (find regular-existing-file? (system-rc-file-names rc-name))
-         (lambda (rcfile)
-           (parse-rc-file toplevel
-                          rcfile
-                          (eda_config_get_system_context)
-                          **err)
-           rcfile)))
+
+;;; Attempts to load and run the system Scheme initialisation file
+;;; with basename RC-NAME in TOPLEVEL, reporting errors via **ERR.
+;;; The string "system-" is prefixed to RC-NAME.  If RC-NAME is #f,
+;;; the default value of "gafrc" is used.  Returns TRUE on success,
+;;; FALSE on error.
+(define (parse-system-rc toplevel rc-name **err)
+  (define rcfile (system-rc-file-name rc-name))
+  (if rcfile
+      (parse-rc-file toplevel
+                     rcfile
+                     (eda_config_get_system_context)
+                     **err)
+      TRUE))
 
 
 (define (load-rc-from-sys-config-dirs basename)
@@ -194,7 +241,20 @@ used instead."
 path (rather than the regular Scheme load path)."
   (let ((rc-file (search-path (sys-config-dirs) basename '("" ".scm"))))
     ;; Use primitive-load to suppress autocompilation
-    (if rc-file (primitive-load rc-file))))
+    (and=> rc-file primitive-load)))
+
+
+(define (process-parse-error msg)
+  (define program-name (basename (car (command-line))))
+  (define (log-n-exit)
+    (format (current-error-port)
+            (G_ "ERROR: The ~A log may contain more information.\n")
+            program-name)
+    (exit 1))
+
+  (log! 'message (G_ "ERROR: ~A") msg)
+  (format (current-error-port) (G_ "ERROR: ~A\n") msg)
+  (log-n-exit))
 
 
 ;;; General RC file parsing function.
@@ -208,57 +268,51 @@ path (rather than the regular Scheme load path)."
 ;;; provided PROGRAM-NAME and a GError.
 ;;;
 ;;; The default error handler is currently the function
-;;; g_rc_parse__process_error().  If any error other than ENOENT
+;;; process-parse-error().  If any error other than ENOENT
 ;;; occurs while loading or running a Scheme initialisation file,
 ;;; it prints an informative message and calls exit(1).
 ;;;
 ;;; Bug: liblepton shouldn't call exit() - the function
-;;;      g_rc_parse__process_error() does.
+;;;      process-parse-error() does.
 ;;;
 ;;; Warning: Since this function may not return, it should only be
 ;;; used on application startup or when there is no chance of data
 ;;; loss from an unexpected exit().
 (define* (parse-rc rc-name
                    #:key
-                   (handler g_rc_parse__process_error)
+                   (handler process-parse-error)
                    (toplevel (current-toplevel)))
   "Parses RC file RC-NAME in the namespace of PROGRAM-NAME.
 RC-NAME should be a basename of RC file, such as, for example,
 \"gafrc\"."
-  (define *program-name (string->pointer (basename (car (command-line)))))
-  (define *rcname (string->pointer rc-name))
   ;; Backwards compatibility stuff ("gschemrc" and "gnetlistrc"
   ;; are used only).
   (define system-rc-name (string-append "system-" rc-name))
-  (define (handler-dispatch *error)
-    (unless (or (null-pointer? *error)
-                (null-pointer? (dereference-pointer *error)))
-      (handler *error *program-name)
-      (g_clear_error *error)))
-
-  (define *error
+  (define **err
     (bytevector->pointer (make-bytevector (sizeof '*) 0)))
-
-  ;; Load cache configuration:
-  (g_rc_load_cache_config *error)
-  (handler-dispatch *error)
+  (define (handler-dispatch status)
+    (let ((*err (dereference-pointer **err)))
+      (unless (or (null-pointer? *err)
+                  ;; RC files are allowed to be missing or skipped;
+                  ;; check for this.
+                  (true? (config_error_file_noent *err)))
+        (handler (format #f
+                         (G_ "Failed to load RC file ~S: ~A")
+                         rc-name
+                         (gerror-message *err))))
+      (g_clear_error **err)))
 
   ;; Load RC files in order.
   ;; First gafrc files.
-  (parse-system-rc toplevel #f *error)
-  (handler-dispatch *error)
-  (parse-user-rc toplevel #f *error)
-  (handler-dispatch *error)
-  (parse-local-rc toplevel #f #f *error)
-  (handler-dispatch *error)
+  (handler-dispatch (parse-system-rc toplevel #f **err))
+  (handler-dispatch (parse-user-rc toplevel #f **err))
+  (handler-dispatch (parse-local-rc toplevel #f #f **err))
   ;; Next application-specific rcname.
   (unless (string= rc-name "gafrc")
-    (parse-system-rc toplevel system-rc-name *error)
-    (handler-dispatch *error)
-    (parse-user-rc toplevel rc-name *error)
-    (handler-dispatch *error)
-    (parse-local-rc toplevel rc-name #f *error)
-    (handler-dispatch *error)))
+    (handler-dispatch
+     (parse-system-rc toplevel system-rc-name **err))
+    (handler-dispatch (parse-user-rc toplevel rc-name **err))
+    (handler-dispatch (parse-local-rc toplevel rc-name #f **err))))
 
 
 ;;; List of processed rc directories.

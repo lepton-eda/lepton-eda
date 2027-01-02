@@ -21,9 +21,6 @@ o_read (LeptonPage *page,
 gchar *f_get_autosave_filename (const gchar *filename);
 gboolean f_has_active_autosave (const gchar *filename, GError **err);
 
-void
-f_process_error (GError *err);
-
 int
 f_save (LeptonPage *page,
         const char *filename,
@@ -39,18 +36,6 @@ gboolean
 g_read_file (LeptonToplevel *toplevel,
              const gchar *filename,
              GError **err);
-
-/* g_rc.c */
-gboolean
-g_rc_parse_file (LeptonToplevel *toplevel,
-                 const gchar *rcfile,
-                 GError **err);
-gboolean
-g_rc_load_cache_config (GError** err);
-
-void
-g_rc_parse__process_error (GError **err,
-                           const gchar *pname);
 
 /* m_hatch.c */
 void

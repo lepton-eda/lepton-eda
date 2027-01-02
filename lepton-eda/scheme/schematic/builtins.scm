@@ -182,9 +182,9 @@
 
   (unless (null-pointer? *filename)
     (log! 'message (G_ "Executing Guile script: ~S") (pointer->string *filename))
-    (g_read_file (schematic_window_get_toplevel *window)
-                 *filename
-                 %null-pointer)
+    (load-protected (schematic_window_get_toplevel *window)
+                    *filename
+                    %null-pointer)
     (g_free *filename)))
 
 

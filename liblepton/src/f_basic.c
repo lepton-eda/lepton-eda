@@ -1,7 +1,7 @@
 /* Lepton EDA library
  * Copyright (C) 1998-2010 Ales Hvezda
  * Copyright (C) 1998-2014 gEDA Contributors
- * Copyright (C) 2017-2024 Lepton EDA Contributors
+ * Copyright (C) 2017-2027 Lepton EDA Contributors
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -143,21 +143,6 @@ gboolean f_has_active_autosave (const gchar *filename, GError **err)
  check_autosave_finish:
   g_free (auto_filename);
   return result;
-}
-
-
-void
-f_process_error (GError *err)
-{
-  if (err != NULL)
-  {
-    /* RC files are allowed to be missing or skipped; check for
-     * this. */
-    if (!g_error_matches (err, G_FILE_ERROR, G_FILE_ERROR_NOENT) &&
-        !g_error_matches (err, EDA_ERROR, EDA_ERROR_RC_TWICE)) {
-      g_message ("%s", err->message);
-    }
-  }
 }
 
 

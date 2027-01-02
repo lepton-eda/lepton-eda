@@ -1,5 +1,5 @@
 ;;; Lepton EDA library - Scheme API
-;;; Copyright (C) 2020-2026 Lepton EDA Contributors
+;;; Copyright (C) 2020-2027 Lepton EDA Contributors
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
@@ -37,7 +37,6 @@
             config_error_message
             config_error_file_noent
             config_error_file_not_found
-            config_error_rc_twice
             config_add_event
             config_remove_event
             config_get_legacy_mode
@@ -315,15 +314,14 @@
             set_render_placeholders
             lepton_color_get_color_count
             lepton_color_default_id
-            g_rc_load_cache_config
-            g_rc_parse__process_error
-            g_rc_parse_file
             lepton_colormap_color_by_id
             lepton_colormap_disable_color
             lepton_colormap_set_color
             lepton_object_page_set_changed
             print_colors_array
             lepton_color_init
+
+            g_rc_try_mark_read
 
             s_attrib_free
             s_attrib_init
@@ -413,7 +411,7 @@
 
             f_get_autosave_filename
             f_has_active_autosave
-            f_process_error
+            f_normalize_filename
             f_save
 
             lepton_coord_snap))
@@ -466,11 +464,6 @@
 (define-lff lepton_toplevel_search_page_by_basename '* '(* *))
 (define-lff lepton_toplevel_search_page_by_id '* (list '* int))
 
-;;; g_rc.c
-(define-lff g_rc_parse__process_error void '(* *))
-(define-lff g_rc_load_cache_config int '(*))
-(define-lff g_rc_parse_file int '(* * *))
-
 ;;; s_attrib.c
 (define-lff s_attrib_free void '())
 (define-lff s_attrib_init void '())
@@ -483,7 +476,6 @@
 (define-lff config_error_message '* '(*))
 (define-lff config_error_file_noent int '(*))
 (define-lff config_error_file_not_found int '(*))
-(define-lff config_error_rc_twice int '(*))
 (define-lff config_add_event int '(* * *))
 (define-lff config_remove_event int '(* * *))
 (define-lff config_get_legacy_mode int '())
@@ -808,7 +800,7 @@
 ;;; f_basic.c
 (define-lff f_get_autosave_filename '* '(*))
 (define-lff f_has_active_autosave int '(* *))
-(define-lff f_process_error void '(*))
+(define-lff f_normalize_filename '* '(* *))
 (define-lff f_save int '(* * *))
 
 ;;; g_basic.c

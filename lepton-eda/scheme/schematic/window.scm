@@ -1,7 +1,7 @@
 ;; Lepton EDA Schematic Capture
 ;; Scheme API
 ;; Copyright (C) 2010-2011 Peter Brett <peter@peter-b.co.uk>
-;; Copyright (C) 2017-2026 Lepton EDA Contributors
+;; Copyright (C) 2017-2027 Lepton EDA Contributors
 ;;
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -227,7 +227,7 @@
     ;; to be done before freeing its memory.
     (when last-window?
       ;; Save window geometry.
-      (save-geometry *window)
+      (false-if-exception (save-geometry *window))
       ;; Close the log file.
       (s_log_close)
       ;; Free the buffers.
@@ -2368,7 +2368,7 @@ GtkApplication structure of the program (when compiled with
         (schematic_window_set_bottom_widget *window *bottom-widget)
         (gtk_widget_pack_child *main-box *bottom-widget))
 
-      (restore-geometry *window *main-window)
+      (false-if-exception (restore-geometry *window *main-window))
 
       (show-main-window *window *main-window)
       ;; Returns *window.
