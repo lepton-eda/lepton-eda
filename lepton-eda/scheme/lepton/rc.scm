@@ -41,6 +41,7 @@
             geda-data-path
             geda-rc-path
             path-sep
+            load-protected
             load-scheme-dir
             load-rc-from-sys-config-dirs
             parse-rc
@@ -101,6 +102,10 @@ system file name separator string."
        #t))
 
 
+(define (load-protected *toplevel *filename **err)
+  (g_read_file *toplevel *filename **err))
+
+
 ;;; Load and run the Scheme initialisation file RCFILE and its
 ;;; configuration context *CONF in TOPLEVEL, reporting errors via
 ;;; the foreign GError structure **ERR.  Return #t on success, #f on
@@ -137,9 +142,9 @@ system file name separator string."
            (let ((result (and (mark-rc-file-as-loaded
                                toplevel
                                (pointer->string *normalized-rcname))
-                              (true? (g_read_file *toplevel
-                                                  *normalized-rcname
-                                                  **err)))))
+                              (true? (load-protected *toplevel
+                                                     *normalized-rcname
+                                                     **err)))))
              (when result
                (log! 'message
                      (G_ "Loaded RC file ~S")
